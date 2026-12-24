@@ -1,0 +1,94 @@
+{
+ "href": "https://api.spotify.com/v1/albums/alb00KokosnussXyzAbc/tracks?offset=50&limit=50&market=DE",
+ "items": [
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 230000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0050"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0050",
+   "id": "trkalb00K0050",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 51",
+   "track_number": 51,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0050"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 231000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0051"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0051",
+   "id": "trkalb00K0051",
+   "is_local": false,
+   "is_playable": false,
+   "name": "Kapitel 52",
+   "track_number": 52,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0051"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 232000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0052"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0052",
+   "id": "trkalb00K0052",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 53",
+   "track_number": 53,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0052"
+  }
+ ],
+ "limit": 50,
+ "next": null,
+ "offset": 50,
+ "previous": "https://api.spotify.com/v1/albums/alb00KokosnussXyzAbc/tracks?offset=0&limit=50&market=DE",
+ "total": 53
+}

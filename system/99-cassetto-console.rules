@@ -1,0 +1,4 @@
+# Cassetto: Die App (Benutzer cassetto, Gruppe tty) darf die Konsole in den
+# Grafikmodus schalten: Slint öffnet dafür /dev/tty0 und die aktive Konsole
+# lesend und schreibend (Standard: nur Schreiben für die Gruppe tty).
+SUBSYSTEM=="tty", KERNEL=="tty0", GROUP="tty", MODE="0660"

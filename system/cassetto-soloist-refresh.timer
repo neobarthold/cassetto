@@ -1,0 +1,12 @@
+# Cassetto: Soloist täglich prüfen (zwischen 03:30 und 04:30), nachgeholt nach dem
+# Einschalten. Erneuert wird erst ab 45 Tagen Build-Alter.
+[Unit]
+Description=Cassetto: Spotify Soloist täglich prüfen
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

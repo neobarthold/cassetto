@@ -1,0 +1,4 @@
+# Cassetto: Die App (Gruppe video) schaltet beim Display-Schlaf die
+# Hintergrundbeleuchtung aus (bl_power, notfalls brightness). Standard: nur root
+# darf bl_power schreiben. (Migration 0004)
+SUBSYSTEM=="backlight", ACTION=="add|change", RUN+="/bin/chgrp video /sys%p/bl_power /sys%p/brightness", RUN+="/bin/chmod g+w /sys%p/bl_power /sys%p/brightness"

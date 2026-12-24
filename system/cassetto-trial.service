@@ -1,0 +1,16 @@
+# Cassetto: Probestart bewerten, der erst nach einem Neustart beginnen konnte
+# (eine Migration hat einen Neustart verlangt). Ohne offenen Probestart: nichts.
+[Unit]
+Description=Cassetto: Probestart nach Neustart bewerten
+After=cassetto.service
+
+[Service]
+Type=oneshot
+# Auf den Updater der Reserve nur bei Start-/Konfigurationsfehler (Exit 2),
+# Panic (101) oder wenn er gar nicht läuft (126/127, Signal ≥ 128); nicht
+# bei einem gescheiterten Update (1). $$ = ein $ für die Shell.
+ExecStart=/bin/sh -c '/opt/cassetto/current/bin/cassetto-updater finish-trial; rc=$$?; if [ $$rc -eq 2 ] || [ $$rc -eq 101 ] || [ $$rc -ge 126 ]; then echo "cassetto-updater: aktiver Updater endet mit $$rc, nehme den der Reserve" >&2; exec /opt/cassetto/previous/bin/cassetto-updater finish-trial; fi; exit $$rc'
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=multi-user.target

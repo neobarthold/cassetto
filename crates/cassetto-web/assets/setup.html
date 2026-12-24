@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Cassetto · WLAN einrichten</title>
+<link rel="icon" href="/assets/icon-192.png" type="image/png">
+<style>
+@font-face{font-family:"Nunito";src:url(/fonts/Nunito-latin.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--bg:#fbf4e6;--surface:#fffdf8;--fg:#2b1140;--muted:#6d5d6c;--line:#ecdfca;--accent:#5a2482;--accent-soft:#fde3b4;--on-accent:#fff;--ok:#1b7f45;--danger:#c2324a;--danger-soft:#fbe5e9}
+@media (prefers-color-scheme:dark){:root{--bg:#130d18;--surface:#231a2b;--fg:#fff8ea;--muted:#b8a9b6;--line:#3d2f48;--accent:#ffc247;--accent-soft:#40301f;--on-accent:#2b1140;--ok:#4cc27e;--danger:#ff7088;--danger-soft:#3a1d25}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 "Nunito",system-ui,-apple-system,sans-serif;padding:24px 18px calc(32px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto}
+h1{margin:0}
+h1 svg{display:block;height:40px;max-width:100%}
+.sub{color:var(--muted);margin:4px 0 20px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
+.list{display:grid;gap:8px}
+.net{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.net.on{border-color:var(--accent);background:var(--accent-soft)}
+.net b{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.net small{color:var(--muted);font-size:12px;white-space:nowrap}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.bars i{display:block;width:4px;border-radius:2px;background:var(--line)}
+.bars i.f{background:var(--fg)}
+label{display:block;font-weight:700;margin:16px 4px 6px}
+input{width:100%;height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:17px;outline:none}
+input:focus{border-color:var(--accent)}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:6px;height:36px;padding:0 12px;border-radius:10px;border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-weight:700}
+.go{display:block;width:100%;height:54px;margin-top:20px;border:0;border-radius:16px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:18px;font-weight:900}
+.go[disabled]{opacity:.4}
+.box{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.box.err{background:var(--danger-soft);border-color:var(--danger);color:var(--danger);font-weight:700}
+.box.ok{border-color:var(--ok)}
+.box p+p{margin-top:8px}
+.hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 952 160" role="img" aria-label="Cassetto"><rect width="184" height="132" rx="34" fill="#ff6f61"/><path d="M56 78C62 116 122 116 128 78" fill="none" stroke="#2b1140" stroke-width="11" stroke-linecap="round"/><circle cx="54" cy="54" r="28" fill="#fff3dc"/><circle cx="58" cy="56" r="15" fill="#2b1140"/><circle cx="63" cy="50" r="5" fill="#fff3dc"/><circle cx="130" cy="54" r="28" fill="#fff3dc"/><circle cx="134" cy="56" r="15" fill="#2b1140"/><circle cx="139" cy="50" r="5" fill="#fff3dc"/><path fill="currentColor" d="M305.7 43.3Q305.7 49.9 301.1 54.3Q296.5 58.6 288.7 58.6Q280.7 58.6 276.2 54.5Q271.7 50.4 271.7 43.5Q271.7 40.1 272.7 36.5Q265.7 38.3 260.3 43.7Q254.9 49.1 253.1 57.9Q252.1 62.9 252.1 66.9Q252.1 75.9 257.1 80.6Q262.1 85.2 271.4 85.2Q276.7 85.2 280.5 84.1Q284.4 83.1 288.4 81.2Q291.7 79.6 293.2 79.6Q294.2 79.6 294.5 80Q294.8 80.4 294.8 81.7Q295 87.9 289.8 94.6Q284.5 101.3 275.3 105.9Q266.1 110.5 254.6 110.5Q242.6 110.5 233.4 106.1Q224.1 101.7 219.1 93.4Q214 85.2 214 74.2Q214 69.1 215.3 62.8Q219.8 42.1 235.2 31.6Q250.6 21.2 271.7 21.2Q281.9 21.2 289.5 24.1Q297.2 27 301.4 32.1Q305.7 37.1 305.7 43.3ZM403 50.6Q403 56.1 401 63.1L394.2 86Q394 86.7 394 87.7Q394 90.4 396.2 90.4Q398.2 90.4 399.6 88.6Q401 86.9 401.5 86.9Q402.3 86.9 402.9 88Q403.5 89.2 403.5 90.7Q403.6 95.2 400.1 99.9Q396.5 104.5 390.5 107.5Q384.5 110.5 377.4 110.5Q368.7 110.5 362.6 107.3Q356.4 104.2 354.1 98Q349.1 104 342.3 107.3Q335.4 110.5 327.6 110.5Q318.8 110.5 312.8 107.1Q306.8 103.7 303.9 98.3Q301 92.9 301 86.9Q301 84.2 301.5 81.7Q304.2 70.2 313.1 64.4Q322 58.6 334.3 58.6Q348.1 58.6 361.4 62.9L365.5 51.9Q367.7 45 367.7 41.1Q367.5 37.1 365 35.1Q362.6 33.1 357.4 33.1Q358.4 35.8 358.4 38.6Q358.4 44.8 353.7 49.3Q349.1 53.8 340.4 53.8Q332.3 53.8 327.7 50.2Q323.1 46.6 323.1 41.3Q323.1 33 332.4 27.5Q341.8 22 360.9 22Q380 22 391.5 29.1Q403 36.1 403 50.6ZM341.1 83.7Q341.1 86.4 342.3 88Q343.6 89.7 345.9 89.7Q348.1 89.7 350.7 88Q353.2 86.2 354.4 82.7L357.9 72.9Q355.1 72.4 351.6 72.4Q346.9 72.4 344 76Q341.1 79.6 341.1 83.7ZM509.8 40.1Q509.8 46 505.2 49.6Q500.6 53.3 492.5 53.3Q484.2 53.3 478.4 49.1Q472.7 45 472.7 38.6Q472.7 36.5 473.3 34.5Q470.3 33.6 468 33.6Q463.9 33.6 461.1 35.6Q458.4 37.6 458.5 41.3Q458.5 45.6 462.9 48.6Q467.2 51.6 476.8 56.1Q485.2 59.8 490.6 62.8Q496 65.9 499.7 70.6Q503.5 75.2 503.5 81.6Q503.5 82.9 502.8 86.5Q500.1 97.7 488 104.2Q475.8 110.7 456 110.7Q433.8 110.7 420.7 104.7Q407.6 98.7 407.6 88.2Q407.6 81.1 412 77.4Q416.3 73.7 423.4 73.7Q431.8 73.7 437.7 78.9Q443.6 84 443.6 92Q443.6 94.2 443.1 96.5Q447.1 97.5 450.7 97.5Q455 97.5 457.9 95.2Q460.7 92.9 460.7 88.7Q460.5 84.9 456.9 82.1Q453.2 79.4 445.2 75.6Q437.7 72.1 432.9 69Q428.1 65.9 424.7 61.3Q421.3 56.6 421.3 50.3Q421.3 36.6 432.7 28.6Q444.1 20.5 465 20.5Q478.8 20.5 488.9 23Q499 25.5 504.4 30Q509.8 34.5 509.8 40.1ZM608.4 40.1Q608.4 46 603.8 49.6Q599.3 53.3 591.1 53.3Q582.8 53.3 577.1 49.1Q571.3 45 571.3 38.6Q571.3 36.5 572 34.5Q569 33.6 566.7 33.6Q562.5 33.6 559.8 35.6Q557 37.6 557.2 41.3Q557.2 45.6 561.5 48.6Q565.8 51.6 575.5 56.1Q583.8 59.8 589.2 62.8Q594.6 65.9 598.4 70.6Q602.1 75.2 602.1 81.6Q602.1 82.9 601.4 86.5Q598.8 97.7 586.6 104.2Q574.5 110.7 554.7 110.7Q532.4 110.7 519.3 104.7Q506.3 98.7 506.3 88.2Q506.3 81.1 510.6 77.4Q514.9 73.7 522.1 73.7Q530.4 73.7 536.3 78.9Q542.2 84 542.2 92Q542.2 94.2 541.7 96.5Q545.7 97.5 549.4 97.5Q553.7 97.5 556.5 95.2Q559.3 92.9 559.3 88.7Q559.2 84.9 555.5 82.1Q551.9 79.4 543.9 75.6Q536.4 72.1 531.6 69Q526.7 65.9 523.3 61.3Q519.9 56.6 519.9 50.3Q519.9 36.6 531.3 28.6Q542.7 20.5 563.7 20.5Q577.5 20.5 587.5 23Q597.6 25.5 603 30Q608.4 34.5 608.4 40.1ZM704.1 45.1Q704.1 48.3 703.4 50.9Q700.9 61.9 689.5 66.7Q678.1 71.4 662.7 71.4Q654.8 71.4 648 70.4Q647.8 79.1 652.7 82.6Q657.5 86 666.1 86Q670.1 86 673.8 85.1Q677.5 84.2 683.1 82.4Q687.8 80.7 689.4 80.7Q691.3 80.7 691.3 82.9Q691.4 88.7 686.9 95.1Q682.4 101.5 673.6 106Q664.8 110.5 652.3 110.5Q633.9 110.5 622.1 101.2Q610.2 91.9 610.2 74.1Q610.2 69.1 611.6 62.4Q615.7 42 629.8 31.6Q643.9 21.2 664 21.2Q685.1 21.2 694.6 27.9Q704.1 34.6 704.1 45.1ZM651 60.6Q658 60.6 661.7 54.1Q665.3 47.6 665.1 39.6Q665 35 662.5 35Q660.7 35 658.2 37.9Q655.7 40.8 653.3 46.6Q650.8 52.4 649.2 60.4Q649.8 60.6 651 60.6ZM781.8 29.2Q781.8 29.8 781.4 31.5Q779.3 38.8 771.4 38.8H761.8L749.3 79.9Q748.5 82.4 748.5 85Q748.5 88 750.2 89.2Q751.8 90.4 754.8 90.4Q757.5 90.4 761.5 89.7Q763.5 89.2 765 89.2Q766.1 89.2 766.7 90Q767.3 90.7 767.3 91.9Q767.5 95.2 762.4 99.9Q757.3 104.7 748.7 108.1Q740 111.5 729.5 111.5Q718.2 111.5 711.4 106.3Q704.6 101.2 704.6 92.2Q704.6 88 705.9 84.2L716.5 51.3Q717.4 48.4 717.4 46.8Q717.4 43.5 715.8 41.1Q714.2 38.8 711.4 36.3Q708.9 34 707.9 32.4Q706.9 30.8 707.4 28.7Q708.1 26.5 710.2 25.3Q712.4 24.2 717 24.2H726.4L736.8 13.7Q742.3 8.2 746.9 6Q751.5 3.9 758.8 3.9Q769.3 3.9 769.3 11.9Q769.3 14.3 768.6 16.5L766.3 24.2H775.1Q778.3 24.2 780 25.5Q781.8 26.8 781.8 29.2ZM853.3 29.2Q853.3 29.8 853 31.5Q850.8 38.8 843 38.8H833.3L820.9 79.9Q820 82.4 820 85Q820 88 821.7 89.2Q823.3 90.4 826.3 90.4Q829 90.4 833 89.7Q835 89.2 836.5 89.2Q837.7 89.2 838.2 90Q838.8 90.7 838.8 91.9Q839 95.2 833.9 99.9Q828.8 104.7 820.2 108.1Q811.5 111.5 801.1 111.5Q789.7 111.5 782.9 106.3Q776.1 101.2 776.1 92.2Q776.1 88 777.4 84.2L788.1 51.3Q788.9 48.4 788.9 46.8Q788.9 43.5 787.3 41.1Q785.8 38.8 782.9 36.3Q780.4 34 779.4 32.4Q778.4 30.8 778.9 28.7Q779.6 26.5 781.8 25.3Q783.9 24.2 788.6 24.2H797.9L808.4 13.7Q813.9 8.2 818.4 6Q823 3.9 830.3 3.9Q840.8 3.9 840.8 11.9Q840.8 14.3 840.1 16.5L837.8 24.2H846.6Q849.8 24.2 851.5 25.5Q853.3 26.8 853.3 29.2ZM952.3 55.1Q952.3 60.1 950.9 66.2Q947.8 79.9 939.1 90.1Q930.5 100.4 917.9 105.9Q905.4 111.5 890.7 111.5Q867.6 111.5 856.5 102.3Q845.5 93 845.5 77.7Q845.5 72.6 846.8 66.2Q850 53.3 858.9 43.2Q867.8 33.1 880.7 27.6Q893.5 22 908.2 22Q930.8 22 941.5 31.1Q952.3 40.3 952.3 55.1ZM891.1 66.6Q885.7 83.9 885.7 90.9Q885.7 94.5 886.9 95.8Q888.1 97 890.1 97Q893.5 97.4 897.3 91Q901 84.7 906.7 66.4Q911.8 50.3 911.8 43Q911.8 39.5 910.8 38.1Q909.7 36.8 907.7 36.8Q904.2 36.8 900.3 43Q896.4 49.3 891.1 66.6Z"/></svg></h1>
+<p class="sub">WLAN einrichten: Netz wählen, Passwort eingeben, verbinden.</p>
+<div id="err" class="box err" hidden></div>
+<form id="form" hidden autocomplete="off">
+  <div class="sec">Netze in Reichweite</div>
+  <div class="list" id="nets"></div>
+  <div id="other" hidden>
+    <label for="ssid">Name des Netzes</label>
+    <input id="ssid" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <div id="pwbox">
+    <label for="pw">Passwort</label>
+    <div class="pw"><input id="pw" type="password" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="show">Zeigen</button></div>
+  </div>
+  <button class="go" id="go" type="submit" disabled>Verbinden</button>
+  <p class="hint" id="left"></p>
+</form>
+<div id="busy" class="box" hidden></div>
+<div id="off" class="box" hidden>
+  <p><b>Die Einrichtung läuft gerade nicht.</b></p>
+  <p>Am Cassetto das Logo „cassetto“ oben links 3 Sekunden halten, dann „WLAN“ → „Neues Netz“.</p>
+</div>
+<script type="module" src="/assets/setup.js"></script>
+</body>
+</html>

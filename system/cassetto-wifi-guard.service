@@ -1,0 +1,11 @@
+# Cassetto: Sicherheitsnetz der WLAN-Einrichtung (Migration 0007), siehe
+# /usr/local/lib/cassetto/cassetto-wifi-guard.sh. Kopiert, nicht verlinkt: Es wirkt
+# auch nach einem Rückfall auf eine ältere Version (dort ohne Hotspot: nichts).
+[Unit]
+Description=Cassetto WLAN-Wächter (Hotspot nicht zurücklassen)
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/lib/cassetto/cassetto-wifi-guard.sh
+TimeoutStartSec=3min

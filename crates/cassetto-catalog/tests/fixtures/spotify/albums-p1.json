@@ -1,0 +1,450 @@
+{
+ "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu/albums?offset=0&limit=10&market=DE&include_groups=album,single",
+ "items": [
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb06KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb06KokosnussXyzAbc",
+   "id": "alb06KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730006",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020006",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510006",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 4: Der Vulkan",
+   "release_date": "2019-04-01",
+   "release_date_precision": "day",
+   "total_tracks": 10,
+   "type": "album",
+   "uri": "spotify:album:alb06KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb09KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb09KokosnussXyzAbc",
+   "id": "alb09KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730009",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020009",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510009",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Der Original-Soundtrack zum Kinofilm",
+   "release_date": "2015-02-01",
+   "release_date_precision": "day",
+   "total_tracks": 18,
+   "type": "album",
+   "uri": "spotify:album:alb09KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb07KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb07KokosnussXyzAbc",
+   "id": "alb07KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730007",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020007",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510007",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Der kleine Drache Kokosnuss - Der Kinofilm (Original-Hörspiel)",
+   "release_date": "2015-01-01",
+   "release_date_precision": "day",
+   "total_tracks": 12,
+   "type": "album",
+   "uri": "spotify:album:alb07KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb04KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb04KokosnussXyzAbc",
+   "id": "alb04KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730004",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020004",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510004",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folgen 1-3",
+   "release_date": "2013-01-01",
+   "release_date_precision": "day",
+   "total_tracks": 3,
+   "type": "album",
+   "uri": "spotify:album:alb04KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb03KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb03KokosnussXyzAbc",
+   "id": "alb03KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730003",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020003",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510003",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Das Liederalbum",
+   "release_date": "2012-05-04",
+   "release_date_precision": "day",
+   "total_tracks": 14,
+   "type": "album",
+   "uri": "spotify:album:alb03KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb99KokosnussGesperrt"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb99KokosnussGesperrt",
+   "id": "alb99KokosnussGesperrt",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730000",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020000",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510000",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": false,
+   "name": "Folge 7: Nur außerhalb Deutschlands",
+   "release_date": "2009-01-01",
+   "release_date_precision": "day",
+   "total_tracks": 8,
+   "type": "album",
+   "uri": "spotify:album:alb99KokosnussGesperrt"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb10KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb10KokosnussXyzAbc",
+   "id": "alb10KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730010",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020010",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510010",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 6: Die Expedition",
+   "release_date": "2008-01-01",
+   "release_date_precision": "day",
+   "total_tracks": 9,
+   "type": "album",
+   "uri": "spotify:album:alb10KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb08KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb08KokosnussXyzAbc",
+   "id": "alb08KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730008",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020008",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510008",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 5: Feuerfeste Freunde",
+   "release_date": "2007-01-01",
+   "release_date_precision": "day",
+   "total_tracks": 9,
+   "type": "album",
+   "uri": "spotify:album:alb08KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb05KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb05KokosnussXyzAbc",
+   "id": "alb05KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730005",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020005",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510005",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 4: Der Vulkan",
+   "release_date": "2006-04-01",
+   "release_date_precision": "day",
+   "total_tracks": 10,
+   "type": "album",
+   "uri": "spotify:album:alb05KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb02KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb02KokosnussXyzAbc",
+   "id": "alb02KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730002",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020002",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510002",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 3: Kokosnuss in der Schule",
+   "release_date": "2005-02-01",
+   "release_date_precision": "day",
+   "total_tracks": 8,
+   "type": "album",
+   "uri": "spotify:album:alb02KokosnussXyzAbc"
+  }
+ ],
+ "limit": 10,
+ "next": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu/albums?offset=10&limit=10&market=DE&include_groups=album,single",
+ "offset": 0,
+ "previous": null,
+ "total": 13
+}

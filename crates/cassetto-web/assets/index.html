@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#231a2b" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cassetto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Cassetto</title>
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="icon" href="/assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/fonts/Nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="phead"><svg viewBox="0 0 184 132" class="face" aria-hidden="true"><rect width="184" height="132" rx="34" fill="#ff6f61"/><path d="M56 78C62 116 122 116 128 78" fill="none" stroke="#2b1140" stroke-width="11" stroke-linecap="round"/><circle cx="54" cy="54" r="28" fill="#fff3dc"/><circle cx="58" cy="56" r="15" fill="#2b1140"/><circle cx="63" cy="50" r="5" fill="#fff3dc"/><circle cx="130" cy="54" r="28" fill="#fff3dc"/><circle cx="134" cy="56" r="15" fill="#2b1140"/><circle cx="139" cy="50" r="5" fill="#fff3dc"/></svg><div><small id="cassetto-name">Cassetto</small><button class="pback" id="pback" type="button" hidden>‹ Figuren</button><strong id="ptitle">Cassetto</strong></div><span class="online" id="online">Online</span></header>
+
+  <section class="pbody" id="p-pair" hidden>
+    <div class="pair">
+      <h2>Mit Cassetto verbinden</h2>
+      <div class="a2hs" id="a2hs-pair" hidden><b>Tipp: erst zum Home-Bildschirm</b>Teilen <span class="share" aria-label="Teilen-Symbol"></span> (bei neuem iOS im Menü unten links) → „Zum Home-Bildschirm“, dann die Cassetto-App dort öffnen und verbinden. Die App merkt sich die Verbindung getrennt von Safari.</div>
+      <p>Auf dem Cassetto erscheint jetzt ein 4-stelliger Code. Tippe ihn hier ein.</p>
+      <p class="hint">Kein Code zu sehen? Tippe unten auf „Code auf dem Cassetto zeigen“. Oder halte am Cassetto das Logo „cassetto“ oben links 3 Sekunden gedrückt und wähle „Kopplungscode“.</p>
+      <div class="device-pic" aria-hidden="true"><div>• • • •<small>Code auf dem Cassetto</small></div></div>
+      <div class="code" id="code" role="group" aria-label="Code">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Ziffer 1">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Ziffer 2">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Ziffer 3">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Ziffer 4">
+      </div>
+      <p class="err" id="pair-err" hidden></p>
+      <button class="wide" type="button" id="pair-go" disabled>Verbinden</button>
+      <button class="wide ghost" type="button" id="pair-new">Code auf dem Cassetto zeigen</button>
+      <p class="hint">Das Handy bleibt danach ein Jahr verbunden. Unter „Gerät“ kannst du es jederzeit wieder entfernen.</p>
+    </div>
+  </section>
+
+  <section class="pbody" id="p-figs" hidden></section>
+
+  <section class="pbody" id="p-search" hidden>
+    <p class="srcline">Quelle: <b id="src-name">Spotify</b></p>
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20"/></svg>
+      <input id="q" type="search" placeholder="Hörspiel oder Figur suchen" autocomplete="off" enterkeyhint="search">
+    </label>
+    <p class="hint" id="src-hint">Ein Treffer wird zur Figur, seine Alben zu Folgen.</p>
+    <div class="sec">Treffer</div>
+    <div id="results" style="display:grid;gap:10px"></div>
+  </section>
+
+  <section class="pbody" id="p-dev" hidden></section>
+
+  <nav class="ptabs" id="tabs" hidden>
+    <button class="on" data-pt="figs" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>Figuren</button>
+    <button data-pt="search" type="button"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20"/></svg>Suchen</button>
+    <button data-pt="dev" type="button"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="12" rx="3"/><rect x="8" y="19" width="8" height="2" rx="1"/></svg>Gerät</button>
+  </nav>
+  <div id="sheet-host"></div>
+  <div class="ptoast" id="ptoast" hidden></div>
+</div>
+</body>
+</html>

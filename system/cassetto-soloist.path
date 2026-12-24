@@ -1,0 +1,17 @@
+# Cassetto: Spotify Soloist starten, sobald der Schlüssel abgelegt ist (auch
+# wenn das erst nach Migration 0008 passiert). Liegt in
+# /opt/cassetto/current/system/, verlinkt und eingetragen von Migration 0008;
+# cassetto.service zieht sie per Wants= mit hoch.
+#
+# Achtung beim Testen: Solange der Schlüssel liegt, startet diese Unit den
+# Dienst nach einem `systemctl stop cassetto-soloist` wieder. Zum Anhalten:
+#   systemctl stop cassetto-soloist.path cassetto-soloist.service
+[Unit]
+Description=Cassetto: Spotify Soloist starten, sobald der Schlüssel da ist
+
+[Path]
+PathExists=/etc/cassetto/soloist-key
+Unit=cassetto-soloist.service
+
+[Install]
+WantedBy=paths.target

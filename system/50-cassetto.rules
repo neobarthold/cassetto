@@ -1,0 +1,31 @@
+// Cassetto (Migrationen 0007, 0009): Die App läuft als Benutzer cassetto ohne
+// Anmelde-Sitzung. Für WLAN (NetworkManager), „Neu starten“ und
+// „Herunterfahren“ (logind) fragt der Dienst polkit; ohne diese Regel lehnt polkit ab („not authorized“).
+// Erlaubt ist genau, was die App braucht:
+//   network-control         Profil aktivieren, Hotspot beenden
+//   settings.modify.system  Profil anlegen (auch nur im Speicher), speichern,
+//                           löschen
+//   wifi.scan               Netze suchen
+//   wifi.share.protected    Hotspot mit Passwort (WPA2); einen offenen
+//                           Hotspot (wifi.share.open) gibt es nicht
+//   login1.reboot*          Neu starten
+//   login1.power-off*       Herunterfahren (Eltern-App)
+polkit.addRule(function(action, subject) {
+    if (subject.user !== "cassetto") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var allowed = [
+        "org.freedesktop.NetworkManager.network-control",
+        "org.freedesktop.NetworkManager.settings.modify.system",
+        "org.freedesktop.NetworkManager.wifi.scan",
+        "org.freedesktop.NetworkManager.wifi.share.protected",
+        "org.freedesktop.login1.reboot",
+        "org.freedesktop.login1.reboot-multiple-sessions",
+        "org.freedesktop.login1.power-off",
+        "org.freedesktop.login1.power-off-multiple-sessions"
+    ];
+    if (allowed.indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

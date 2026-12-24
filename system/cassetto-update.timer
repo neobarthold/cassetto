@@ -1,0 +1,12 @@
+# Cassetto: Updates jede Nacht zwischen 02:30 und 03:30 (03:00 ± 30 min),
+# nachgeholt nach dem Einschalten, falls das Gerät nachts aus war.
+[Unit]
+Description=Cassetto: nächtliche Updates
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

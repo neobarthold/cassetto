@@ -1,0 +1,25 @@
+# Cassetto: neue Version suchen, prüfen, installieren, Probestart.
+# Gestartet von cassetto-update.timer, cassetto-update.path (Eltern-App) oder von Hand:
+# sudo systemctl start cassetto-update
+[Unit]
+Description=Cassetto: Updates prüfen und installieren
+Wants=network-online.target
+After=network-online.target time-sync.target cassetto-trial.service
+
+[Service]
+Type=oneshot
+# Anforderung aus der Eltern-App (cassetto-update.path) gilt mit diesem Lauf als
+# erledigt; auch wenn der Updater der Reserve läuft, der sie nicht kennt.
+ExecStartPre=-/bin/rm -f /run/cassetto/update-request
+# Auf den Updater der Reserve nur bei Start-/Konfigurationsfehler (Exit 2),
+# Panic (101) oder wenn er gar nicht läuft (126/127, Signal ≥ 128); nicht
+# bei einem gescheiterten Update (1). $$ = ein $ für die Shell.
+ExecStart=/bin/sh -c '/opt/cassetto/current/bin/cassetto-updater check-and-apply; rc=$$?; if [ $$rc -eq 2 ] || [ $$rc -eq 101 ] || [ $$rc -ge 126 ]; then echo "cassetto-updater: aktiver Updater endet mit $$rc, nehme den der Reserve" >&2; exec /opt/cassetto/previous/bin/cassetto-updater check-and-apply; fi; exit $$rc'
+# Stirbt der Updater, nachdem er die App gestoppt hat (Absturz, Timeout,
+# kill), startet ensure-app sie wieder – nur ohne offenen Probestart (den
+# erledigt der nächste Lauf bzw. boot-check). Läuft auch nach jedem normalen
+# Lauf; dann läuft die App schon und es passiert nichts. Gleicher Rückgriff
+# auf die Reserve; ein Fehler hier ("-") macht den Lauf nicht kaputt.
+ExecStopPost=-/bin/sh -c '/opt/cassetto/current/bin/cassetto-updater ensure-app; rc=$$?; if [ $$rc -eq 2 ] || [ $$rc -eq 101 ] || [ $$rc -ge 126 ]; then echo "cassetto-updater: aktiver Updater endet mit $$rc, nehme den der Reserve" >&2; exec /opt/cassetto/previous/bin/cassetto-updater ensure-app; fi; exit 0'
+# Migrationen dürfen Pakete installieren
+TimeoutStartSec=45min

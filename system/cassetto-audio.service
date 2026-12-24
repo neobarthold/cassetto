@@ -1,0 +1,17 @@
+# Cassetto: Mixer des WM8960-Audio-HAT bei jedem Start einstellen (cassetto-audio.sh)
+# Hardware-Unit: Migration 0003 kopiert sie (und das Skript nach
+# /usr/local/lib/cassetto/), statt sie nach /opt/cassetto/current zu verlinken. Sie
+# muss auch nach einem Rückfall auf eine Version ohne diese Datei laufen,
+# denn die Overlay-Änderung in config.txt bleibt (README, „Migrationen“).
+[Unit]
+Description=Cassetto: Lautsprecher (WM8960) einstellen
+After=sound.target alsa-restore.service
+Before=cassetto.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash /usr/local/lib/cassetto/cassetto-audio.sh
+
+[Install]
+WantedBy=multi-user.target

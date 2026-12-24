@@ -1,0 +1,65 @@
+# Cassetto: die App (cassetto-core). Startet beim Einschalten direkt auf dem Display.
+# Liegt in /opt/cassetto/current/system/ und ist nach /etc/systemd/system/ verlinkt,
+# folgt also immer der aktiven Version (Migration 0001).
+[Unit]
+Description=Cassetto (cassetto-core)
+After=cassetto-boot-check.service cassetto-touch-fix.service cassetto-audio.service
+# Die App zeichnet selbst auf tty1; keine Anmelde-Konsole dazwischen
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+# Absturzschleife: nach 5 Starts in 2 Minuten aufgeben (der Updater rollt
+# im Probestart schon nach 2 Abstürzen zurück)
+StartLimitIntervalSec=120
+StartLimitBurst=5
+# „Jetzt aktualisieren“ aus der Eltern-App (Migration 0005 verlinkt die Unit).
+# Wants= statt nur paths.target: Nach dem Umschalten auf eine neue Version
+# startet der Updater cassetto.service, und die Path-Unit läuft sofort mit.
+Wants=cassetto-update.path
+# WLAN und Bluetooth (Phase 4): nach NetworkManager und BlueZ starten. Fehlen
+# sie oder starten sie später neu, bindet sich die App selbst neu an
+# (cassetto-system, relink.rs); Wants= zieht sie nur mit hoch.
+After=NetworkManager.service bluetooth.service
+Wants=NetworkManager.service bluetooth.service
+# Spotify Soloist (Phase 5, Migration 0008): nach dem Umschalten auf eine
+# neue Version startet der Updater cassetto.service (und startet einen laufenden
+# Soloist neu); so kommen Soloist, seine tägliche Erneuerung und der Start
+# beim Ablegen des Schlüssels (cassetto-soloist.path) sofort mit. Ohne Schlüssel
+# startet Soloist nicht (ConditionFileNotEmpty); die App verbindet sich
+# selbst neu, sobald er läuft.
+Wants=cassetto-soloist.service cassetto-soloist.path cassetto-soloist-refresh.timer
+
+[Service]
+# READY=1 kommt, wenn der erste Frame gezeichnet ist (service.rs)
+Type=notify
+NotifyAccess=main
+User=cassetto
+Group=cassetto
+SupplementaryGroups=video render input audio tty
+# Eltern-App auf Port 80 (http://cassetto.local) ohne Root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ExecStart=/opt/cassetto/current/bin/cassetto-core
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=60
+TimeoutStopSec=5
+# WATCHDOG=1 alle 10 s aus der Ereignisschleife
+WatchdogSec=30
+Environment=SLINT_KMS_ROTATION=90
+Environment=RUST_LOG=info
+# /run/cassetto: dort meldet die App "healthy" mit ihrer Version (für den Updater)
+# und legt "update-request" an (Eltern-App, cassetto-update.path). Gehört cassetto,
+# wird bei jedem Start leer angelegt.
+RuntimeDirectory=cassetto
+RuntimeDirectoryMode=0755
+# tty1 als Terminal der App: Slint schaltet die Konsole in den Grafikmodus
+# (kein Cursor, keine Tastatureingaben in einer Shell dahinter)
+TTYPath=/dev/tty1
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+TTYReset=yes
+TTYVHangup=yes
+WorkingDirectory=~
+
+[Install]
+WantedBy=multi-user.target

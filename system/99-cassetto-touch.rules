@@ -1,0 +1,4 @@
+# Cassetto: Touch-Eingabe passend zu SLINT_KMS_ROTATION=90 (cassetto.service) drehen.
+# Das Panel des Touch Display 2 ist hochkant, die App zeichnet quer; Slint dreht
+# nur das Bild. Herleitung und andere Drehungen: scripts/pi-rotation.sh
+ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 1 0 -1 0 1"

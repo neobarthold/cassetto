@@ -1,0 +1,16 @@
+# Cassetto: „Jetzt aktualisieren“ aus der Eltern-App, ohne Root-Rechte für die App.
+# Die App (Benutzer cassetto) legt /run/cassetto/update-request an; dann startet systemd
+# cassetto-update.service (als root). Dienst und Updater löschen die Anforderung beim
+# Start, PathExists löst also genau einen Lauf aus. Liegt die Datei schon, während
+# ein Lauf (z. B. der nächtliche) noch läuft, folgt danach ein weiterer Lauf.
+# Liegt in /opt/cassetto/current/system/ und ist nach /etc/systemd/system/ verlinkt
+# (Migration 0005); cassetto.service zieht sie per Wants= mit hoch.
+[Unit]
+Description=Cassetto: Update auf Anforderung der Eltern-App
+
+[Path]
+PathExists=/run/cassetto/update-request
+Unit=cassetto-update.service
+
+[Install]
+WantedBy=paths.target

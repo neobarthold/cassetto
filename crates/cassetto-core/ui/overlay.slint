@@ -1,0 +1,89 @@
+// Eltern-App (Phase 3): Toast „Neu: <Figur>“ und Kopplungscode.
+// Beide existieren nur, solange sie gebraucht werden (`if` in app.slint),
+// und kosten sonst nichts beim Zeichnen.
+
+import { Theme } from "theme.slint";
+
+// Wie .dtoast im Prototyp: weiße Pille oben in der Mitte, fällt hinein.
+export component DeviceToast inherits Rectangle {
+    in property <string> text;
+    property <bool> shown: false;
+    init => {
+        self.shown = true;
+    }
+    width: label.preferred-width + 60px;
+    height: 70px;
+    y: self.shown ? 24px : -6px;
+    opacity: self.shown ? 1 : 0;
+    animate y, opacity { duration: 350ms; easing: ease-out; }
+    border-radius: 35px;
+    background: Theme.fg;
+    drop-shadow-blur: 40px;
+    drop-shadow-offset-y: 14px;
+    drop-shadow-color: #00000080;
+    label := Text {
+        text: root.text;
+        color: Theme.bg;
+        font-size: 26px;
+        font-weight: 900;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Großer Code für die Eltern-App (2 min, Antippen schließt).
+export component PairOverlay inherits Rectangle {
+    in property <[string]> digits;
+    callback close();
+    background: #000000e0;
+    TouchArea {
+        clicked => {
+            root.close();
+        }
+    }
+    Rectangle {
+        width: 820px;
+        height: 470px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: 44px;
+        background: Theme.raised;
+        VerticalLayout {
+            alignment: center;
+            spacing: 26px;
+            padding: 36px;
+            Text {
+                text: "Eltern-App verbinden";
+                color: Theme.fg;
+                font-size: 40px;
+                font-weight: 900;
+                horizontal-alignment: center;
+            }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 24px;
+                for d in root.digits: Rectangle {
+                    width: 136px;
+                    height: 180px;
+                    border-radius: 30px;
+                    background: Theme.elev;
+                    Text {
+                        text: d;
+                        color: Theme.fg;
+                        font-size: 128px;
+                        font-weight: 900;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            Text {
+                text: "Diesen Code im Handy eingeben · cassetto.local";
+                color: Theme.dim;
+                font-size: 26px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}

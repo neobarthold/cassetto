@@ -1,0 +1,2286 @@
+{
+  "license": "Cassetto B · nach Mello von Emiel Janson · CC BY-NC-SA",
+  "parameters": {
+    "depth": 147,
+    "fit": 0.25,
+    "pilot": 2.0,
+    "pad": 1.9,
+    "bevel": 36,
+    "port_x": 55.25,
+    "d_x": -58.5,
+    "d_top": 76,
+    "wall": 3,
+    "lid": 3,
+    "lid_fit": 0.3,
+    "arm_y": 35,
+    "foam": 0.4,
+    "slide_fit": 0.3,
+    "lever_play": 0.5,
+    "insert_d": 4.0,
+    "vents": false,
+    "driver_diameter": 40,
+    "driver_rim": 7,
+    "sensor_pitch": 16.5,
+    "cable_d": 5,
+    "cable_exit": 12.5,
+    "glass": 0.7,
+    "gasket": 0.35,
+    "base": 11,
+    "base_lip": 2,
+    "strip_w": 12,
+    "led_pitch": 6.944444444444445
+  },
+  "size": [
+    159.4,
+    147.0,
+    85.69
+  ],
+  "size_total": [
+    159.4,
+    158.0,
+    85.69
+  ],
+  "mass_g": 958.1,
+  "cg": [
+    -4.2,
+    86.61,
+    41.07
+  ],
+  "pads": {
+    "Boden": [
+      [
+        -62,
+        12
+      ],
+      [
+        30,
+        12
+      ],
+      [
+        30,
+        135.0
+      ],
+      [
+        -62,
+        135.0
+      ]
+    ],
+    "Ruecken": [
+      [
+        -66.4,
+        6.6
+      ],
+      [
+        32.4,
+        6.6
+      ],
+      [
+        66.4,
+        76.9
+      ],
+      [
+        -66.4,
+        76.9
+      ]
+    ]
+  },
+  "stability": {
+    "Boden": {
+      "margin": 34.2,
+      "height": 42.97,
+      "angle": 38.51,
+      "tip_N": 3.67
+    },
+    "Ruecken": {
+      "margin": 34.47,
+      "height": 73.29,
+      "angle": 25.19,
+      "tip_N": 2.03
+    }
+  },
+  "plug_clearance": {
+    "liegend": 6.182,
+    "ruecken": 17.182
+  },
+  "cell_to_stack": 25.06,
+  "hardware_weights": [
+    [
+      "01-schale",
+      201.35,
+      [
+        1.88,
+        87.6,
+        42.89
+      ]
+    ],
+    [
+      "Kopf M3 Deckel",
+      0.9,
+      [
+        -71.6,
+        8.1,
+        0.76
+      ]
+    ],
+    [
+      "Kopf M3 Deckel",
+      0.9,
+      [
+        71.6,
+        8.1,
+        0.76
+      ]
+    ],
+    [
+      "Kopf M3 Deckel",
+      0.9,
+      [
+        -71.6,
+        138.9,
+        0.76
+      ]
+    ],
+    [
+      "Kopf M3 Deckel",
+      0.9,
+      [
+        71.6,
+        88.0,
+        0.76
+      ]
+    ],
+    [
+      "02-deckel",
+      66.35,
+      [
+        -4.7,
+        69.53,
+        1.62
+      ]
+    ],
+    [
+      "11-schalter",
+      1.18,
+      [
+        -45.83,
+        108.41,
+        7.95
+      ]
+    ],
+    [
+      "Kopf M2,5 Rahmen",
+      0.6,
+      [
+        -67.5,
+        99.2,
+        74.1
+      ]
+    ],
+    [
+      "Kopf M2,5 Rahmen",
+      0.6,
+      [
+        67.5,
+        99.2,
+        74.1
+      ]
+    ],
+    [
+      "03-displayrahmen",
+      23.93,
+      [
+        0.0,
+        56.25,
+        67.27
+      ]
+    ],
+    [
+      "Kopf M2,5 Schlitten",
+      0.7,
+      [
+        -64.9,
+        140.6,
+        5.4
+      ]
+    ],
+    [
+      "Kopf M2,5 Schlitten",
+      0.7,
+      [
+        32.8,
+        140.6,
+        5.4
+      ]
+    ],
+    [
+      "Kopf M2,5 D",
+      0.6,
+      [
+        3.0,
+        142.65,
+        72.5
+      ]
+    ],
+    [
+      "Kopf M2,5 D",
+      0.6,
+      [
+        3.0,
+        142.65,
+        23.5
+      ]
+    ],
+    [
+      "Kopf M2,5 D",
+      0.6,
+      [
+        -55.0,
+        142.65,
+        72.5
+      ]
+    ],
+    [
+      "Kopf M2,5 D",
+      0.6,
+      [
+        -55.0,
+        142.65,
+        23.5
+      ]
+    ],
+    [
+      "04-akkuschlitten",
+      11.28,
+      [
+        -14.03,
+        141.86,
+        44.27
+      ]
+    ],
+    [
+      "Kopf M2,5 Sockel",
+      0.9,
+      [
+        -66.1,
+        151.78,
+        26.0
+      ]
+    ],
+    [
+      "Kopf M2,5 Sockel",
+      0.9,
+      [
+        -66.1,
+        151.78,
+        41.0
+      ]
+    ],
+    [
+      "Kopf M2,5 Sockel",
+      0.9,
+      [
+        33.6,
+        151.78,
+        26.0
+      ]
+    ],
+    [
+      "Kopf M2,5 Sockel",
+      0.9,
+      [
+        33.6,
+        151.78,
+        58.0
+      ]
+    ],
+    [
+      "10-sockel",
+      66.19,
+      [
+        -8.84,
+        152.18,
+        37.9
+      ]
+    ],
+    [
+      "12-streuscheibe",
+      2.64,
+      [
+        0.0,
+        154.0,
+        68.92
+      ]
+    ],
+    [
+      "Streifen",
+      0.5,
+      [
+        62.6,
+        148.6,
+        61.82
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        62.6,
+        149.8,
+        54.87
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        62.6,
+        149.8,
+        61.82
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        62.6,
+        149.8,
+        68.76
+      ]
+    ],
+    [
+      "Streifen",
+      2.67,
+      [
+        -0.0,
+        148.6,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        52.08,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        45.14,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        38.19,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        31.25,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        24.31,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        17.36,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        10.42,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        3.47,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -3.47,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -10.42,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -17.36,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -24.31,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -31.25,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -38.19,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -45.14,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -52.08,
+        149.8,
+        73.1
+      ]
+    ],
+    [
+      "Streifen",
+      0.5,
+      [
+        -62.6,
+        148.6,
+        61.82
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -62.6,
+        149.8,
+        68.76
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -62.6,
+        149.8,
+        61.82
+      ]
+    ],
+    [
+      "SK9822",
+      0.1,
+      [
+        -62.6,
+        149.8,
+        54.87
+      ]
+    ],
+    [
+      "Pad Boden",
+      0.2,
+      [
+        -62.0,
+        12.0,
+        -0.95
+      ]
+    ],
+    [
+      "Pad Boden",
+      0.2,
+      [
+        30.0,
+        12.0,
+        -0.95
+      ]
+    ],
+    [
+      "Pad Boden",
+      0.2,
+      [
+        30.0,
+        135.0,
+        -0.95
+      ]
+    ],
+    [
+      "Pad Boden",
+      0.2,
+      [
+        -62.0,
+        135.0,
+        -0.95
+      ]
+    ],
+    [
+      "Pad Ruecken",
+      0.2,
+      [
+        -66.4,
+        158.95,
+        6.6
+      ]
+    ],
+    [
+      "Pad Ruecken",
+      0.2,
+      [
+        32.4,
+        158.95,
+        6.6
+      ]
+    ],
+    [
+      "Pad Ruecken",
+      0.2,
+      [
+        66.4,
+        158.95,
+        76.9
+      ]
+    ],
+    [
+      "Pad Ruecken",
+      0.2,
+      [
+        -66.4,
+        158.95,
+        76.9
+      ]
+    ],
+    [
+      "05-fassung",
+      1.85,
+      [
+        55.25,
+        128.08,
+        18.92
+      ]
+    ],
+    [
+      "Kopf M2 Riegel",
+      0.4,
+      [
+        47.25,
+        114.58,
+        17.72
+      ]
+    ],
+    [
+      "Kopf M2 Riegel",
+      0.4,
+      [
+        47.25,
+        129.28,
+        32.42
+      ]
+    ],
+    [
+      "Kopf M2 Riegel",
+      0.4,
+      [
+        63.25,
+        114.58,
+        17.72
+      ]
+    ],
+    [
+      "Kopf M2 Riegel",
+      0.4,
+      [
+        63.25,
+        129.28,
+        32.42
+      ]
+    ],
+    [
+      "06-riegel",
+      3.84,
+      [
+        55.25,
+        123.62,
+        23.38
+      ]
+    ],
+    [
+      "EDAC MPF",
+      3,
+      [
+        55.25,
+        126.68,
+        20.32
+      ]
+    ],
+    [
+      "EDAC MPM",
+      3,
+      [
+        55.25,
+        129.97,
+        17.03
+      ]
+    ],
+    [
+      "07-steckring",
+      0.43,
+      [
+        55.25,
+        130.03,
+        16.97
+      ]
+    ],
+    [
+      "08-griff",
+      3.7,
+      [
+        55.25,
+        134.4,
+        12.6
+      ]
+    ],
+    [
+      "Glas",
+      30,
+      [
+        0.0,
+        50.49,
+        70.54
+      ]
+    ],
+    [
+      "Silikonauflage",
+      1,
+      [
+        0.0,
+        50.63,
+        70.03
+      ]
+    ],
+    [
+      "Touch Display 2",
+      75,
+      [
+        -0.0,
+        51.84,
+        65.52
+      ]
+    ],
+    [
+      "Pi-Gewindestuetze",
+      0.5,
+      [
+        -37.8,
+        30.1,
+        51.97
+      ]
+    ],
+    [
+      "Pi-Gewindestuetze",
+      0.5,
+      [
+        -37.8,
+        77.43,
+        64.65
+      ]
+    ],
+    [
+      "Pi-Gewindestuetze",
+      0.5,
+      [
+        20.2,
+        30.1,
+        51.97
+      ]
+    ],
+    [
+      "Pi-Gewindestuetze",
+      0.5,
+      [
+        20.2,
+        77.43,
+        64.65
+      ]
+    ],
+    [
+      "Pi 3B",
+      29,
+      [
+        1.26,
+        54.65,
+        55.02
+      ]
+    ],
+    [
+      "USB und RJ45",
+      16,
+      [
+        36.0,
+        56.93,
+        46.52
+      ]
+    ],
+    [
+      "GPIO",
+      3,
+      [
+        -8.8,
+        33.23,
+        42.24
+      ]
+    ],
+    [
+      "WM8960",
+      18,
+      [
+        -8.8,
+        58.22,
+        41.69
+      ]
+    ],
+    [
+      "Steckadapter",
+      25,
+      [
+        -9.0,
+        51.02,
+        29.92
+      ]
+    ],
+    [
+      "Korb",
+      12,
+      [
+        -46.0,
+        6.5,
+        26.93
+      ]
+    ],
+    [
+      "Magnet",
+      24,
+      [
+        -46.0,
+        16.5,
+        26.93
+      ]
+    ],
+    [
+      "09-tonring",
+      3.75,
+      [
+        -46.0,
+        10.72,
+        27.01
+      ]
+    ],
+    [
+      "Korb",
+      12,
+      [
+        46.0,
+        6.5,
+        26.93
+      ]
+    ],
+    [
+      "Magnet",
+      24,
+      [
+        46.0,
+        16.5,
+        26.93
+      ]
+    ],
+    [
+      "09-tonring R",
+      3.75,
+      [
+        46.0,
+        10.72,
+        27.01
+      ]
+    ],
+    [
+      "IIS2DULPX",
+      4,
+      [
+        -62.5,
+        43.61,
+        12.15
+      ]
+    ],
+    [
+      "SHT45",
+      3,
+      [
+        -73.3,
+        78.0,
+        22.0
+      ]
+    ],
+    [
+      "DS3231",
+      8,
+      [
+        -71.8,
+        118.0,
+        22.0
+      ]
+    ],
+    [
+      "Sperrplatine",
+      4,
+      [
+        62.0,
+        48.3,
+        12.15
+      ]
+    ],
+    [
+      "TPS25947 Reserve",
+      1,
+      [
+        62.0,
+        51.0,
+        9.35
+      ]
+    ],
+    [
+      "M2.5 USV",
+      2,
+      [
+        3.0,
+        126.1,
+        72.5
+      ]
+    ],
+    [
+      "M2.5 oben",
+      1,
+      [
+        3.0,
+        107.5,
+        72.5
+      ]
+    ],
+    [
+      "M2.5 USV",
+      2,
+      [
+        3.0,
+        126.1,
+        23.5
+      ]
+    ],
+    [
+      "M2.5 oben",
+      1,
+      [
+        3.0,
+        107.5,
+        23.5
+      ]
+    ],
+    [
+      "M2.5 USV",
+      2,
+      [
+        -55.0,
+        126.1,
+        72.5
+      ]
+    ],
+    [
+      "M2.5 oben",
+      1,
+      [
+        -55.0,
+        107.5,
+        72.5
+      ]
+    ],
+    [
+      "M2.5 USV",
+      2,
+      [
+        -55.0,
+        126.1,
+        23.5
+      ]
+    ],
+    [
+      "M2.5 oben",
+      1,
+      [
+        -55.0,
+        107.5,
+        23.5
+      ]
+    ],
+    [
+      "UPS HAT D",
+      26,
+      [
+        -16.0,
+        112.8,
+        48.0
+      ]
+    ],
+    [
+      "PMMA",
+      9,
+      [
+        -15.94,
+        139.35,
+        48.0
+      ]
+    ],
+    [
+      "21700-1",
+      70,
+      [
+        -16.0,
+        125.2,
+        58.7
+      ]
+    ],
+    [
+      "21700-2",
+      70,
+      [
+        -16.0,
+        125.2,
+        37.3
+      ]
+    ],
+    [
+      "Zellhalter",
+      8,
+      [
+        22.5,
+        124.6,
+        48.0
+      ]
+    ],
+    [
+      "Zellhalter",
+      8,
+      [
+        -54.5,
+        124.6,
+        48.0
+      ]
+    ],
+    [
+      "USB-C IN",
+      2,
+      [
+        -8.94,
+        110.38,
+        23.62
+      ]
+    ],
+    [
+      "H1 OUT",
+      3,
+      [
+        -25.73,
+        108.7,
+        25.98
+      ]
+    ],
+    [
+      "OFF ON",
+      2,
+      [
+        -43.01,
+        108.8,
+        22.94
+      ]
+    ],
+    [
+      "C-Winkel",
+      5,
+      [
+        -2.94,
+        110.83,
+        13.86
+      ]
+    ],
+    [
+      "A-Winkel",
+      5,
+      [
+        -25.73,
+        108.68,
+        13.95
+      ]
+    ],
+    [
+      "Kleinteile",
+      18,
+      [
+        0.0,
+        73.5,
+        38.56
+      ]
+    ],
+    [
+      "Ladeeingang",
+      1.8,
+      [
+        59.74,
+        94.59,
+        17.14
+      ]
+    ],
+    [
+      "Ladekabel",
+      2.12,
+      [
+        38.34,
+        93.58,
+        11.31
+      ]
+    ],
+    [
+      "H1-Kabel",
+      4,
+      [
+        -25.73,
+        92.31,
+        16.39
+      ]
+    ],
+    [
+      "Tonleitung tonlinks",
+      0.47,
+      [
+        -27.04,
+        24.76,
+        26.93
+      ]
+    ],
+    [
+      "Tonleitung tonrechts",
+      0.47,
+      [
+        27.04,
+        24.76,
+        26.93
+      ]
+    ],
+    [
+      "LED-Kabel",
+      1.91,
+      [
+        60.52,
+        112.67,
+        48.9
+      ]
+    ],
+    [
+      "I2C",
+      0.87,
+      [
+        -59.32,
+        61.82,
+        18.0
+      ]
+    ]
+  ],
+  "independent": {
+    "Lage / 02-deckel": 3.0,
+    "Schutz / 02-deckel": 3.0,
+    "Schaltschieber / A-Winkel": 3.0131,
+    "Pi / 01-schale": 3.15,
+    "Pi / Lage": 3.5,
+    "Pi / Schutz": 3.5,
+    "Ladeeingang / 01-schale": 3.5,
+    "LCD / tonlinks": 3.55373,
+    "LCD / tonrechts": 3.55373,
+    "C-Winkel / A-Winkel": 3.79,
+    "Ladekabel / 02-deckel": 3.79746,
+    "tonlinks / 02-deckel": 3.92906,
+    "tonrechts / 02-deckel": 3.92906,
+    "tonlinks / 03-displayrahmen": 3.93636,
+    "tonrechts / 03-displayrahmen": 3.93636,
+    "Ladeeingang / Ladekabel": 4.0,
+    "D / Ladekabel": 4.04,
+    "A-Winkel / 02-deckel": 4.11542,
+    "D / H1-Kabel": 4.18476,
+    "LCD / 09-tonring": 4.45531,
+    "LCD / 09-tonring R": 4.45531,
+    "LED / 04-akkuschlitten": 4.5,
+    "Ladeeingang / 02-deckel": 4.5,
+    "Pi / tonlinks": 4.66542,
+    "Pi / tonrechts": 4.66542,
+    "D / 03-displayrahmen": 4.67534,
+    "H1-Kabel / 02-deckel": 4.79708,
+    "C-Winkel / 02-deckel": 4.86,
+    "Tonleitung tonlinks / 09-tonring": 5.0,
+    "Tonleitung tonrechts / 09-tonring R": 5.0,
+    "I2C / 02-deckel": 5.0,
+    "Ladekabel / 01-schale": 5.31225,
+    "LCD / 01-schale": 6.0407,
+    "A-Winkel / 11-schalter": 6.27111,
+    "Pi / 02-deckel": 6.36712,
+    "Fassung / 02-deckel": 6.79332,
+    "D / 10-sockel": 6.9,
+    "SHT45 / I2C": 7.19612,
+    "Schaltschieber / H1-Kabel": 7.83903,
+    "LED / D": 8.1,
+    "DS3231 / 04-akkuschlitten": 8.61448,
+    "Fassung / 10-sockel": 8.63328,
+    "Pi / Ladekabel": 8.78522,
+    "C-Winkel / H1-Kabel": 8.79255,
+    "Tonleitung tonlinks / 01-schale": 8.83866,
+    "Fassung / 04-akkuschlitten": 8.88693,
+    "tonrechts / Schutz": 9.0,
+    "Ladeeingang / 05-fassung": 9.08639,
+    "Tonleitung tonrechts / 01-schale": 9.22882,
+    "tonlinks / Lage": 9.25,
+    "DS3231 / D": 9.4,
+    "D / 02-deckel": 9.42815,
+    "Fassung / Ladekabel": 9.85445,
+    "SHT45 / 02-deckel": 10.1,
+    "DS3231 / 02-deckel": 10.1,
+    "Pi / D": 10.10296,
+    "Ladeeingang / 07-steckring": 10.64707,
+    "Lage / SHT45": 11.0904,
+    "H1-Kabel / 11-schalter": 11.30973,
+    "I2C / 01-schale": 11.34445,
+    "Ladekabel / 06-riegel": 11.82417,
+    "Fassung / LED-Kabel": 12.03446,
+    "LCD / D": 12.4612,
+    "Aussenkabel liegend / 62 Kontakt 5V": 12.5,
+    "Aussenkabel liegend / 64 Kontakt GND": 12.5,
+    "Aussenkabel liegend / 66 EDAC MPF": 12.5,
+    "Aussenkabel ruecken / 62 Kontakt 5V": 12.5,
+    "Aussenkabel ruecken / 64 Kontakt GND": 12.5,
+    "Aussenkabel ruecken / 66 EDAC MPF": 12.5,
+    "Ladeeingang / 08-griff": 12.53994,
+    "Pi / 03-displayrahmen": 12.58231,
+    "Aussenkabel liegend / 56 05-fassung": 12.62894,
+    "Aussenkabel ruecken / 56 05-fassung": 12.62894,
+    "Fassung / D": 12.75,
+    "D / 05-fassung": 12.75,
+    "LED-Kabel / 06-riegel": 13.09512,
+    "Schaltschieber / DS3231": 13.15249,
+    "D / 12-streuscheibe": 13.4,
+    "D / 07-steckring": 13.5,
+    "D / 08-griff": 13.5,
+    "D / 06-riegel": 13.75,
+    "DS3231 / 11-schalter": 13.80479,
+    "Ladekabel / 05-fassung": 13.92364,
+    "Pi / A-Winkel": 13.9665,
+    "Pi / 09-tonring": 14.0976,
+    "Pi / 09-tonring R": 14.0976,
+    "Pi / Ladeeingang": 14.54467,
+    "SHT45 / DS3231": 14.55,
+    "Aussenkabel liegend / 0 01-schale": 14.91107,
+    "Aussenkabel ruecken / 0 01-schale": 14.91107,
+    "Aussenkabel liegend / 21 10-sockel": 15.25,
+    "Aussenkabel ruecken / 21 10-sockel": 15.36395,
+    "Schaltschieber / Pi": 15.60248,
+    "Pi / 11-schalter": 15.60248,
+    "Aussenkabel liegend / 61 06-riegel": 15.91768,
+    "Aussenkabel ruecken / 61 06-riegel": 15.91768,
+    "Ladeeingang / LED-Kabel": 16.24681,
+    "DS3231 / 10-sockel": 16.3,
+    "SHT45 / D": 16.41105,
+    "Pi / C-Winkel": 16.63215,
+    "Schaltschieber / 01-schale": 16.89,
+    "LED-Kabel / 05-fassung": 17.13546,
+    "Aussenkabel liegend / 16 04-akkuschlitten": 17.55,
+    "Aussenkabel ruecken / 5 02-deckel": 17.55,
+    "Aussenkabel ruecken / 16 04-akkuschlitten": 17.55,
+    "Aussenkabel liegend / 5 02-deckel": 17.59248,
+    "Aussenkabel ruecken / 11 Kopf M2,5 Schlitten": 17.65006,
+    "Aussenkabel liegend / 11 Kopf M2,5 Schlitten": 17.6531,
+    "LCD / LED-Kabel": 17.6618,
+    "Aussenkabel liegend / 53 Pad Ruecken": 17.92462,
+    "Aussenkabel liegend / 63 Loetpin": 18.3,
+    "Aussenkabel liegend / 65 Loetpin": 18.3,
+    "Aussenkabel ruecken / 63 Loetpin": 18.3,
+    "Aussenkabel ruecken / 65 Loetpin": 18.3,
+    "Schutz / 09-tonring R": 18.7,
+    "Lage / 09-tonring": 18.95,
+    "Ladekabel / 07-steckring": 19.3922,
+    "Schaltschieber / SHT45": 19.91643,
+    "Schaltschieber / C-Winkel": 20.03423,
+    "Ladekabel / 08-griff": 20.06916,
+    "SHT45 / 11-schalter": 20.47067,
+    "LED / Fassung": 20.51184,
+    "Tonleitung tonlinks / 02-deckel": 20.52906,
+    "Tonleitung tonrechts / 02-deckel": 20.52906,
+    "Aussenkabel ruecken / 50 Pad Boden": 20.96763,
+    "LED / 06-riegel": 21.01184,
+    "LED / 05-fassung": 21.03428,
+    "Aussenkabel liegend / 50 Pad Boden": 21.20106,
+    "Aussenkabel ruecken / 53 Pad Ruecken": 21.42427,
+    "Schaltschieber / 04-akkuschlitten": 21.74502,
+    "LED-Kabel / 03-displayrahmen": 21.86502,
+    "Fassung / Pi": 22.34637,
+    "LCD / Tonleitung tonlinks": 22.43347,
+    "LCD / Tonleitung tonrechts": 22.43347,
+    "Pi / SHT45": 22.9,
+    "Aussenkabel liegend / 57 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel liegend / 58 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel liegend / 59 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel liegend / 60 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel ruecken / 57 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel ruecken / 58 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel ruecken / 59 Kopf M2 Riegel": 23.38686,
+    "Aussenkabel ruecken / 60 Kopf M2 Riegel": 23.38686,
+    "Pi / 06-riegel": 23.45588,
+    "Fassung / 12-streuscheibe": 23.48168,
+    "C-Winkel / 01-schale": 23.51368,
+    "Aussenkabel liegend / 125 Ladeeingang": 23.7,
+    "Aussenkabel ruecken / 125 Ladeeingang": 23.7,
+    "C-Winkel / 11-schalter": 23.80803,
+    "D / LED-Kabel": 23.98189,
+    "Tonleitung tonlinks / 03-displayrahmen": 24.25319,
+    "Tonleitung tonrechts / 03-displayrahmen": 24.25319,
+    "Pi / DS3231": 24.27555,
+    "LED / DS3231": 24.28988,
+    "C-Winkel / 04-akkuschlitten": 25.27,
+    "H1-Kabel / I2C": 25.27098,
+    "Ladekabel / 04-akkuschlitten": 25.30533,
+    "LED-Kabel / 07-steckring": 25.46949,
+    "Aussenkabel liegend / 19 Kopf M2,5 Sockel": 25.8256,
+    "Aussenkabel ruecken / 19 Kopf M2,5 Sockel": 25.8256,
+    "Ladeeingang / 10-sockel": 25.99263,
+    "Schutz / Tonleitung tonrechts": 26.21148,
+    "LED-Kabel / 08-griff": 26.31802,
+    "Lage / Tonleitung tonlinks": 26.32396,
+    "D / Ladeeingang": 26.75,
+    "A-Winkel / 04-akkuschlitten": 26.9,
+    "DS3231 / 12-streuscheibe": 27.77756,
+    "A-Winkel / Ladekabel": 27.79,
+    "LED / 07-steckring": 28.28424,
+    "Aussenkabel liegend / 109 PMMA": 28.30877,
+    "Aussenkabel ruecken / 109 PMMA": 28.30877,
+    "Pi / 05-fassung": 28.54971,
+    "LED / 08-griff": 28.64925,
+    "Ladeeingang / 04-akkuschlitten": 29.41372,
+    "Fassung / C-Winkel": 30.19,
+    "C-Winkel / 05-fassung": 30.51045,
+    "LED-Kabel / 04-akkuschlitten": 30.7,
+    "A-Winkel / 01-schale": 30.8,
+    "Schaltschieber / 10-sockel": 30.9,
+    "C-Winkel / 06-riegel": 31.19,
+    "tonlinks / I2C": 31.34988,
+    "Aussenkabel liegend / 112 Zellhalter": 31.88301,
+    "Aussenkabel ruecken / 112 Zellhalter": 31.88301,
+    "C-Winkel / 10-sockel": 32.17,
+    "LED / Ladeeingang": 32.33138,
+    "LCD / SHT45": 32.5465,
+    "Ladekabel / H1-Kabel": 32.80815,
+    "C-Winkel / 07-steckring": 33.07046,
+    "C-Winkel / 08-griff": 33.37363,
+    "SHT45 / 03-displayrahmen": 33.77317,
+    "A-Winkel / 10-sockel": 33.8,
+    "Ladekabel / 10-sockel": 34.17,
+    "DS3231 / A-Winkel": 35.17,
+    "Tonleitung tonlinks / I2C": 35.24033,
+    "Ladekabel / LED-Kabel": 35.2627,
+    "LCD / I2C": 35.84107,
+    "Lage / H1-Kabel": 35.86887,
+    "Pi / 07-steckring": 35.89447,
+    "Ladeeingang / 12-streuscheibe": 36.08868,
+    "H1-Kabel / 04-akkuschlitten": 36.29807,
+    "D / I2C": 37.0,
+    "Aussenkabel liegend / 130 LED-Kabel": 37.21722,
+    "Aussenkabel ruecken / 130 LED-Kabel": 37.21722,
+    "Aussenkabel liegend / 108 UPS HAT D": 37.23517,
+    "Aussenkabel ruecken / 108 UPS HAT D": 37.23517,
+    "Pi / 08-griff": 37.40385,
+    "Aussenkabel liegend / 22 12-streuscheibe": 37.53766,
+    "Aussenkabel ruecken / 22 12-streuscheibe": 37.53766,
+    "Schaltschieber / I2C": 38.27261,
+    "I2C / 11-schalter": 38.38489,
+    "I2C / 03-displayrahmen": 38.61703,
+    "Aussenkabel liegend / 126 Ladekabel": 38.72388,
+    "Aussenkabel ruecken / 126 Ladekabel": 38.72388,
+    "Aussenkabel liegend / 111 21700-2": 39.36265,
+    "Aussenkabel ruecken / 111 21700-2": 39.36265,
+    "H1-Kabel / 01-schale": 39.8,
+    "LCD / Schutz": 39.94286,
+    "DS3231 / H1-Kabel": 39.94413,
+    "LCD / Lage": 40.00757,
+    "SHT45 / A-Winkel": 40.47038,
+    "Schutz / LED-Kabel": 40.72285,
+    "I2C / 09-tonring": 40.95077,
+    "tonrechts / Ladekabel": 41.0,
+    "tonrechts / Ladeeingang": 41.03357,
+    "DS3231 / I2C": 41.14329,
+    "Aussenkabel liegend / 23 Streifen": 41.39389,
+    "Aussenkabel ruecken / 23 Streifen": 41.39389,
+    "Schutz / 03-displayrahmen": 42.14286,
+    "Lage / 03-displayrahmen": 42.20757,
+    "LED-Kabel / 02-deckel": 42.39839,
+    "LED / 02-deckel": 42.42417,
+    "tonlinks / SHT45": 42.53319,
+    "A-Winkel / I2C": 42.67556,
+    "LCD / H1-Kabel": 42.7,
+    "LCD / DS3231": 42.73125,
+    "Aussenkabel liegend / 24 SK9822": 42.75256,
+    "Aussenkabel ruecken / 24 SK9822": 42.75256,
+    "SHT45 / H1-Kabel": 42.77,
+    "H1-Kabel / 10-sockel": 42.8,
+    "Ladekabel / Tonleitung tonrechts": 42.85149,
+    "LCD / Ladeeingang": 43.02679,
+    "Ladeeingang / 03-displayrahmen": 44.08744,
+    "DS3231 / 03-displayrahmen": 44.13887,
+    "Schaltschieber / Ladekabel": 44.22093,
+    "Aussenkabel liegend / 122 BOOT": 44.39134,
+    "Aussenkabel ruecken / 122 BOOT": 44.39134,
+    "Tonleitung tonlinks / 09-tonring R": 44.91341,
+    "C-Winkel / Ladeeingang": 45.00302,
+    "Tonleitung tonrechts / 09-tonring": 45.03498,
+    "Schutz / D": 45.45393,
+    "LED / 03-displayrahmen": 45.46878,
+    "H1-Kabel / Tonleitung tonlinks": 46.14894,
+    "LCD / 02-deckel": 46.25623,
+    "Schaltschieber / LED": 46.38504,
+    "LED / 11-schalter": 46.5106,
+    "Schaltschieber / Lage": 46.90642,
+    "Lage / 11-schalter": 46.90642,
+    "SHT45 / 04-akkuschlitten": 47.39526,
+    "Lage / D": 47.61694,
+    "Fassung / Schutz": 47.65403,
+    "Ladekabel / 11-schalter": 47.99315,
+    "Ladeeingang / Tonleitung tonrechts": 47.99322,
+    "Aussenkabel liegend / 4 Kopf M3 Deckel": 48.17159,
+    "Aussenkabel ruecken / 4 Kopf M3 Deckel": 48.17159,
+    "H1-Kabel / 03-displayrahmen": 48.66756,
+    "Schutz / 06-riegel": 48.68888,
+    "Pi / 04-akkuschlitten": 48.70296,
+    "Fassung / 03-displayrahmen": 48.83754,
+    "Aussenkabel liegend / 123 C-Winkel": 49.23374,
+    "Aussenkabel ruecken / 123 C-Winkel": 49.23374,
+    "Aussenkabel liegend / 25 SK9822": 49.51544,
+    "Aussenkabel ruecken / 25 SK9822": 49.51544,
+    "Aussenkabel liegend / 102 M2.5 USV": 49.52693,
+    "Aussenkabel ruecken / 102 M2.5 USV": 49.52693,
+    "Aussenkabel liegend / 13 Kopf M2,5 D": 49.55958,
+    "Aussenkabel ruecken / 13 Kopf M2,5 D": 49.55958,
+    "Tonleitung tonlinks / Tonleitung tonrechts": 49.6,
+    "LCD / Ladekabel": 49.67396,
+    "Schaltschieber / 12-streuscheibe": 49.87308,
+    "LED / A-Winkel": 50.18353,
+    "C-Winkel / LED-Kabel": 50.34557,
+    "Aussenkabel liegend / 20 Kopf M2,5 Sockel": 50.52023,
+    "Aussenkabel ruecken / 20 Kopf M2,5 Sockel": 50.52023,
+    "Ladeeingang / 09-tonring R": 50.7,
+    "Ladekabel / 09-tonring R": 50.7,
+    "tonlinks / Tonleitung tonrechts": 50.80223,
+    "tonrechts / Tonleitung tonlinks": 50.80223,
+    "LCD / 04-akkuschlitten": 51.0612,
+    "Lage / DS3231": 51.07144,
+    "LCD / A-Winkel": 51.4404,
+    "SHT45 / 09-tonring": 51.95,
+    "tonlinks / tonrechts": 52.0,
+    "Aussenkabel liegend / 110 21700-1": 52.55205,
+    "Aussenkabel ruecken / 110 21700-1": 52.55205,
+    "Schutz / 05-fassung": 52.62563,
+    "LCD / C-Winkel": 52.85941,
+    "Ladekabel / 03-displayrahmen": 52.92493,
+    "DS3231 / C-Winkel": 52.96,
+    "A-Winkel / 12-streuscheibe": 52.99248,
+    "Lage / A-Winkel": 53.36024,
+    "Schaltschieber / LCD": 53.50302,
+    "LCD / 11-schalter": 53.50302,
+    "Fassung / LCD": 53.56857,
+    "A-Winkel / 03-displayrahmen": 53.60447,
+    "C-Winkel / I2C": 53.86415,
+    "SHT45 / Tonleitung tonlinks": 54.19962,
+    "LCD / 06-riegel": 54.56857,
+    "C-Winkel / 03-displayrahmen": 54.88404,
+    "Pi / 10-sockel": 55.60296,
+    "Schaltschieber / 03-displayrahmen": 55.65335,
+    "Aussenkabel liegend / 103 M2.5 oben": 55.87223,
+    "Aussenkabel ruecken / 103 M2.5 oben": 55.87223,
+    "tonlinks / H1-Kabel": 56.10185,
+    "SHT45 / 10-sockel": 56.25,
+    "Aussenkabel liegend / 26 SK9822": 56.32223,
+    "Aussenkabel ruecken / 26 SK9822": 56.32223,
+    "Aussenkabel liegend / 27 Streifen": 56.8246,
+    "Aussenkabel ruecken / 27 Streifen": 56.8246,
+    "LED / Ladekabel": 57.71091,
+    "LED / C-Winkel": 57.83748,
+    "LCD / 10-sockel": 57.9612,
+    "Fassung / A-Winkel": 57.98,
+    "SHT45 / C-Winkel": 58.22446,
+    "Tonleitung tonrechts / LED-Kabel": 58.22581,
+    "A-Winkel / 05-fassung": 58.2959,
+    "A-Winkel / 06-riegel": 58.98546,
+    "LED / LCD": 59.1612,
+    "LCD / 05-fassung": 59.76859,
+    "LED / SHT45": 60.01251,
+    "Ladekabel / 12-streuscheibe": 60.18405,
+    "C-Winkel / 12-streuscheibe": 60.2019,
+    "A-Winkel / 07-steckring": 60.23849,
+    "Schutz / C-Winkel": 60.29563,
+    "Aussenkabel liegend / 28 SK9822": 60.4094,
+    "Aussenkabel ruecken / 28 SK9822": 60.4094,
+    "A-Winkel / 08-griff": 60.4308,
+    "Aussenkabel liegend / 29 SK9822": 60.86046,
+    "Aussenkabel ruecken / 29 SK9822": 60.86046,
+    "LED / Pi": 60.87155,
+    "Schutz / 07-steckring": 60.96949,
+    "tonrechts / LED-Kabel": 61.00863,
+    "Schutz / 08-griff": 61.81802,
+    "Aussenkabel liegend / 30 SK9822": 62.05335,
+    "Aussenkabel ruecken / 30 SK9822": 62.05335,
+    "Fassung / H1-Kabel": 63.32433,
+    "LED / H1-Kabel": 63.35433,
+    "Aussenkabel liegend / 118 USB-C IN": 63.35453,
+    "Aussenkabel ruecken / 118 USB-C IN": 63.35453,
+    "Aussenkabel liegend / 31 SK9822": 63.94936,
+    "Aussenkabel ruecken / 31 SK9822": 63.94936,
+    "Lage / C-Winkel": 64.04131,
+    "LCD / 07-steckring": 64.3062,
+    "H1-Kabel / 05-fassung": 64.36337,
+    "LCD / 12-streuscheibe": 64.4612,
+    "H1-Kabel / 06-riegel": 64.71775,
+    "SHT45 / 12-streuscheibe": 64.79957,
+    "Pi / 12-streuscheibe": 65.52631,
+    "H1-Kabel / 09-tonring": 65.79138,
+    "Aussenkabel liegend / 85 USB und RJ45": 65.79726,
+    "Aussenkabel ruecken / 85 USB und RJ45": 65.79726,
+    "H1-Kabel / 12-streuscheibe": 66.10107,
+    "LCD / 08-griff": 66.22198,
+    "Aussenkabel liegend / 54 Pad Ruecken": 66.27355,
+    "Aussenkabel ruecken / 54 Pad Ruecken": 66.27355,
+    "Aussenkabel liegend / 32 SK9822": 66.49203,
+    "Aussenkabel ruecken / 32 SK9822": 66.49203,
+    "H1-Kabel / 07-steckring": 67.24496,
+    "H1-Kabel / Tonleitung tonrechts": 67.2927,
+    "H1-Kabel / 08-griff": 67.48928,
+    "D / Tonleitung tonlinks": 68.31102,
+    "D / Tonleitung tonrechts": 68.31102,
+    "Aussenkabel liegend / 33 SK9822": 69.61441,
+    "Aussenkabel ruecken / 33 SK9822": 69.61441,
+    "LED-Kabel / 09-tonring R": 70.67748,
+    "A-Winkel / Tonleitung tonlinks": 71.20476,
+    "Aussenkabel liegend / 87 WM8960": 71.76821,
+    "Aussenkabel ruecken / 87 WM8960": 71.76821,
+    "Schaltschieber / Tonleitung tonlinks": 71.90916,
+    "A-Winkel / LED-Kabel": 72.04219,
+    "Aussenkabel liegend / 98 Sperrplatine": 72.17959,
+    "Aussenkabel ruecken / 98 Sperrplatine": 72.17959,
+    "Tonleitung tonlinks / 11-schalter": 72.44662,
+    "A-Winkel / Ladeeingang": 72.62078,
+    "Ladekabel / I2C": 73.04883,
+    "Aussenkabel liegend / 34 SK9822": 73.24593,
+    "Aussenkabel ruecken / 34 SK9822": 73.24593,
+    "H1-Kabel / LED-Kabel": 73.27579,
+    "I2C / 04-akkuschlitten": 73.38273,
+    "Aussenkabel liegend / 8 Kopf M2,5 Rahmen": 73.90398,
+    "Aussenkabel ruecken / 8 Kopf M2,5 Rahmen": 73.90398,
+    "Schaltschieber / Fassung": 74.28159,
+    "Schaltschieber / 05-fassung": 74.45213,
+    "C-Winkel / Tonleitung tonlinks": 74.60049,
+    "Aussenkabel liegend / 9 03-displayrahmen": 74.83814,
+    "Aussenkabel ruecken / 9 03-displayrahmen": 74.83814,
+    "Schutz / 09-tonring": 74.91252,
+    "Lage / 09-tonring R": 74.97532,
+    "tonrechts / H1-Kabel": 75.45381,
+    "Schutz / 04-akkuschlitten": 75.48099,
+    "Aussenkabel liegend / 124 A-Winkel": 75.53924,
+    "Aussenkabel ruecken / 124 A-Winkel": 75.53924,
+    "Schaltschieber / 06-riegel": 75.60066,
+    "C-Winkel / Tonleitung tonrechts": 75.61297,
+    "Schaltschieber / 07-steckring": 76.22045,
+    "Schaltschieber / 08-griff": 76.2332,
+    "Aussenkabel liegend / 88 Steckadapter": 76.51216,
+    "Aussenkabel ruecken / 88 Steckadapter": 76.51216,
+    "Aussenkabel liegend / 119 H1 OUT": 76.54276,
+    "Aussenkabel ruecken / 119 H1 OUT": 76.54276,
+    "DS3231 / Ladekabel": 76.96,
+    "Schutz / H1-Kabel": 77.17823,
+    "Aussenkabel liegend / 35 SK9822": 77.31787,
+    "Aussenkabel ruecken / 35 SK9822": 77.31787,
+    "Aussenkabel liegend / 84 Pi 3B": 77.3456,
+    "Aussenkabel ruecken / 84 Pi 3B": 77.3456,
+    "Lage / Tonleitung tonrechts": 77.54178,
+    "Schutz / Tonleitung tonlinks": 77.54178,
+    "Aussenkabel liegend / 12 Kopf M2,5 D": 77.76847,
+    "Aussenkabel ruecken / 12 Kopf M2,5 D": 77.76847,
+    "Aussenkabel liegend / 100 M2.5 USV": 77.81784,
+    "Aussenkabel ruecken / 100 M2.5 USV": 77.81784,
+    "Fassung / 11-schalter": 78.0708,
+    "Tonleitung tonrechts / I2C": 78.1625,
+    "Schaltschieber / tonlinks": 78.16672,
+    "tonlinks / 11-schalter": 78.16672,
+    "Aussenkabel liegend / 79 Touch Display 2": 78.42042,
+    "Aussenkabel ruecken / 79 Touch Display 2": 78.42042,
+    "tonlinks / D": 78.5,
+    "tonrechts / D": 78.5,
+    "Aussenkabel liegend / 99 TPS25947 Reserve": 78.60189,
+    "Aussenkabel ruecken / 99 TPS25947 Reserve": 78.60189,
+    "tonlinks / Schutz": 79.00425,
+    "tonrechts / Lage": 79.03312,
+    "H1-Kabel / 09-tonring R": 79.30175,
+    "Ladeeingang / H1-Kabel": 79.88778,
+    "Fassung / Tonleitung tonrechts": 79.91106,
+    "Schutz / A-Winkel": 80.92152,
+    "tonlinks / A-Winkel": 81.2,
+    "Tonleitung tonrechts / 06-riegel": 81.44889,
+    "Lage / Ladekabel": 81.52601,
+    "Aussenkabel liegend / 36 SK9822": 81.76688,
+    "Aussenkabel ruecken / 36 SK9822": 81.76688,
+    "SHT45 / Ladekabel": 81.99239,
+    "Aussenkabel liegend / 101 M2.5 oben": 82.31201,
+    "Aussenkabel ruecken / 101 M2.5 oben": 82.31201,
+    "tonlinks / DS3231": 82.32193,
+    "I2C / 10-sockel": 82.5,
+    "I2C / 09-tonring R": 82.72312,
+    "DS3231 / Tonleitung tonlinks": 82.80392,
+    "Aussenkabel liegend / 127 H1-Kabel": 83.08686,
+    "Aussenkabel ruecken / 127 H1-Kabel": 83.08686,
+    "Lage / 04-akkuschlitten": 83.45,
+    "tonrechts / I2C": 83.4554,
+    "A-Winkel / Tonleitung tonrechts": 83.53386,
+    "Aussenkabel liegend / 78 Silikonauflage": 83.8822,
+    "Aussenkabel ruecken / 78 Silikonauflage": 83.8822,
+    "Ladekabel / Tonleitung tonlinks": 83.99246,
+    "Aussenkabel liegend / 77 Glas": 84.0723,
+    "Aussenkabel ruecken / 77 Glas": 84.0723,
+    "Schutz / 10-sockel": 84.17244,
+    "Aussenkabel liegend / 83 Pi-Gewindestuetze": 84.64594,
+    "Aussenkabel ruecken / 83 Pi-Gewindestuetze": 84.64594,
+    "tonlinks / C-Winkel": 84.664,
+    "tonrechts / C-Winkel": 85.65974,
+    "Aussenkabel liegend / 37 SK9822": 86.53668,
+    "Aussenkabel ruecken / 37 SK9822": 86.53668,
+    "LED / I2C": 86.72386,
+    "Tonleitung tonrechts / 05-fassung": 86.8316,
+    "Schaltschieber / 09-tonring": 87.80546,
+    "D / 09-tonring": 88.2,
+    "D / 09-tonring R": 88.2,
+    "Fassung / tonrechts": 88.53446,
+    "Schaltschieber / LED-Kabel": 88.8419,
+    "tonlinks / Ladekabel": 89.45637,
+    "Ladekabel / 09-tonring": 89.57413,
+    "tonrechts / 06-riegel": 89.59512,
+    "Tonleitung tonlinks / LED-Kabel": 89.92654,
+    "Schaltschieber / Ladeeingang": 90.2826,
+    "LED / Schutz": 90.76811,
+    "A-Winkel / 09-tonring": 90.9,
+    "Aussenkabel liegend / 38 SK9822": 91.57859,
+    "Aussenkabel ruecken / 38 SK9822": 91.57859,
+    "I2C / 12-streuscheibe": 91.58861,
+    "Ladeeingang / Tonleitung tonlinks": 91.83241,
+    "DS3231 / 09-tonring": 92.0,
+    "LED-Kabel / 11-schalter": 92.34683,
+    "Lage / 10-sockel": 92.75,
+    "tonrechts / A-Winkel": 92.86003,
+    "Schaltschieber / Tonleitung tonrechts": 93.24464,
+    "Aussenkabel liegend / 120 OFF ON": 93.60996,
+    "Aussenkabel ruecken / 120 OFF ON": 93.60996,
+    "tonrechts / 05-fassung": 93.62563,
+    "Schaltschieber / Schutz": 93.97402,
+    "Aussenkabel liegend / 6 11-schalter": 94.01755,
+    "Aussenkabel ruecken / 6 11-schalter": 94.01755,
+    "C-Winkel / 09-tonring": 94.02182,
+    "Ladeeingang / 11-schalter": 94.05402,
+    "Tonleitung tonrechts / 07-steckring": 94.06814,
+    "C-Winkel / 09-tonring R": 94.54426,
+    "Tonleitung tonrechts / 08-griff": 95.02359,
+    "Schutz / 12-streuscheibe": 95.32098,
+    "Tonleitung tonrechts / 11-schalter": 95.72151,
+    "Ladeeingang / 09-tonring": 96.04658,
+    "tonlinks / LED-Kabel": 96.51055,
+    "tonlinks / Ladeeingang": 96.53647,
+    "Aussenkabel liegend / 39 SK9822": 96.85123,
+    "Aussenkabel ruecken / 39 SK9822": 96.85123,
+    "Schutz / 11-schalter": 97.4757,
+    "LED-Kabel / 09-tonring": 97.69969,
+    "Fassung / 09-tonring R": 98.23446,
+    "LED-Kabel / I2C": 98.68404,
+    "A-Winkel / 09-tonring R": 98.88693,
+    "Fassung / I2C": 99.40411,
+    "Aussenkabel liegend / 121 Schalterhebel": 99.84116,
+    "Aussenkabel ruecken / 121 Schalterhebel": 99.84116,
+    "LED / Lage": 99.87899,
+    "Schutz / I2C": 99.95249,
+    "SHT45 / Tonleitung tonrechts": 100.92769,
+    "Schaltschieber / tonrechts": 101.02554,
+    "I2C / 06-riegel": 101.29662,
+    "Fassung / Tonleitung tonlinks": 101.73396,
+    "tonrechts / 07-steckring": 101.96949,
+    "Aussenkabel liegend / 40 SK9822": 102.31973,
+    "Aussenkabel ruecken / 40 SK9822": 102.31973,
+    "tonrechts / 08-griff": 102.81802,
+    "Lage / Schutz": 103.0,
+    "tonrechts / 11-schalter": 103.38482,
+    "I2C / 05-fassung": 103.68795,
+    "SHT45 / 09-tonring R": 103.75334,
+    "Tonleitung tonlinks / 06-riegel": 103.84731,
+    "Lage / 12-streuscheibe": 104.52943,
+    "Aussenkabel liegend / 113 Zellhalter": 105.58406,
+    "Aussenkabel ruecken / 113 Zellhalter": 105.58406,
+    "tonrechts / SHT45": 105.71032,
+    "Tonleitung tonrechts / 04-akkuschlitten": 105.8257,
+    "Schaltschieber / 09-tonring R": 106.25827,
+    "Aussenkabel liegend / 15 Kopf M2,5 D": 106.45781,
+    "Aussenkabel ruecken / 15 Kopf M2,5 D": 106.45781,
+    "Aussenkabel liegend / 106 M2.5 USV": 106.48906,
+    "Aussenkabel ruecken / 106 M2.5 USV": 106.48906,
+    "Tonleitung tonlinks / 04-akkuschlitten": 106.91102,
+    "Fassung / DS3231": 107.15,
+    "DS3231 / 05-fassung": 107.15,
+    "Fassung / Lage": 107.37064,
+    "Lage / LED-Kabel": 107.78161,
+    "DS3231 / 07-steckring": 107.9,
+    "DS3231 / 08-griff": 107.9,
+    "Aussenkabel liegend / 41 SK9822": 107.95498,
+    "Aussenkabel ruecken / 41 SK9822": 107.95498,
+    "I2C / 07-steckring": 108.06347,
+    "Tonleitung tonlinks / 05-fassung": 108.11232,
+    "DS3231 / 06-riegel": 108.15,
+    "Aussenkabel liegend / 129 Tonleitung tonrechts": 108.20459,
+    "Aussenkabel ruecken / 129 Tonleitung tonrechts": 108.20459,
+    "I2C / 08-griff": 108.63368,
+    "Ladeeingang / I2C": 108.76963,
+    "Lage / 06-riegel": 109.39498,
+    "Aussenkabel liegend / 86 GPIO": 109.50767,
+    "Aussenkabel ruecken / 86 GPIO": 109.50767,
+    "Aussenkabel liegend / 107 M2.5 oben": 109.58223,
+    "Aussenkabel ruecken / 107 M2.5 oben": 109.58223,
+    "Fassung / tonlinks": 110.36888,
+    "Lage / 05-fassung": 111.46828,
+    "Aussenkabel ruecken / 51 Pad Boden": 111.85074,
+    "Aussenkabel liegend / 51 Pad Boden": 111.88068,
+    "Lage / Ladeeingang": 111.92548,
+    "Fassung / SHT45": 112.09378,
+    "tonlinks / 06-riegel": 112.48404,
+    "Aussenkabel liegend / 93 Magnet": 113.32566,
+    "Aussenkabel ruecken / 93 Magnet": 113.32566,
+    "SHT45 / 06-riegel": 113.53643,
+    "Aussenkabel liegend / 42 SK9822": 113.73267,
+    "Aussenkabel ruecken / 42 SK9822": 113.73267,
+    "SHT45 / 05-fassung": 113.80704,
+    "Tonleitung tonlinks / 10-sockel": 113.81102,
+    "Tonleitung tonrechts / 10-sockel": 113.81102,
+    "Tonleitung tonlinks / 07-steckring": 114.05414,
+    "Aussenkabel liegend / 114 Pogo": 114.64194,
+    "Aussenkabel ruecken / 114 Pogo": 114.64194,
+    "tonrechts / 04-akkuschlitten": 114.70311,
+    "tonlinks / 04-akkuschlitten": 114.70645,
+    "Tonleitung tonlinks / 08-griff": 114.84766,
+    "Fassung / 09-tonring": 115.02655,
+    "Aussenkabel ruecken / 10 Kopf M2,5 Schlitten": 115.35001,
+    "Aussenkabel liegend / 10 Kopf M2,5 Schlitten": 115.35053,
+    "Aussenkabel liegend / 52 Pad Ruecken": 116.09788,
+    "DS3231 / LED-Kabel": 116.21359,
+    "Aussenkabel liegend / 82 Pi-Gewindestuetze": 116.38681,
+    "Aussenkabel ruecken / 82 Pi-Gewindestuetze": 116.38681,
+    "Lage / 07-steckring": 116.45013,
+    "SHT45 / 07-steckring": 116.53468,
+    "tonlinks / 05-fassung": 116.73772,
+    "Aussenkabel ruecken / 52 Pad Ruecken": 116.764,
+    "SHT45 / 08-griff": 116.80558,
+    "Aussenkabel liegend / 115 Pogo": 116.83336,
+    "Aussenkabel ruecken / 115 Pogo": 116.83336,
+    "Lage / 08-griff": 116.97383,
+    "DS3231 / Tonleitung tonrechts": 117.44484,
+    "SHT45 / LED-Kabel": 117.5179,
+    "Aussenkabel liegend / 44 Streifen": 117.55333,
+    "Aussenkabel ruecken / 44 Streifen": 117.55333,
+    "Aussenkabel liegend / 17 Kopf M2,5 Sockel": 118.38183,
+    "Aussenkabel ruecken / 17 Kopf M2,5 Sockel": 118.38183,
+    "Aussenkabel liegend / 81 Pi-Gewindestuetze": 118.63926,
+    "Aussenkabel ruecken / 81 Pi-Gewindestuetze": 118.63926,
+    "Aussenkabel liegend / 116 Pogo": 119.04543,
+    "Aussenkabel ruecken / 116 Pogo": 119.04543,
+    "Aussenkabel liegend / 43 SK9822": 119.63252,
+    "Aussenkabel ruecken / 43 SK9822": 119.63252,
+    "LED / Tonleitung tonlinks": 120.31823,
+    "LED / Tonleitung tonrechts": 120.31823,
+    "Aussenkabel liegend / 97 DS3231": 120.96083,
+    "Aussenkabel ruecken / 97 DS3231": 120.96083,
+    "DS3231 / Ladeeingang": 121.15,
+    "Aussenkabel liegend / 47 SK9822": 121.22581,
+    "Aussenkabel ruecken / 47 SK9822": 121.22581,
+    "Aussenkabel liegend / 117 Pogo": 121.27705,
+    "Aussenkabel ruecken / 117 Pogo": 121.27705,
+    "Aussenkabel liegend / 18 Kopf M2,5 Sockel": 121.32246,
+    "Aussenkabel ruecken / 18 Kopf M2,5 Sockel": 121.32246,
+    "Aussenkabel ruecken / 3 Kopf M3 Deckel": 121.46029,
+    "Aussenkabel liegend / 3 Kopf M3 Deckel": 121.50772,
+    "SHT45 / Schutz": 122.41105,
+    "Aussenkabel liegend / 14 Kopf M2,5 D": 122.55566,
+    "Aussenkabel ruecken / 14 Kopf M2,5 D": 122.55566,
+    "Aussenkabel liegend / 104 M2.5 USV": 122.61055,
+    "Aussenkabel ruecken / 104 M2.5 USV": 122.61055,
+    "Aussenkabel liegend / 94 09-tonring R": 122.77107,
+    "Aussenkabel ruecken / 94 09-tonring R": 122.77107,
+    "tonlinks / 07-steckring": 122.9263,
+    "Aussenkabel liegend / 49 Pad Boden": 123.57097,
+    "Aussenkabel ruecken / 49 Pad Boden": 123.57097,
+    "tonlinks / 08-griff": 123.71185,
+    "Aussenkabel liegend / 46 SK9822": 123.83809,
+    "Aussenkabel ruecken / 46 SK9822": 123.83809,
+    "tonlinks / 10-sockel": 124.0,
+    "tonrechts / 10-sockel": 124.0,
+    "tonrechts / DS3231": 124.86192,
+    "Tonleitung tonlinks / 12-streuscheibe": 124.97399,
+    "Tonleitung tonrechts / 12-streuscheibe": 124.97399,
+    "LED / tonlinks": 125.2272,
+    "LED / tonrechts": 125.2272,
+    "Aussenkabel liegend / 131 I2C": 125.31817,
+    "Aussenkabel ruecken / 131 I2C": 125.31817,
+    "Aussenkabel liegend / 105 M2.5 oben": 125.41669,
+    "Aussenkabel ruecken / 105 M2.5 oben": 125.41669,
+    "Aussenkabel liegend / 92 Korb": 126.08136,
+    "Aussenkabel ruecken / 92 Korb": 126.08136,
+    "Aussenkabel liegend / 2 Kopf M3 Deckel": 126.19317,
+    "Aussenkabel ruecken / 2 Kopf M3 Deckel": 126.19317,
+    "DS3231 / Schutz": 126.34962,
+    "DS3231 / 09-tonring R": 126.49179,
+    "SHT45 / Ladeeingang": 126.65161,
+    "Aussenkabel liegend / 45 SK9822": 126.77397,
+    "Aussenkabel ruecken / 45 SK9822": 126.77397,
+    "tonlinks / 12-streuscheibe": 130.50487,
+    "tonrechts / 12-streuscheibe": 130.50487,
+    "Aussenkabel liegend / 128 Tonleitung tonlinks": 131.04085,
+    "Aussenkabel ruecken / 128 Tonleitung tonlinks": 131.04085,
+    "Aussenkabel liegend / 96 SHT45": 132.35251,
+    "Aussenkabel ruecken / 96 SHT45": 132.35251,
+    "Aussenkabel liegend / 95 IIS2DULPX": 133.93572,
+    "Aussenkabel ruecken / 95 IIS2DULPX": 133.93572,
+    "LED / 09-tonring": 134.90048,
+    "LED / 09-tonring R": 134.90048,
+    "Aussenkabel liegend / 55 Pad Ruecken": 135.09632,
+    "Aussenkabel ruecken / 55 Pad Ruecken": 135.09632,
+    "Aussenkabel liegend / 7 Kopf M2,5 Rahmen": 139.5623,
+    "Aussenkabel ruecken / 7 Kopf M2,5 Rahmen": 139.5623,
+    "Aussenkabel liegend / 90 Magnet": 143.23983,
+    "Aussenkabel ruecken / 90 Magnet": 143.23983,
+    "Aussenkabel liegend / 80 Pi-Gewindestuetze": 143.48415,
+    "Aussenkabel ruecken / 80 Pi-Gewindestuetze": 143.48415,
+    "Aussenkabel liegend / 91 09-tonring": 144.72245,
+    "Aussenkabel ruecken / 91 09-tonring": 144.72245,
+    "Aussenkabel liegend / 89 Korb": 150.43858,
+    "Aussenkabel ruecken / 89 Korb": 150.43858,
+    "Aussenkabel liegend / 48 Pad Boden": 166.85416,
+    "Aussenkabel ruecken / 48 Pad Boden": 166.85416,
+    "Aussenkabel liegend / 1 Kopf M3 Deckel": 176.47085,
+    "Aussenkabel ruecken / 1 Kopf M3 Deckel": 176.47085
+  },
+  "mounts": {
+    "Schaltschieber / 02-deckel": 0.0,
+    "Schaltschieber / 11-schalter": 0.0,
+    "LED / 01-schale": 1.2,
+    "LED / 10-sockel": 0.0,
+    "LED / 12-streuscheibe": 0.0,
+    "Fassung / 01-schale": 0.0,
+    "Fassung / 05-fassung": 0.0,
+    "Fassung / 06-riegel": 0.5,
+    "Fassung / 07-steckring": 0.0,
+    "Fassung / 08-griff": 1.3,
+    "LCD / 03-displayrahmen": 1.16152,
+    "tonlinks / 01-schale": 0.0,
+    "tonlinks / 09-tonring": 0.0,
+    "tonlinks / 09-tonring R": 45.01669,
+    "tonrechts / 01-schale": 0.0,
+    "tonrechts / 09-tonring": 45.01669,
+    "tonrechts / 09-tonring R": 0.0,
+    "Lage / 01-schale": 0.0,
+    "SHT45 / 01-schale": 1.0,
+    "DS3231 / 01-schale": 1.0,
+    "Schutz / 01-schale": 0.0,
+    "D / 01-schale": 1.4,
+    "D / 11-schalter": 0.0,
+    "D / 04-akkuschlitten": 0.0,
+    "Ladeeingang / 06-riegel": 1.22066,
+    "LED-Kabel / 01-schale": 0.85,
+    "LED-Kabel / 10-sockel": 0.85,
+    "LED-Kabel / 12-streuscheibe": 5.3
+  },
+  "interfaces": [
+    [
+      "A-Winkel",
+      "D"
+    ],
+    [
+      "A-Winkel",
+      "H1-Kabel"
+    ],
+    [
+      "C-Winkel",
+      "D"
+    ],
+    [
+      "C-Winkel",
+      "Ladekabel"
+    ],
+    [
+      "D",
+      "Schaltschieber"
+    ],
+    [
+      "Fassung",
+      "Ladeeingang"
+    ],
+    [
+      "H1-Kabel",
+      "Pi"
+    ],
+    [
+      "I2C",
+      "Lage"
+    ],
+    [
+      "I2C",
+      "Pi"
+    ],
+    [
+      "LCD",
+      "Pi"
+    ],
+    [
+      "LED",
+      "LED-Kabel"
+    ],
+    [
+      "LED-Kabel",
+      "Pi"
+    ],
+    [
+      "Ladeeingang",
+      "Schutz"
+    ],
+    [
+      "Ladekabel",
+      "Schutz"
+    ],
+    [
+      "Pi",
+      "Tonleitung tonlinks"
+    ],
+    [
+      "Pi",
+      "Tonleitung tonrechts"
+    ],
+    [
+      "Tonleitung tonlinks",
+      "tonlinks"
+    ],
+    [
+      "Tonleitung tonrechts",
+      "tonrechts"
+    ]
+  ],
+  "wires": {
+    "liegend": {
+      "path": [
+        [
+          55.25,
+          137.83883476483186,
+          9.161165235168156
+        ],
+        [
+          55.25,
+          146.4,
+          0.5999999999999979
+        ],
+        [
+          55.25,
+          209.4,
+          0.5999999999999979
+        ]
+      ],
+      "radius": 27.781118318204307,
+      "length": 73.911923318953,
+      "diameter": 5
+    },
+    "ruecken": {
+      "path": [
+        [
+          55.25,
+          137.83883476483186,
+          9.161165235168156
+        ],
+        [
+          55.25,
+          157.4,
+          -10.400000000000002
+        ],
+        [
+          55.25,
+          157.4,
+          -73.4
+        ]
+      ],
+      "radius": 65.33746750430834,
+      "length": 87.85226180752834,
+      "diameter": 5
+    },
+    "Ladeeingang": {
+      "path": [
+        [
+          55.25,
+          121.08040405071067,
+          25.91959594928933
+        ],
+        [
+          55.25,
+          112.08040405071067,
+          34.91959594928933
+        ],
+        [
+          62,
+          95,
+          9.5
+        ],
+        [
+          62,
+          64,
+          9.5
+        ]
+      ],
+      "length": 69.085,
+      "radius": 8,
+      "diameter": 4
+    },
+    "Ladekabel": {
+      "path": [
+        [
+          54,
+          64,
+          9.5
+        ],
+        [
+          54,
+          93,
+          9.5
+        ],
+        [
+          30,
+          93,
+          12.86
+        ],
+        [
+          30,
+          110.83,
+          12.86
+        ],
+        [
+          9.060000000000002,
+          110.83,
+          12.86
+        ]
+      ],
+      "length": 81.703,
+      "radius": 8,
+      "diameter": 4
+    },
+    "H1-Kabel": {
+      "path": [
+        [
+          -25.729999999999997,
+          104.2,
+          9.900000000000006
+        ],
+        [
+          -25.729999999999997,
+          80.24798271951786,
+          23.07360950426518
+        ]
+      ],
+      "length": 27.33574800833847,
+      "diameter": 4.8
+    },
+    "Tonleitung tonlinks": {
+      "path": [
+        [
+          -32,
+          19.5,
+          26.929055353103287
+        ],
+        [
+          -26,
+          19.5,
+          26.929055353103287
+        ],
+        [
+          -26,
+          33.18897836177851,
+          26.929055353103287
+        ]
+      ],
+      "length": 17.972,
+      "radius": 4,
+      "diameter": 2.4
+    },
+    "Tonleitung tonrechts": {
+      "path": [
+        [
+          32,
+          19.5,
+          26.929055353103287
+        ],
+        [
+          26,
+          19.5,
+          26.929055353103287
+        ],
+        [
+          26,
+          33.18897836177851,
+          26.929055353103287
+        ]
+      ],
+      "length": 17.972,
+      "radius": 4,
+      "diameter": 2.4
+    },
+    "LED-Kabel": {
+      "path": [
+        [
+          62.6,
+          148.2,
+          48.9
+        ],
+        [
+          62.6,
+          92.0,
+          48.9
+        ],
+        [
+          45.793368974145764,
+          85.2773475896583,
+          48.9
+        ]
+      ],
+      "length": 73.482,
+      "radius": 5,
+      "diameter": 2.8
+    },
+    "I2C": {
+      "path": [
+        [
+          -62.5,
+          54.25,
+          9.5
+        ],
+        [
+          -62.5,
+          63,
+          9.5
+        ],
+        [
+          -62.5,
+          63,
+          24
+        ],
+        [
+          -48,
+          63,
+          24
+        ]
+      ],
+      "length": 33.458,
+      "radius": 5,
+      "diameter": 3
+    }
+  },
+  "parts": {
+    "00-probe": {
+      "count": 1,
+      "volume": 10669.6898,
+      "bed_size": [
+        39.0,
+        54.0,
+        43.354
+      ],
+      "triangles": 3560
+    },
+    "01-schale": {
+      "count": 1,
+      "volume": 186519.8412,
+      "bed_size": [
+        159.4,
+        163.6,
+        94.857
+      ],
+      "triangles": 42450
+    },
+    "02-deckel": {
+      "count": 1,
+      "volume": 61459.4229,
+      "bed_size": [
+        152.8,
+        140.4,
+        5.5
+      ],
+      "triangles": 4408
+    },
+    "03-displayrahmen": {
+      "count": 1,
+      "volume": 22167.8572,
+      "bed_size": [
+        143.2,
+        97.965,
+        7.95
+      ],
+      "triangles": 1986
+    },
+    "04-akkuschlitten": {
+      "count": 1,
+      "volume": 10451.7149,
+      "bed_size": [
+        102.4,
+        70.8,
+        6.0
+      ],
+      "triangles": 3284
+    },
+    "05-fassung": {
+      "count": 1,
+      "volume": 1711.6935,
+      "bed_size": [
+        32.0,
+        27.0,
+        5.0
+      ],
+      "triangles": 3536
+    },
+    "06-riegel": {
+      "count": 1,
+      "volume": 3553.3996,
+      "bed_size": [
+        30.0,
+        26.0,
+        6.8
+      ],
+      "triangles": 3888
+    },
+    "07-steckring": {
+      "count": 1,
+      "volume": 397.5431,
+      "bed_size": [
+        30.5,
+        13.8,
+        3.0
+      ],
+      "triangles": 2416
+    },
+    "08-griff": {
+      "count": 1,
+      "volume": 3428.555,
+      "bed_size": [
+        30.5,
+        13.8,
+        11.2
+      ],
+      "triangles": 2308
+    },
+    "09-tonring": {
+      "count": 2,
+      "volume": 3469.6626,
+      "bed_size": [
+        54.2,
+        44.5,
+        7.3
+      ],
+      "triangles": 2196
+    },
+    "10-sockel": {
+      "count": 1,
+      "volume": 86857.3323,
+      "bed_size": [
+        143.0,
+        80.5,
+        11.0
+      ],
+      "triangles": 3264
+    },
+    "11-schalter": {
+      "count": 1,
+      "volume": 1091.99,
+      "bed_size": [
+        17.9,
+        15.0,
+        15.5
+      ],
+      "triangles": 124
+    },
+    "12-streuscheibe": {
+      "count": 1,
+      "volume": 2449.56,
+      "bed_size": [
+        139.4,
+        34.4,
+        1.0
+      ],
+      "triangles": 44
+    }
+  },
+  "assembly_count": 132
+}

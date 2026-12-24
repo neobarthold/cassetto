@@ -1,0 +1,142 @@
+{
+ "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu/albums?offset=10&limit=10&market=DE&include_groups=album,single",
+ "items": [
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb01KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb01KokosnussXyzAbc",
+   "id": "alb01KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730001",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020001",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510001",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 2: Kokosnuss und der Schatz",
+   "release_date": "2004-09-10",
+   "release_date_precision": "day",
+   "total_tracks": 9,
+   "type": "album",
+   "uri": "spotify:album:alb01KokosnussXyzAbc"
+  },
+  {
+   "album_type": "album",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb00KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb00KokosnussXyzAbc",
+   "id": "alb00KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730000",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020000",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510000",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Folge 1: Der kleine Drache Kokosnuss",
+   "release_date": "2004-03-01",
+   "release_date_precision": "day",
+   "total_tracks": 8,
+   "type": "album",
+   "uri": "spotify:album:alb00KokosnussXyzAbc"
+  },
+  {
+   "album_type": "single",
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "external_urls": {
+    "spotify": "https://open.spotify.com/album/alb11KokosnussXyzAbc"
+   },
+   "href": "https://api.spotify.com/v1/albums/alb11KokosnussXyzAbc",
+   "id": "alb11KokosnussXyzAbc",
+   "images": [
+    {
+     "url": "https://i.scdn.co/image/ab67616d0000b2730011",
+     "height": 640,
+     "width": 640
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d00001e020011",
+     "height": 300,
+     "width": 300
+    },
+    {
+     "url": "https://i.scdn.co/image/ab67616d000048510011",
+     "height": 64,
+     "width": 64
+    }
+   ],
+   "is_playable": true,
+   "name": "Die schönsten Weihnachtslieder",
+   "release_date": "2016-11-01",
+   "release_date_precision": "day",
+   "total_tracks": 12,
+   "type": "album",
+   "uri": "spotify:album:alb11KokosnussXyzAbc"
+  }
+ ],
+ "limit": 10,
+ "next": null,
+ "offset": 10,
+ "previous": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu/albums?offset=0&limit=10&market=DE&include_groups=album,single",
+ "total": 13
+}

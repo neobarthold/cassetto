@@ -1,0 +1,31 @@
+[package]
+name = "cassetto-updater"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Cassetto: lädt signierte Releases, Probestart mit automatischem Rückfall"
+
+[features]
+# Nur für Tests auf dem Gerät: Liegt /etc/cassetto/updater-test.pub, gilt dieser
+# öffentliche Schlüssel statt des eingebauten (dazu --pubkey/CASSETTO_UPDATER_PUBKEY).
+# Release-Builds (CI) bauen ohne dieses Feature; dann gilt fest
+# keys/cassetto-release.pub.
+test-keys = []
+# Nur für den Test auf dem Gerät: `--version` scheitert (kaputter Updater in
+# einer neuen Release; der Probestart muss zurückfallen). Nie in Release-Builds.
+test-broken-version = []
+
+[dependencies]
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
+libc = "0.2.191"
+cassetto-common = { path = "../cassetto-common" }
+minisign-verify = "0.3.0"
+ruzstd = "0.9.1"
+semver = "1.0.28"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.1"
+tar = { version = "0.4.46", default-features = false }
+toml = { version = "1.2.2", default-features = false, features = ["parse", "serde"] }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }

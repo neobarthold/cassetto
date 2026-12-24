@@ -1,0 +1,48 @@
+# Cassetto: Spotify Soloist prüfen und nach 45 Tagen erneuern (Builds laufen
+# 90 Tage nach dem Bauen ab). Gestartet von cassetto-soloist-refresh.timer.
+# Ergebnis: /var/lib/cassetto/soloist/state/status.json (Eltern-App, „Gerät“).
+#
+# Lädt den neuen Build, führt ihn hier im Sandkasten einmal aus
+# (`--version`) und legt ihn ab; neu gestartet wird er von cassetto-soloist.sh,
+# sobald nichts spielt (state/restart-needed), mit Probestart und Rückweg.
+[Unit]
+Description=Cassetto: Spotify Soloist erneuern
+Wants=network-online.target
+After=network-online.target time-sync.target
+ConditionFileNotEmpty=/etc/cassetto/soloist-key
+
+[Service]
+Type=oneshot
+User=soloist
+Group=soloist
+# Zum Testen (sonst leer, verschwindet beim Neustart):
+#   echo CASSETTO_SOLOIST_REFRESH_ARGS=--force | sudo tee /run/cassetto-soloist-refresh.env
+Environment=CASSETTO_SOLOIST_REFRESH_ARGS=
+EnvironmentFile=-/run/cassetto-soloist-refresh.env
+ExecStart=/opt/cassetto/current/bin/cassetto-updater soloist-refresh $CASSETTO_SOLOIST_REFRESH_ARGS
+TimeoutStartSec=20min
+Environment=HOME=/var/lib/cassetto/soloist
+
+# ---- Sandkasten (wie cassetto-soloist.service; hier ohne PipeWire, also auch
+# ohne /run/user)
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cassetto/soloist/bin /var/lib/cassetto/soloist/state
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

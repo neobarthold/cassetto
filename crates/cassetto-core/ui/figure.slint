@@ -1,0 +1,466 @@
+// Ebene 2: Folgen einer Figur. Topbar, Raster mit 2 Reihen à 236 px,
+// vorne die große "Weiterhören"-Kachel (2 × 2), unten die Sprungleiste.
+
+import { Theme } from "theme.slint";
+import { EpisodeTile, FigureHeader, NowPlaying } from "types.slint";
+import { Press, RoundButton, VolumeButton, Icon, CoverArt, CornerMask } from "components.slint";
+import { NowPlayingPill } from "topbar.slint";
+
+// Großes, blasses Kürzel unten rechts im Cover (.cov-mono). Ragt wie im
+// Prototyp über den Kachelrand. Statt eines runden Clips (Zwischenbild je
+// Kachel) schneidet ein rechteckiger Clip (nur Scissor) an der Kachelkante ab,
+// und `CornerMask` deckt die Ecke außerhalb des Bogens ab.
+component CoverMono inherits Rectangle {
+    in property <string> text;
+    in property <length> size;
+    in property <length> overhang-right;
+    in property <length> overhang-bottom;
+    in property <length> radius;
+    clip: true;
+
+    Text {
+        x: -root.size * 2;
+        width: root.width + root.overhang-right + root.size * 2;
+        y: root.height + root.overhang-bottom - root.size * 1.12;
+        text: root.text;
+        font-size: root.size;
+        font-weight: 900;
+        letter-spacing: -0.04 * root.size;
+        color: #ffffff24;
+        horizontal-alignment: right;
+    }
+
+    CornerMask {
+        r: root.radius;
+        tile-width: root.width;
+        tile-height: root.height;
+    }
+}
+
+// Ohne clip: Der Balken ist ein Rectangle mit runden Enden, die Füllung auch.
+component ProgressBar inherits Rectangle {
+    in property <float> value;
+    background: #00000059;
+    border-radius: self.height / 2;
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.value, 0, 1);
+        background: Theme.fg;
+        border-radius: parent.height / 2;
+    }
+}
+
+component EpisodeCard inherits Press {
+    in property <EpisodeTile> ep;
+    in property <color> c1;
+    in property <color> c2;
+    in property <string> mono;
+    // Echte Albencover (FigureHeader.real-covers) zeigen Nummer und Titel selbst
+    in property <bool> real-covers;
+    property <bool> part: root.ep.progress > 0 && !root.ep.heard;
+    // Kürzel, Nummer und Titel nur auf dem Verlauf bzw. erzeugten Beispiel-Cover.
+    // `visible` statt `if`: Die Kacheln werden beim Scrollen wiederverwendet
+    // und Cover kommen nach; mit `if` entstünden und verschwänden die Texte
+    // dabei jedes Mal. Unsichtbares zeichnet Slint nicht (leerer Clip,
+    // Kinder übersprungen), es kostet keine GPU-Zeit.
+    property <bool> labels: !(root.ep.has-cover && root.real-covers);
+
+    width: Theme.episode-tile;
+    height: Theme.episode-tile;
+    border-radius: Theme.episode-radius;
+
+    CoverArt {
+        c1: root.c1;
+        c2: root.c2;
+        hx: root.ep.hx;
+        hy: root.ep.hy;
+        source: root.ep.cover;
+        has-source: root.ep.has-cover;
+
+        CoverMono {
+
+            visible: root.labels;
+            text: root.mono;
+            size: 150px;
+            radius: Theme.episode-radius;
+            overhang-right: 6px;
+            overhang-bottom: 26px;
+        }
+        Text {
+            visible: root.labels;
+            x: 18px;
+            y: -4px; // CSS: top 8 bei line-height 1; Nunito-Zeile ist ~1.36× höher
+            text: root.ep.num;
+            font-size: 64px;
+            font-weight: 900;
+            color: #fffffff2;
+        }
+        Text {
+            visible: root.labels;
+            x: 18px;
+            width: parent.width - 36px;
+            height: 64px; // zwei Zeilen
+            y: parent.height - (root.part ? 30px : 16px) - self.height;
+            text: root.ep.title;
+            font-size: 23px;
+            font-weight: 800;
+            color: Theme.fg;
+            wrap: word-wrap;
+            overflow: elide;
+            vertical-alignment: bottom;
+        }
+        // Gehört: blasser (Prototyp: saturate(.55) brightness(.8))
+        if root.ep.heard: Rectangle {
+            border-radius: Theme.episode-radius;
+            background: #32263c8c;
+        }
+    }
+
+    if root.ep.heard: Rectangle {
+        x: root.width - 14px - self.width;
+        y: 14px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: #00000073;
+        Icon {
+            kind: "check";
+            width: 26px;
+            height: 26px;
+        }
+    }
+
+    if root.part: ProgressBar {
+        x: 16px;
+        width: root.width - 32px;
+        y: root.height - 12px - self.height;
+        height: 10px;
+        value: root.ep.progress;
+    }
+}
+
+component ResumeCard inherits Press {
+    in property <FigureHeader> header;
+    // wie EpisodeCard: auf echten Albencovern weder Kürzel noch Nummer noch Titel
+    property <bool> labels: !(root.header.resume-has-cover && root.header.real-covers);
+
+    border-radius: Theme.cover-large-radius;
+
+    CoverArt {
+        radius: Theme.cover-large-radius;
+        c1: root.header.c1;
+        c2: root.header.c2;
+        hx: root.header.resume-hx;
+        hy: root.header.resume-hy;
+        source: root.header.resume-cover;
+        has-source: root.header.resume-has-cover;
+
+        CoverMono {
+
+            visible: root.labels;
+            text: root.header.mono;
+            size: 280px;
+            radius: Theme.cover-large-radius;
+            overhang-right: 6px;
+            overhang-bottom: 60px;
+        }
+        Text {
+            visible: root.labels;
+            x: 28px;
+            y: -8px;
+            text: root.header.resume-num;
+            font-size: 120px;
+            font-weight: 900;
+            color: #fffffff2;
+        }
+        Text {
+            visible: root.labels;
+            x: 28px;
+            width: parent.width - 56px;
+            height: 100px; // zwei Zeilen
+            y: parent.height - 84px - self.height;
+            text: root.header.resume-title;
+            font-size: 36px;
+            font-weight: 800;
+            color: Theme.fg;
+            wrap: word-wrap;
+            overflow: elide;
+            vertical-alignment: bottom;
+        }
+    }
+
+    ProgressBar {
+        x: 28px;
+        width: root.width - 28px - 170px;
+        y: root.height - 52px - self.height;
+        height: 14px;
+        value: root.header.resume-progress;
+    }
+
+    Rectangle {
+        x: root.width - 26px - self.width;
+        y: root.height - 26px - self.height;
+        width: 120px;
+        height: 120px;
+        border-radius: 60px;
+        background: #ffffff;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #0000004d;
+        Icon {
+            kind: "play";
+            tint: #111111;
+            x: (parent.width - self.width) / 2 + 3px;
+            width: 58px;
+            height: 58px;
+        }
+    }
+}
+
+export component FigureView inherits Rectangle {
+    in property <FigureHeader> header;
+    // Virtualisiert: nur die Kacheln im Ladefenster, in festen Slots
+    // (grid.rs `SLOTS`); leere Slots haben n == 0. Die Position folgt aus n.
+    in property <[EpisodeTile]> episodes;
+    in property <int> episode-count;
+    in property <[int]> jump-marks;
+    in property <NowPlaying> now-playing;
+    in property <bool> playing;
+    in-out property <int> volume;
+
+    callback back();
+    callback open-episode(int);   // Folgennummer (1-basiert)
+    callback open-player();
+    callback scrolled(length);    // linker Rand des sichtbaren Bereichs im Raster
+
+    // --- Raster-Geometrie (muss zu grid.rs passen) ---
+    property <length> step: Theme.episode-tile + Theme.episode-gap;
+    property <int> lead-columns: 2; // Weiterhören-Kachel
+    property <int> columns: root.lead-columns + Math.ceil(root.episode-count / 2);
+    property <length> scroll: -flick.content-x;
+    property <length> max-scroll: max(0px, flick.content-width - flick.width);
+
+    // Linke Kante der Kachel zu einer Sprungmarke (1 = Weiterhören-Kachel)
+    pure function mark-x(m: int) -> length {
+        if m <= 1 {
+            return Theme.edge;
+        }
+        return Theme.edge + (root.lead-columns + Math.floor((m - 1) / 2)) * root.step;
+    }
+
+    // Aktiver Knopf folgt der Scrollposition (wie im Prototyp: Kachel-Kante <= scroll + 80).
+    // Am rechten Ende ist immer die letzte Marke aktiv, auch wenn deren Kachel
+    // nicht mehr bis an den linken Rand gescrollt werden kann.
+    pure function mark-active(i: int) -> bool {
+        if root.max-scroll > 0 && root.scroll >= root.max-scroll - 1px {
+            return i == root.jump-marks.length - 1;
+        }
+        return root.mark-x(root.jump-marks[i]) <= root.scroll + 80px
+            && (i == root.jump-marks.length - 1 || root.mark-x(root.jump-marks[i + 1]) > root.scroll + 80px);
+    }
+
+    // --- Animiertes Springen ---
+    // Flickable setzt content-x selbst (Wischen). Deshalb kein `animate content-x`,
+    // sondern ein eigener Fortschritt über animation-tick(), der content-x führt.
+    property <bool> jumping;
+    property <duration> jump-start;
+    property <length> jump-from;
+    property <length> jump-target;
+    property <duration> jump-duration: 420ms;
+    property <float> jump-p: root.jumping ? clamp((animation-tick() - root.jump-start) / root.jump-duration, 0, 1) : 1;
+
+    pure function ease-in-out(p: float) -> float {
+        if p < 0.5 {
+            return 4 * p * p * p;
+        }
+        return 1 - Math.pow(-2 * p + 2, 3) / 2;
+    }
+
+    changed jump-p => {
+        if root.jumping {
+            flick.content-x = root.jump-from + (root.jump-target - root.jump-from) * root.ease-in-out(root.jump-p);
+            if root.jump-p >= 1 {
+                root.jumping = false;
+            }
+        }
+    }
+
+    // Startzeit einen Frame (16 ms) vor jetzt: Der erste Schritt bewegt dann
+    // schon etwas. linuxkms prüft laufende Animationen nur nach einem
+    // gezeichneten Frame; ein erster Schritt ohne sichtbare Änderung würde
+    // die Animation erst mit dem nächsten (fremden) Frame starten, z. B. bei
+    // einem Aufruf aus Rust ohne vorherige Berührung.
+    public function jump-to(m: int) {
+        root.jump-from = flick.content-x;
+        root.jump-target = -clamp(root.mark-x(m) - Theme.edge, 0px, root.max-scroll);
+        root.jump-duration = 420ms;
+        root.jump-start = animation-tick() - 16ms;
+        root.jumping = true;
+    }
+
+    // Nur für den Benchmark (CASSETTO_BENCH): animiert zu einem Anteil (0 … 1) der
+    // maximalen Scrollweite, über dieselbe Mechanik wie jump-to.
+    public function scroll-to-fraction(f: float, d: duration) {
+        root.jump-from = flick.content-x;
+        root.jump-target = -root.max-scroll * clamp(f, 0, 1);
+        root.jump-duration = d;
+        root.jump-start = animation-tick() - 16ms;
+        root.jumping = true;
+    }
+
+    public function reset-scroll() {
+        root.jumping = false;
+        flick.content-x = 0;
+    }
+
+    // --- Topbar ---
+    HorizontalLayout {
+        y: 0;
+        height: Theme.topbar-h;
+        padding-left: Theme.edge;
+        padding-right: Theme.edge;
+        spacing: 22px;
+
+        VerticalLayout {
+            alignment: center;
+            RoundButton {
+                clicked => {
+                    root.back();
+                }
+                Icon {
+                    kind: "back";
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            // Bild der Figur (Ecken in Rust eingebacken, main.rs `HEADER_THUMB`),
+            // sonst Farbfläche mit Kürzel
+            if root.header.has-photo: Image {
+                width: 72px;
+                height: 72px;
+                source: root.header.photo;
+            }
+            if !root.header.has-photo: Rectangle {
+                width: 72px;
+                height: 72px;
+                border-radius: 22px;
+                background: @linear-gradient(160deg, root.header.c1 0%, root.header.c2 100%);
+                Text {
+                    text: root.header.mono.character-count > 2 ? "?" : root.header.mono;
+                    font-size: 30px;
+                    font-weight: 900;
+                    color: Theme.fg;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text {
+                text: root.header.name;
+                font-size: 40px;
+                font-weight: 900;
+                color: Theme.fg;
+                overflow: elide;
+            }
+            Text {
+                text: "\{root.header.count} Folgen · \{root.header.heard} gehört";
+                font-size: 22px;
+                font-weight: 800;
+                color: Theme.dim;
+            }
+        }
+        if root.now-playing.active: VerticalLayout {
+            alignment: center;
+            NowPlayingPill {
+                np: root.now-playing;
+                playing: root.playing;
+                clicked => {
+                    root.open-player();
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            VolumeButton {
+                level <=> root.volume;
+            }
+        }
+    }
+
+    // --- Raster ---
+    flick := Flickable {
+        y: Theme.topbar-h;
+        width: root.width;
+        height: root.height - Theme.topbar-h - Theme.jump-h;
+        content-height: self.height;
+        content-width: max(self.width, 2 * Theme.edge + root.columns * root.step - Theme.episode-gap + 24px);
+
+        changed content-x => {
+            root.scrolled(-self.content-x);
+        }
+
+        // player.slint `cover-y` rechnet dieselbe Lage nach (Cover springt
+        // beim Öffnen des Players nicht): beide Stellen gemeinsam ändern
+        property <length> top: (self.height - Theme.cover-large) / 2;
+
+        ResumeCard {
+            x: Theme.edge;
+            y: flick.top;
+            width: Theme.cover-large;
+            height: Theme.cover-large;
+            header: root.header;
+            clicked => {
+                root.open-episode(root.header.resume-n);
+            }
+        }
+
+        for ep in root.episodes: EpisodeCard {
+            visible: ep.n > 0;
+            x: Theme.edge + (root.lead-columns + Math.floor((ep.n - 1) / 2)) * root.step;
+            y: flick.top + Math.mod(ep.n - 1, 2) * root.step;
+            ep: ep;
+            c1: root.header.c1;
+            c2: root.header.c2;
+            mono: root.header.mono;
+            real-covers: root.header.real-covers;
+            clicked => {
+                root.open-episode(ep.n);
+            }
+        }
+    }
+
+    // --- Sprungleiste ---
+    if root.jump-marks.length > 1: HorizontalLayout {
+        y: root.height - Theme.jump-h;
+        height: Theme.jump-h;
+        alignment: center;
+        spacing: 12px;
+        for m[i] in root.jump-marks: VerticalLayout {
+            alignment: center;
+            btn := Press {
+                property <bool> on: root.mark-active(i);
+                min-width: 84px;
+                height: 64px;
+                border-radius: 32px;
+                background: self.on ? Theme.fg : Theme.raised;
+                clicked => {
+                    root.jump-to(m);
+                }
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 18px;
+                    Text {
+                        text: m;
+                        font-size: 26px;
+                        font-weight: 900;
+                        color: btn.on ? Theme.bg : Theme.dim;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

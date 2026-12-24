@@ -1,0 +1,235 @@
+// Ebene 1: Figuren. Topbar + horizontal wischbares Raster mit 2 Reihen à 262 px,
+// bei wenigen Figuren (bis 6) eine Reihe großer Kacheln (420 px).
+
+import { Theme } from "theme.slint";
+import { FigureTile, NowPlaying } from "types.slint";
+import { Press, VolumeButton, Eq } from "components.slint";
+import { Brand, LogoHold, NowPlayingPill } from "topbar.slint";
+
+component FigureCard inherits Press {
+    in property <FigureTile> fig;
+    in property <bool> is-now-playing;
+    in property <bool> playing;
+    // Kantenlänge; alle Maße darin wachsen mit (Entwurf: 262 px)
+    in property <length> size: Theme.figure-tile;
+    property <float> k: root.size / Theme.figure-tile;
+    property <length> radius: Theme.figure-radius * root.k;
+
+    width: root.size;
+    height: root.size;
+    // Ohne clip (runder Clip = Zwischenbild je Kachel in femtovg). Verlauf und
+    // Lichtpunkt (70 % / 18 %) kommen als Bild mit eingebackenen runden Ecken
+    // aus Rust (covers.rs `render_figure_art`): eine Bildfläche statt zweier
+    // Verlaufsflächen, das spart auf dem Pi GPU-Zeit. Hat die Figur ein Bild
+    // (`fig.has-image`), ist `art` dieses Bild, ebenfalls mit eingebackenen
+    // Ecken (`render_figure_photo`); dann ohne Kürzel. Die Namensleiste trägt
+    // selbst die runden Ecken unten.
+    // Bild in Kachelgröße aus Rust (covers.rs `figure_px`), nicht skaliert.
+    border-radius: root.radius;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.fig.art;
+    }
+
+    // Kürzel groß in der Mitte (Fläche ohne die unteren 56 px · k); nicht über
+    // einem Bild
+    if !root.fig.has-image: Text {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height - 56px * root.k;
+        text: root.fig.mono;
+        font-size: (root.fig.mono.character-count > 2 ? 92px : 120px) * root.k;
+        font-weight: 900;
+        letter-spacing: -0.04 * self.font-size;
+        color: #ffffffeb;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    // Name unten mit Abdunklung
+    Rectangle {
+        y: root.height - self.height;
+        height: 62px * root.k;
+        border-bottom-left-radius: root.radius;
+        border-bottom-right-radius: root.radius;
+        // über einem Bild dunkler (Name lesbar auf hellen Fotos)
+        background: root.fig.has-image ? @linear-gradient(180deg, #00000000 0%, #000000a6 100%) : @linear-gradient(180deg, #00000000 0%, #0000006b 100%);
+        Text {
+            x: 22px * root.k;
+            width: parent.width - 44px * root.k;
+            y: 14px * root.k;
+            text: root.fig.name;
+            font-size: 27px * root.k;
+            font-weight: 900;
+            color: Theme.fg;
+            overflow: elide;
+        }
+    }
+
+    // Folgenzahl oben rechts
+    count-pill := Rectangle {
+        x: root.width - 16px * root.k - self.width;
+        y: 16px * root.k;
+        width: max(56px * root.k, count-text.preferred-width + 24px * root.k);
+        height: 40px * root.k;
+        border-radius: self.height / 2;
+        background: #00000047;
+        count-text := Text {
+            text: root.fig.count;
+            font-size: 22px * root.k;
+            font-weight: 900;
+            color: Theme.fg;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    // Läuft gerade
+    if root.is-now-playing: Rectangle {
+        x: 18px * root.k;
+        y: 18px * root.k;
+        width: 46px * root.k;
+        height: 46px * root.k;
+        border-radius: self.width / 2;
+        background: Theme.bg;
+        Eq {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            playing: root.playing;
+            bar-width: 5px * root.k;
+            min-h: 8px * root.k;
+            max-h: 24px * root.k;
+        }
+    }
+}
+
+export component HomeView inherits Rectangle {
+    in property <[FigureTile]> figures;
+    // eine Reihe großer Kacheln statt zwei Reihen (Rust: main.rs `HOME_LARGE_MAX`)
+    in property <bool> large;
+    in property <NowPlaying> now-playing;
+    in property <bool> playing;
+    in-out property <int> volume;
+    // Logo lang drücken (Einstellungen, Phase 4)
+    callback logo-hold(bool);
+
+    callback open-figure(int);
+    callback open-player();
+    callback scrolled();   // Wischen zählt als Berührung (Display-Schlaf)
+
+    // eine einzelne kleine Kachel steht mittig statt allein in der oberen Reihe
+    property <int> rows: root.large || root.figures.length <= 1 ? 1 : 2;
+    property <int> columns: Math.ceil(root.figures.length / root.rows);
+    property <length> tile: root.large ? Theme.figure-tile-large : Theme.figure-tile;
+    property <length> gap: root.large ? Theme.figure-gap-large : Theme.figure-gap;
+    property <length> step: root.tile + root.gap;
+
+    // --- Animiertes Scrollen, nur für den Benchmark (CASSETTO_BENCH) ---
+    // Gleiche Mechanik wie FigureView.jump-to: Fortschritt über animation-tick().
+    property <length> max-scroll: max(0px, flick.content-width - flick.width);
+    property <bool> scrolling;
+    property <duration> scroll-start;
+    property <length> scroll-from;
+    property <length> scroll-target;
+    property <duration> scroll-duration: 1s;
+    property <float> scroll-p: root.scrolling ? clamp((animation-tick() - root.scroll-start) / root.scroll-duration, 0, 1) : 1;
+
+    pure function ease-in-out(p: float) -> float {
+        if p < 0.5 {
+            return 4 * p * p * p;
+        }
+        return 1 - Math.pow(-2 * p + 2, 3) / 2;
+    }
+
+    changed scroll-p => {
+        if root.scrolling {
+            flick.content-x = root.scroll-from + (root.scroll-target - root.scroll-from) * root.ease-in-out(root.scroll-p);
+            if root.scroll-p >= 1 {
+                root.scrolling = false;
+            }
+        }
+    }
+
+    public function scroll-to-fraction(f: float, d: duration) {
+        root.scroll-from = flick.content-x;
+        root.scroll-target = -root.max-scroll * clamp(f, 0, 1);
+        root.scroll-duration = d;
+        root.scroll-start = animation-tick() - 16ms; // wie FigureView.jump-to
+        root.scrolling = true;
+    }
+
+    // Anordnung gewechselt (eine ↔ zwei Reihen, durch neue Figuren oder die
+    // Einstellung): wieder am Anfang, auch wenn die Startseite gerade nicht
+    // zu sehen ist oder das Display schläft. Slint 1.19 holt einen Flickable
+    // außerhalb seines Bereichs zwar selbst zurück (mit Rückfederung), die
+    // neue Anordnung soll aber bei den ersten Figuren beginnen.
+    changed large => {
+        root.scrolling = false;
+        flick.content-x = 0;
+    }
+
+    HorizontalLayout {
+        y: 0;
+        height: Theme.topbar-h;
+        padding-left: Theme.edge;
+        padding-right: Theme.edge;
+        spacing: 22px;
+
+        Brand { }
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        if root.now-playing.active: VerticalLayout {
+            alignment: center;
+            NowPlayingPill {
+                np: root.now-playing;
+                playing: root.playing;
+                clicked => {
+                    root.open-player();
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            VolumeButton {
+                level <=> root.volume;
+            }
+        }
+    }
+
+    LogoHold {
+        hold(d) => {
+            root.logo-hold(d);
+        }
+    }
+
+    flick := Flickable {
+        y: Theme.topbar-h;
+        width: root.width;
+        height: root.height - Theme.topbar-h - Theme.edge;
+        content-height: self.height;
+        // Rand links + Spalten + Rand rechts + 24 px Auslauf (wie .rail::after)
+        content-width: max(self.width, 2 * Theme.edge + root.columns * root.step - root.gap + 24px);
+
+        changed content-x => {
+            root.scrolled();
+        }
+
+        // Reihen senkrecht mittig; bei einer Reihe ragt ab 3 Figuren die
+        // dritte Kachel rechts ins Bild (Hinweis: hier geht es weiter)
+        for fig[i] in root.figures: FigureCard {
+            x: Theme.edge + Math.floor(i / root.rows) * root.step;
+            y: (flick.height - root.rows * root.step + root.gap) / 2 + Math.mod(i, root.rows) * root.step;
+            size: root.tile;
+            fig: fig;
+            is-now-playing: root.now-playing.active && root.now-playing.figure-index == i;
+            playing: root.playing;
+            clicked => {
+                root.open-figure(i);
+            }
+        }
+    }
+}

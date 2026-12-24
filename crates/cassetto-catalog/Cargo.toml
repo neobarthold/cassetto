@@ -1,0 +1,17 @@
+[package]
+name = "cassetto-catalog"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Cassetto: Suche und Import von Figuren (Spotify Web-API, Beispielkatalog), Folgennummern, Lieder-Filter"
+
+[dependencies]
+cassetto-library = { path = "../cassetto-library" }
+# JPEG (Spotify-Cover) lesen, PNG in drei Größen schreiben
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+log = "0.4.35"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+toml = { version = "1.2.2", default-features = false, features = ["parse", "serde"] }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }

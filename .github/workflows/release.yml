@@ -1,0 +1,184 @@
+# Release bei Tag v*: aarch64-Build, Tarball, Manifest, minisign-Signaturen,
+# GitHub Release (Tag mit "-" → Vorabversion, Kanal beta).
+#
+# Build-Weg (Repo-Variable CASSETTO_BUILDER oder Eingabe beim manuellen Start):
+#   native   (Standard) nativer arm64-Runner ubuntu-24.04-arm, glibc 2.39 ≤ Gerät 2.41
+#   zigbuild Fallback auf ubuntu-24.04 (x86): cargo-zigbuild gegen einen
+#            Debian-trixie-arm64-Sysroot (scripts/ci-sysroot.sh)
+# Steht der arm64-Runner nicht zur Verfügung (Job bleibt in der
+# Warteschlange), unter Settings → Variables → Actions CASSETTO_BUILDER=zigbuild
+# setzen und den Lauf neu starten.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Vorhandener Tag, z. B. v0.1.1"
+        required: true
+      builder:
+        description: "Build-Weg"
+        type: choice
+        options: [native, zigbuild]
+        default: native
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  BUILDER: ${{ github.event.inputs.builder || vars.CASSETTO_BUILDER || 'native' }}
+
+jobs:
+  meta:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      builder: ${{ steps.v.outputs.builder }}
+    steps:
+      - id: v
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Tag $TAG ist keine Version (vX.Y.Z[-pre])"; exit 1; }
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          [[ "$BUILDER" == native || "$BUILDER" == zigbuild ]] || { echo "::error::CASSETTO_BUILDER=$BUILDER"; exit 1; }
+          echo "builder=$BUILDER" >> "$GITHUB_OUTPUT"
+
+  build-native:
+    needs: meta
+    if: needs.meta.outputs.builder == 'native'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.TAG }}
+      - name: Pakete
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
+            libinput-dev libudev-dev libgbm-dev libdrm-dev libxkbcommon-dev \
+            libfontconfig-dev libfreetype-dev libegl-dev libgles-dev
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (Branch, Stand 2026-11-23)
+        with:
+          toolchain: stable # nötig, weil per SHA gepinnt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2 (v2.9.3)
+      - name: Bauen
+        env:
+          CASSETTO_VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          cargo build --release --locked -p cassetto-core -p cassetto-updater --target aarch64-unknown-linux-gnu
+      - name: Lizenztexte der Bibliotheken
+        run: python3 scripts/lizenzen.py target/aarch64-unknown-linux-gnu/release/THIRD-PARTY-LICENSES.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bin
+          path: |
+            target/aarch64-unknown-linux-gnu/release/cassetto-core
+            target/aarch64-unknown-linux-gnu/release/cassetto-updater
+            target/aarch64-unknown-linux-gnu/release/THIRD-PARTY-LICENSES.txt
+          if-no-files-found: error
+
+  build-zigbuild:
+    needs: meta
+    if: needs.meta.outputs.builder == 'zigbuild'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (Branch, Stand 2026-11-23)
+        with:
+          toolchain: stable # nötig, weil per SHA gepinnt
+          targets: aarch64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2 (v2.9.3)
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2 (v2.2.1)
+        with:
+          version: 0.14.1
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
+        with:
+          tool: cargo-zigbuild
+      - name: Debian-trixie-arm64-Sysroot
+        run: |
+          sudo apt-get install -y -q pkg-config
+          scripts/ci-sysroot.sh "$RUNNER_TEMP/sysroot"
+      - name: Bauen
+        env:
+          CASSETTO_VERSION: ${{ needs.meta.outputs.version }}
+          CASSETTO_SYSROOT: ${{ runner.temp }}/sysroot
+        run: scripts/pi-build.sh --locked
+      - name: Lizenztexte der Bibliotheken
+        run: python3 scripts/lizenzen.py target/aarch64-unknown-linux-gnu/release/THIRD-PARTY-LICENSES.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bin
+          path: |
+            target/aarch64-unknown-linux-gnu/release/cassetto-core
+            target/aarch64-unknown-linux-gnu/release/cassetto-updater
+            target/aarch64-unknown-linux-gnu/release/THIRD-PARTY-LICENSES.txt
+          if-no-files-found: error
+
+  release:
+    needs: [meta, build-native, build-zigbuild]
+    if: always() && needs.meta.result == 'success' && (needs.build-native.result == 'success' || needs.build-zigbuild.result == 'success')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: bin
+          path: bin
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q minisign zstd file binutils-aarch64-linux-gnu
+      - name: Programmdateien prüfen
+        run: |
+          chmod 755 bin/*
+          file bin/cassetto-core bin/cassetto-updater
+          file bin/cassetto-core | grep -q 'ARM aarch64'
+          # höchste verlangte glibc-Version ≤ 2.41 (Gerät)
+          max="$(aarch64-linux-gnu-objdump -T bin/cassetto-core bin/cassetto-updater | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -Vu | tail -1)"
+          echo "höchste glibc-Version: $max"
+          [[ "$(printf '%s\n2.41\n' "$max" | sort -V | tail -1)" == 2.41 ]] || { echo "::error::braucht glibc $max > 2.41"; exit 1; }
+      - name: Tarball, Manifest, Signaturen
+        env:
+          CASSETTO_SIGNING_KEY: ${{ secrets.CASSETTO_SIGNING_KEY }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          [[ -n "$CASSETTO_SIGNING_KEY" ]] || { echo "::error::Secret CASSETTO_SIGNING_KEY fehlt"; exit 1; }
+          KEY="$RUNNER_TEMP/cassetto.key"
+          ( umask 077; printf '%s\n' "$CASSETTO_SIGNING_KEY" > "$KEY" )
+          trap 'rm -f "$KEY"' EXIT
+          scripts/make-release.sh --version "$VERSION" --key "$KEY" --bin-dir bin --out dist
+          # Gegenprobe mit dem öffentlichen Schlüssel aus dem Repo
+          for f in dist/v"$VERSION"/manifest.json dist/v"$VERSION"/cassetto-"$VERSION"-aarch64.tar.zst; do
+            minisign -Vm "$f" -p keys/cassetto-release.pub -q
+          done
+      - name: Schlüsseldatei entfernt?
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cassetto.key"
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          pre=()
+          [[ "$TAG" == *-* ]] && pre=(--prerelease)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/v"$VERSION"/* --clobber
+          else
+            gh release create "$TAG" dist/v"$VERSION"/* "${pre[@]}" \
+              --title "Cassetto $VERSION" --generate-notes --verify-tag
+          fi

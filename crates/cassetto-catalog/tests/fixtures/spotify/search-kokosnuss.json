@@ -1,0 +1,50 @@
+{
+ "artists": {
+  "href": "https://api.spotify.com/v1/search?offset=0&limit=10&query=kokosnuss&type=artist&market=DE",
+  "limit": 10,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total": 2,
+  "items": [
+   {
+    "external_urls": {
+     "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+    },
+    "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+    "id": "2aBcDeFgHiJkLmNoPqRsTu",
+    "images": [
+     {
+      "url": "https://i.scdn.co/image/ab6761610000e5eb0001",
+      "height": 640,
+      "width": 640
+     },
+     {
+      "url": "https://i.scdn.co/image/ab676161000051740001",
+      "height": 320,
+      "width": 320
+     },
+     {
+      "url": "https://i.scdn.co/image/ab6761610000f1780001",
+      "height": 160,
+      "width": 160
+     }
+    ],
+    "name": "Der kleine Drache Kokosnuss",
+    "type": "artist",
+    "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+   },
+   {
+    "external_urls": {
+     "spotify": "https://open.spotify.com/artist/7zYxWvUtSrQpOnMlKjIhGf"
+    },
+    "href": "https://api.spotify.com/v1/artists/7zYxWvUtSrQpOnMlKjIhGf",
+    "id": "7zYxWvUtSrQpOnMlKjIhGf",
+    "images": [],
+    "name": "Kokosnuss Lieder Band",
+    "type": "artist",
+    "uri": "spotify:artist:7zYxWvUtSrQpOnMlKjIhGf"
+   }
+  ]
+ }
+}

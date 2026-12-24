@@ -1,0 +1,16 @@
+# Cassetto: Vor dem Start der App prüfen, ob ein Probestart durch Neustart
+# oder Stromausfall unterbrochen wurde, und dann zur alten Version zurück.
+[Unit]
+Description=Cassetto: unterbrochenen Probestart zurückrollen
+Before=cassetto.service
+
+[Service]
+Type=oneshot
+# Auf den Updater der Reserve nur bei Start-/Konfigurationsfehler (Exit 2),
+# Panic (101) oder wenn er gar nicht läuft (126/127, Signal ≥ 128); nicht
+# bei einem gescheiterten Update (1). $$ = ein $ für die Shell.
+ExecStart=/bin/sh -c '/opt/cassetto/current/bin/cassetto-updater boot-check; rc=$$?; if [ $$rc -eq 2 ] || [ $$rc -eq 101 ] || [ $$rc -ge 126 ]; then echo "cassetto-updater: aktiver Updater endet mit $$rc, nehme den der Reserve" >&2; exec /opt/cassetto/previous/bin/cassetto-updater boot-check; fi; exit $$rc'
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

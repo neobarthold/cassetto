@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cassetto · Drei Gehäuse für zwei Akkuzellen</title>
+<style>
+:root{--ink:#221c31;--sub:#665f76;--violet:#7534b8;--line:#e4dee9;--soft:#f0e7fc;--round:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f6f4f9;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;cursor:pointer;background:none}
+a{color:var(--violet);text-underline-offset:3px}
+button:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #9255cb;outline-offset:3px}
+main{width:min(1152px,95%);margin:auto;padding:0 12px 64px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.word{font-family:var(--round);font-weight:850;line-height:1.13}
+h1{font-size:clamp(34px,4vw,48px);letter-spacing:-.04em}
+h2{font-size:27px;letter-spacing:-.03em}
+h3{font-size:20px;letter-spacing:-.02em}
+nav,header,.bar,.title,.controls,.spec,.foot,.detailbar{display:flex;align-items:center;gap:12px}
+nav{height:69px;border-bottom:1px solid var(--line);margin-bottom:29px}
+nav a{margin-left:auto;text-decoration:none;font-weight:600;font-size:14px}
+.word{font-size:30px;letter-spacing:-.075em}
+.word sup{display:inline-grid;place-items:center;vertical-align:top;background:var(--violet);color:white;width:16px;height:16px;font-size:11px;letter-spacing:0;border-radius:50%;margin:1px 0 0 4px}
+.tag{color:var(--violet);font-weight:750;letter-spacing:.11em;font-size:11px;text-transform:uppercase}
+nav .tag{border-left:1px solid #dad2e5;padding-left:14px}
+header{justify-content:space-between;margin-bottom:20px;align-items:end}
+header p{font-size:17px;color:var(--sub);margin-top:7px}
+.bar{justify-content:space-between;margin:18px 0 12px}
+.controls{gap:3px;background:#eae5f1;border-radius:14px;padding:4px}
+.controls button{font-size:14px;font-weight:650;min-height:38px;border-radius:10px;padding:7px 21px;color:#585067;display:flex;align-items:center;justify-content:center;gap:7px}
+.controls button:hover{background:#ffffff80}
+.controls button[aria-pressed=true]{color:#fff;background:var(--violet);box-shadow:0 2px 6px #4a1f7e28}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hint,.sub,small{font-size:13px;color:var(--sub)}
+.hint,.icon{display:flex;align-items:center;gap:7px}
+.icon{justify-content:center;border-radius:50%;width:36px;height:36px;color:#493e5f;background:#ffffffcc;border:1px solid #23134514}
+.icon:hover{background:#fff;color:var(--violet)}
+.cards,.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article,.paper,details{border-radius:20px;border:1px solid var(--line);background:#fff;overflow:hidden}
+article{min-width:0;display:flex;flex-direction:column}
+article[data-id=A]{--tint:#e2f1ed;--bold:#186755}
+article[data-id=B]{--tint:#e5edf8;--bold:#345986}
+article[data-id=S]{--tint:#eee6fa;--bold:#7445a0}
+.stage{position:relative;background:linear-gradient(155deg,#ffffff95,transparent 58%),var(--tint)}
+.title{justify-content:space-between;padding:15px 16px 0}
+.title h3{display:flex;align-items:center;gap:10px}
+.badge{display:grid;place-items:center;color:white;background:var(--bold);width:32px;height:32px;border-radius:11px;font-size:18px;font-weight:800}
+.rec{color:#145344;font-weight:700;font-size:12px;border-radius:24px;padding:5px 11px;background:#ceeae0}
+.canvas{position:relative;height:265px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.tools{position:absolute;bottom:12px;right:13px;display:flex;gap:5px}
+.copy{display:flex;flex:1;flex-direction:column;padding:17px 18px 15px}
+.spec{justify-content:space-between;font-size:16px;font-weight:720;letter-spacing:-.018em;font-variant-numeric:tabular-nums}
+.spec small{font-weight:600;font-size:14px}
+.copy p{margin:9px 0 14px;min-height:46px;color:#554e65;font-size:14px}
+.foot{margin-top:auto;padding-top:12px;justify-content:space-between;border-top:1px solid var(--line);font-size:13px;gap:4px}
+.foot b{font-size:15px;color:var(--bold)}
+.foot a{font-weight:650;text-decoration:none}
+#caption{margin:10px 0 24px;color:var(--sub);font-size:13px}
+.advice{background:var(--soft);border-radius:16px;padding:17px 21px;display:grid;gap:6px;grid-template-columns:30px 1fr}
+.advice svg{color:var(--violet);width:22px;height:22px}
+section{margin-top:40px}
+section h2{margin-bottom:13px}
+.paper{padding:21px}
+.paper p+p,details p+p{margin-top:11px}
+.table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.table td,.table th{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line)}
+.table tr:last-child td{border-bottom:0}
+.table th{background:#f3eef9;color:#50445f;font-size:13px}
+.table small{display:block}
+.warn{color:#97480f;font-weight:700}
+.grid h3{margin:6px 0 11px}
+.grid p{color:#554e65;font-size:14px}
+details{border-radius:14px;padding:14px 18px;margin:9px 0}
+summary{cursor:pointer;font-weight:700}
+details p{max-width:94ch;margin-top:12px}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
+.files a{font-size:13px;padding:6px 11px;background:#f4eefb;border-radius:8px;font-weight:620;text-decoration:none}
+footer{padding-top:28px;color:var(--sub);font-size:13px}
+footer p+p{margin-top:10px}
+body.focus{overflow:hidden}
+.focus article.chosen{position:fixed;inset:18px;z-index:11;background:var(--tint);box-shadow:0 0 0 2000px #21142c88}
+.focus article.chosen .canvas{height:100%;min-height:0;flex:1}
+.focus article.chosen .stage{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:75px}
+.focus article.chosen .copy{display:none}
+.focus .controls{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:12;background:#ffffffeb}
+.focus .tools{bottom:80px}.zoom-in,.zoom-out{display:none}.focus .chosen .zoom-in,.focus .chosen .zoom-out{display:flex}
+.render main,.render .cards,.render .stage,.render .canvas,.render article.chosen{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;display:block}
+html:has(body.render),body.render{height:100%;overflow:hidden}
+.render main>:not(.cards),.render .title,.render .tools,.render .copy,.render article:not(.chosen){display:none}
+@media(max-width:980px){
+  .cards,.grid{gap:10px}.spec{font-size:14px}.copy{padding:13px}.canvas{height:235px}
+  .rec{font-size:11px;padding:4px 8px}.hint{display:none}.table td,.table th{padding:10px 8px}
+}
+@media(max-width:830px){
+  main{max-width:560px;width:100%;padding:0 15px 40px}
+  nav{margin-bottom:20px;height:59px;gap:9px}nav .tag{font-size:10px;padding-left:9px}nav a{font-size:13px}
+  header p{font-size:15px}.cards,.grid{grid-template-columns:1fr;gap:15px}
+  .bar{position:sticky;top:0;padding:8px 0;z-index:4;background:#f6f4f9;margin:6px 0}
+  .focus .bar{position:static}.focus .controls{width:calc(100% - 32px);max-width:500px;bottom:18px}
+  .controls{width:100%;gap:1px}.controls button{padding:8px 3px;flex:1;font-size:13px}.controls svg{display:none}
+  .focus article.chosen{inset:7px}.canvas{height:258px}.copy{padding:16px}.spec{font-size:16px}
+  .copy p{min-height:0}.rec{font-size:12px}.advice{grid-template-columns:1fr}.advice svg{display:none}
+  .table,.table tbody,.table tr{display:block}.table thead{display:none}
+  .table tr{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 14px;border-bottom:1px solid var(--line)}
+  .table tr:last-child{border:0}.table td{border:0;padding:6px 1px;font-size:15px}
+  .table td:nth-child(1){grid-column:span 1;font-weight:800}.table td:nth-child(2){grid-column:span 2}
+  .table td:nth-child(n+3):before{content:attr(data-lage);display:block;color:var(--sub);font-size:12px}
+  h2{font-size:24px}.paper{padding:16px}
+}
+@media(max-width:365px){nav .tag{display:none}.spec{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><span class="word" aria-label="Cassetto"><svg style="display:block;height:1.1em" viewBox="0 -14 952 160" aria-hidden="true"><rect width="184" height="132" rx="34" fill="#ff6f61"/><path d="M56 78C62 116 122 116 128 78" fill="none" stroke="#2b1140" stroke-width="11" stroke-linecap="round"/><circle cx="54" cy="54" r="28" fill="#fff3dc"/><circle cx="58" cy="56" r="15" fill="#2b1140"/><circle cx="63" cy="50" r="5" fill="#fff3dc"/><circle cx="130" cy="54" r="28" fill="#fff3dc"/><circle cx="134" cy="56" r="15" fill="#2b1140"/><circle cx="139" cy="50" r="5" fill="#fff3dc"/><path fill="currentColor" d="M305.7 43.3Q305.7 49.9 301.1 54.3Q296.5 58.6 288.7 58.6Q280.7 58.6 276.2 54.5Q271.7 50.4 271.7 43.5Q271.7 40.1 272.7 36.5Q265.7 38.3 260.3 43.7Q254.9 49.1 253.1 57.9Q252.1 62.9 252.1 66.9Q252.1 75.9 257.1 80.6Q262.1 85.2 271.4 85.2Q276.7 85.2 280.5 84.1Q284.4 83.1 288.4 81.2Q291.7 79.6 293.2 79.6Q294.2 79.6 294.5 80Q294.8 80.4 294.8 81.7Q295 87.9 289.8 94.6Q284.5 101.3 275.3 105.9Q266.1 110.5 254.6 110.5Q242.6 110.5 233.4 106.1Q224.1 101.7 219.1 93.4Q214 85.2 214 74.2Q214 69.1 215.3 62.8Q219.8 42.1 235.2 31.6Q250.6 21.2 271.7 21.2Q281.9 21.2 289.5 24.1Q297.2 27 301.4 32.1Q305.7 37.1 305.7 43.3ZM403 50.6Q403 56.1 401 63.1L394.2 86Q394 86.7 394 87.7Q394 90.4 396.2 90.4Q398.2 90.4 399.6 88.6Q401 86.9 401.5 86.9Q402.3 86.9 402.9 88Q403.5 89.2 403.5 90.7Q403.6 95.2 400.1 99.9Q396.5 104.5 390.5 107.5Q384.5 110.5 377.4 110.5Q368.7 110.5 362.6 107.3Q356.4 104.2 354.1 98Q349.1 104 342.3 107.3Q335.4 110.5 327.6 110.5Q318.8 110.5 312.8 107.1Q306.8 103.7 303.9 98.3Q301 92.9 301 86.9Q301 84.2 301.5 81.7Q304.2 70.2 313.1 64.4Q322 58.6 334.3 58.6Q348.1 58.6 361.4 62.9L365.5 51.9Q367.7 45 367.7 41.1Q367.5 37.1 365 35.1Q362.6 33.1 357.4 33.1Q358.4 35.8 358.4 38.6Q358.4 44.8 353.7 49.3Q349.1 53.8 340.4 53.8Q332.3 53.8 327.7 50.2Q323.1 46.6 323.1 41.3Q323.1 33 332.4 27.5Q341.8 22 360.9 22Q380 22 391.5 29.1Q403 36.1 403 50.6ZM341.1 83.7Q341.1 86.4 342.3 88Q343.6 89.7 345.9 89.7Q348.1 89.7 350.7 88Q353.2 86.2 354.4 82.7L357.9 72.9Q355.1 72.4 351.6 72.4Q346.9 72.4 344 76Q341.1 79.6 341.1 83.7ZM509.8 40.1Q509.8 46 505.2 49.6Q500.6 53.3 492.5 53.3Q484.2 53.3 478.4 49.1Q472.7 45 472.7 38.6Q472.7 36.5 473.3 34.5Q470.3 33.6 468 33.6Q463.9 33.6 461.1 35.6Q458.4 37.6 458.5 41.3Q458.5 45.6 462.9 48.6Q467.2 51.6 476.8 56.1Q485.2 59.8 490.6 62.8Q496 65.9 499.7 70.6Q503.5 75.2 503.5 81.6Q503.5 82.9 502.8 86.5Q500.1 97.7 488 104.2Q475.8 110.7 456 110.7Q433.8 110.7 420.7 104.7Q407.6 98.7 407.6 88.2Q407.6 81.1 412 77.4Q416.3 73.7 423.4 73.7Q431.8 73.7 437.7 78.9Q443.6 84 443.6 92Q443.6 94.2 443.1 96.5Q447.1 97.5 450.7 97.5Q455 97.5 457.9 95.2Q460.7 92.9 460.7 88.7Q460.5 84.9 456.9 82.1Q453.2 79.4 445.2 75.6Q437.7 72.1 432.9 69Q428.1 65.9 424.7 61.3Q421.3 56.6 421.3 50.3Q421.3 36.6 432.7 28.6Q444.1 20.5 465 20.5Q478.8 20.5 488.9 23Q499 25.5 504.4 30Q509.8 34.5 509.8 40.1ZM608.4 40.1Q608.4 46 603.8 49.6Q599.3 53.3 591.1 53.3Q582.8 53.3 577.1 49.1Q571.3 45 571.3 38.6Q571.3 36.5 572 34.5Q569 33.6 566.7 33.6Q562.5 33.6 559.8 35.6Q557 37.6 557.2 41.3Q557.2 45.6 561.5 48.6Q565.8 51.6 575.5 56.1Q583.8 59.8 589.2 62.8Q594.6 65.9 598.4 70.6Q602.1 75.2 602.1 81.6Q602.1 82.9 601.4 86.5Q598.8 97.7 586.6 104.2Q574.5 110.7 554.7 110.7Q532.4 110.7 519.3 104.7Q506.3 98.7 506.3 88.2Q506.3 81.1 510.6 77.4Q514.9 73.7 522.1 73.7Q530.4 73.7 536.3 78.9Q542.2 84 542.2 92Q542.2 94.2 541.7 96.5Q545.7 97.5 549.4 97.5Q553.7 97.5 556.5 95.2Q559.3 92.9 559.3 88.7Q559.2 84.9 555.5 82.1Q551.9 79.4 543.9 75.6Q536.4 72.1 531.6 69Q526.7 65.9 523.3 61.3Q519.9 56.6 519.9 50.3Q519.9 36.6 531.3 28.6Q542.7 20.5 563.7 20.5Q577.5 20.5 587.5 23Q597.6 25.5 603 30Q608.4 34.5 608.4 40.1ZM704.1 45.1Q704.1 48.3 703.4 50.9Q700.9 61.9 689.5 66.7Q678.1 71.4 662.7 71.4Q654.8 71.4 648 70.4Q647.8 79.1 652.7 82.6Q657.5 86 666.1 86Q670.1 86 673.8 85.1Q677.5 84.2 683.1 82.4Q687.8 80.7 689.4 80.7Q691.3 80.7 691.3 82.9Q691.4 88.7 686.9 95.1Q682.4 101.5 673.6 106Q664.8 110.5 652.3 110.5Q633.9 110.5 622.1 101.2Q610.2 91.9 610.2 74.1Q610.2 69.1 611.6 62.4Q615.7 42 629.8 31.6Q643.9 21.2 664 21.2Q685.1 21.2 694.6 27.9Q704.1 34.6 704.1 45.1ZM651 60.6Q658 60.6 661.7 54.1Q665.3 47.6 665.1 39.6Q665 35 662.5 35Q660.7 35 658.2 37.9Q655.7 40.8 653.3 46.6Q650.8 52.4 649.2 60.4Q649.8 60.6 651 60.6ZM781.8 29.2Q781.8 29.8 781.4 31.5Q779.3 38.8 771.4 38.8H761.8L749.3 79.9Q748.5 82.4 748.5 85Q748.5 88 750.2 89.2Q751.8 90.4 754.8 90.4Q757.5 90.4 761.5 89.7Q763.5 89.2 765 89.2Q766.1 89.2 766.7 90Q767.3 90.7 767.3 91.9Q767.5 95.2 762.4 99.9Q757.3 104.7 748.7 108.1Q740 111.5 729.5 111.5Q718.2 111.5 711.4 106.3Q704.6 101.2 704.6 92.2Q704.6 88 705.9 84.2L716.5 51.3Q717.4 48.4 717.4 46.8Q717.4 43.5 715.8 41.1Q714.2 38.8 711.4 36.3Q708.9 34 707.9 32.4Q706.9 30.8 707.4 28.7Q708.1 26.5 710.2 25.3Q712.4 24.2 717 24.2H726.4L736.8 13.7Q742.3 8.2 746.9 6Q751.5 3.9 758.8 3.9Q769.3 3.9 769.3 11.9Q769.3 14.3 768.6 16.5L766.3 24.2H775.1Q778.3 24.2 780 25.5Q781.8 26.8 781.8 29.2ZM853.3 29.2Q853.3 29.8 853 31.5Q850.8 38.8 843 38.8H833.3L820.9 79.9Q820 82.4 820 85Q820 88 821.7 89.2Q823.3 90.4 826.3 90.4Q829 90.4 833 89.7Q835 89.2 836.5 89.2Q837.7 89.2 838.2 90Q838.8 90.7 838.8 91.9Q839 95.2 833.9 99.9Q828.8 104.7 820.2 108.1Q811.5 111.5 801.1 111.5Q789.7 111.5 782.9 106.3Q776.1 101.2 776.1 92.2Q776.1 88 777.4 84.2L788.1 51.3Q788.9 48.4 788.9 46.8Q788.9 43.5 787.3 41.1Q785.8 38.8 782.9 36.3Q780.4 34 779.4 32.4Q778.4 30.8 778.9 28.7Q779.6 26.5 781.8 25.3Q783.9 24.2 788.6 24.2H797.9L808.4 13.7Q813.9 8.2 818.4 6Q823 3.9 830.3 3.9Q840.8 3.9 840.8 11.9Q840.8 14.3 840.1 16.5L837.8 24.2H846.6Q849.8 24.2 851.5 25.5Q853.3 26.8 853.3 29.2ZM952.3 55.1Q952.3 60.1 950.9 66.2Q947.8 79.9 939.1 90.1Q930.5 100.4 917.9 105.9Q905.4 111.5 890.7 111.5Q867.6 111.5 856.5 102.3Q845.5 93 845.5 77.7Q845.5 72.6 846.8 66.2Q850 53.3 858.9 43.2Q867.8 33.1 880.7 27.6Q893.5 22 908.2 22Q930.8 22 941.5 31.1Q952.3 40.3 952.3 55.1ZM891.1 66.6Q885.7 83.9 885.7 90.9Q885.7 94.5 886.9 95.8Q888.1 97 890.1 97Q893.5 97.4 897.3 91Q901 84.7 906.7 66.4Q911.8 50.3 911.8 43Q911.8 39.5 910.8 38.1Q909.7 36.8 907.7 36.8Q904.2 36.8 900.3 43Q896.4 49.3 891.1 66.6Z"/></svg></span><span class="tag">Gehäusestudie</span><a href="hardware-umbau.html">Hardware ↗</a></nav>
+<header><div><h1>Ein Akku, drei Gehäuse</h1><p>Gleiches 5″-Display, zwei 21700-Zellen. Wie soll Cassetto wachsen?</p></div></header>
+<div class="bar">
+<div class="controls" role="group" aria-label="Ansicht aller Modelle">
+<button data-pose="boden" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 19h18M4 16h16V6L4 10zM5 6l13-3"/></svg>Liegend</button>
+<button data-pose="ruecken" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 18V4h10l4 14zM18 4l3 11"/></svg>Rücken</button>
+<button data-pose="front" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 18V4h14l-4 14zM21 7l-3 10"/></svg>Front</button>
+<button data-pose="schnitt" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 19V8l18-4v15zM12 3v18M15 10l4-4M15 15l6-6M17 19l4-4"/></svg>Schnitt</button>
+</div>
+<span class="hint"><svg viewBox="0 0 24 24"><path d="M8 16c-4-.7-6-2-6-4 0-3 5-5 10-5s10 2 10 5-5 5-10 5m3-3-3 3 3 3M12 3v8"/></svg>Zum Drehen ziehen · Gleicher Maßstab</span>
+</div>
+<div class="cards"></div>
+<p id="caption" aria-live="polite"></p>
+<div class="advice"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.3 5 1.4 7-6.1-3.5L5.9 21l1.4-6.6-5.3-5L9 8.5z"/></svg>
+<p><strong>Ich würde A bauen.</strong> Cassetto braucht auf dem Nachttisch genauso viel Platz wie bisher. Auf dem Rücken hat A mit 46 mm den größten Abstand zur Kippkante. Wer die vertraute Form behalten will, bekommt sie bei S mit 36,5 mm mehr Breite.</p></div>
+<section>
+<h2>Wie sicher steht Cassetto?</h2>
+<p style="margin-bottom:15px">Der Winkel zeigt, wie weit sich das Gerät auf festem Untergrund theoretisch neigen lässt, bevor es kippt. Darunter steht der Abstand des Schwerpunkts zur nächsten Kippkante.</p>
+<div class="paper" style="padding:0">
+<table class="table"><thead><tr><th>Variante</th><th>Schwerpunkt X / Y / Z</th><th>Liegend</th><th>Rücken</th><th>Front</th></tr></thead><tbody id="stability"></tbody></table>
+</div>
+<p class="sub" style="margin-top:12px">Schätzwerte in mm, vom Mittelpunkt der unteren Vorderkante aus nach rechts, hinten und oben. Gerechnet bis zur Verbindung der Padmitten. Kabelzug, Rutschen, weiche Unterlagen und Stöße sind nicht berücksichtigt.</p>
+</section>
+<section>
+<h2>Wo der Platz knapp wird</h2>
+<div class="grid" id="notes"></div>
+<p class="sub" style="margin-top:12px">Außenmaße der Schale in Breite × Tiefe × Höhe. Mit Buchsenflansch und Pads kommen 5 × 3 × 1,5 mm hinzu. Alle Dateien sind Entwürfe für die Auswahl. Die Baugruppe enthält vereinfachte Bauteile.</p>
+</section>
+<section>
+<h2>Vor dem ersten Druck</h2>
+<details open><summary>Die USB-C-Buchse sitzt links</summary>
+<p>Links bleibt die Längsseite auch bei S frei. Die 3-mm-Wand bekommt eine Öffnung mit Ø 22,4 mm. Die Buchse steht in jeder Lage seitlich ab. Der kleinste Abstand der Buchsenachse zur Stellfläche beträgt bei A 26,3 mm, bei B 22,5 mm und bei S 24,5 mm. Für den Außenstecker seitlich mindestens 60 mm frei halten und die Leitung ohne Zug wegführen.</p>
+<p>Die <a href="https://www.adafruit.com/product/4218">Adafruit 4218</a> liefert die mechanische Referenz für Bohrung, Mutter und Kabel. Der <a href="https://cdn-shop.adafruit.com/product-files/4218/P4218_C12430-001_PCM-0165_TYPE_C_F-_MTYPE_C_M__30CM.pdf">Kabelplan</a> nennt 300 ± 15 mm und Ø 4,8 mm. Einbautiefe 28,5 mm, Außenflansch 5 mm und Biegeradius 19,2 mm sind Annahmen. A hat einen geraden Stecker, B und S brauchen einen flachen Winkelabgang. Das Kabel ist elektrisch ungeprüft. Stecker, Biegeradius, Zugentlastung, CC-Durchgang und Belastbarkeit am Muster prüfen.</p></details>
+<details><summary>Was die Abstandsprüfung abdeckt</summary>
+<p>Die Suche variiert A und B in 0,1-mm-Schritten und S in 0,1 Prozentpunkten. Pro Einbaulage zählt das erste Modell mit mindestens 3 mm zwischen unabhängigen Einbauhüllen. Stecker, Mutter, Leitungsbogen und die beiden optionalen Sensoren sind enthalten. Die Suche gilt für die festgelegten Komponentenlagen und Kabelwege.</p>
+<p>Die 15°-Schräge bleibt. Die Glastasche misst 144,2 × 92,3 mm. Der Pi-Stapel bekommt 96 × 56 mm bis 55 mm unter der Schräge. Lautsprecher Ø 40 × 20 mm, Sensorbohrungen, bestückter Adapter sowie Signal- und Audiokabel müssen am Original überprüft werden. Die Montageflächen, verbundenen Teile und Passungen haben bewusst weniger Spiel.</p>
+<p>Das Gewicht beruht auf dem berechneten Druckvolumen mit 85 % Materialanteil und 1,27 g/cm³ für PETG. Für beide Zellen sind 140 g angesetzt, für das Display 105 g. Die Prüfdateien enthalten alle Einzelmassen.</p></details>
+<details><summary>Versorgung, Schalter und Sensoren</summary>
+<p>Der 5-V-Ausgang H1 der <a href="https://www.waveshare.com/wiki/UPS_HAT_(D)">Waveshare UPS HAT (D)</a> führt über einen kurzen USB-A-Winkelstecker zum gesicherten Abzweig für Pi-Pin 2 und 6 sowie Display J1. Mikro-USB bleibt frei. Stromfestigkeit, Spannungsabfall und Umschaltung bei niedrigem Ladestand unter Last prüfen. Die USV darf nur über USB-C mit 5 V geladen werden.</p>
+<p>Der Schalter bleibt innen und ist bei der Montage zugänglich. Der IIS2DULPX wird verschraubt. Zwei SK9822 leuchten durch einen Diffusor hinter dem Gitter. Für SHT45 und DS3231 sind Plätze vorgesehen. Ein separates, kindersicheres Knopfzellenfach fehlt noch.</p></details>
+<details open><summary>Wärme, Akku und Druck</summary>
+<p>Die USV liegt mit ihrer Schutzplatte auf vier Hülsen. Die Zellen bleiben druckfrei. Seitenschlitze bleiben in allen Lagen offen. Für die Schale PETG oder ASA prüfen. Der Boden wird verschraubt, die Displaylippe und die Schraubdome brauchen einen Probedruck.</p>
+<p><strong>Vor dem Einsatz im Kinderzimmer ist ein beaufsichtigter Temperaturtest Pflicht.</strong> Im geschlossenen Gehäuse unter Last in allen drei Lagen messen. Bei 40 °C an Zelle oder Außenfläche, 45 °C an Stecker oder Buchse oder 70 °C am Wandler abbrechen. Bis zur Freigabe weder am Bett noch unbeaufsichtigt laden.</p></details>
+</section>
+<footer><p><a href="../hardware/gehaeuse-v2/README.md">Konstruktionsbericht und Prüfplan</a> · <a href="../hardware/gehaeuse-v2/cassetto.py">build123d-Quelle</a> · <a href="../hardware/gehaeuse-v2/verify.py">Exportprüfung</a></p>
+<p>Nach <a href="https://makerworld.com/en/models/2692843-distraction-free-spotify-player-for-kids">Mello von Emiel Janson</a> · Geänderte Gehäuse unter CC BY-NC-SA · <a href="../hardware/gehaeuse-v2/three/LICENSE">Three.js r160 · MIT</a>. Die Bilder auf den Displays sind Illustrationen.</p></footer>
+</main>
+<script src="three/three-0.160.1.min.js"></script>
+<script src="A/modell.js"></script>
+<script src="B/modell.js"></script>
+<script src="S/modell.js"></script>
+<script src="ansicht.js"></script>
+</body></html>

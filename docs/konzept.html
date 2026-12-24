@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cassetto Konzept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@800;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: eine Lesespalte (~72ch), Diagramme und Tabellen dürfen breiter laufen; gleiche Sprache wie der Prototyp */
+:root{
+  --bg:#f6f4f9; --surface:#ffffff; --fg:#1c1826; --muted:#625c70; --line:#e2dcea; --accent:#8a3fd6; --accent-soft:#f0e6fb;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#a85a00; --warn-soft:#fbefdc; --bad:#b4233a; --bad-soft:#fbe4e8;
+  --f-head:"Nunito", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-text:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131118; --surface:#1d1a23; --fg:#eeeaf4; --muted:#a59eb1; --line:#2f2a39; --accent:#c48cff; --accent-soft:#2b2238;
+  --ok:#55c98a; --ok-soft:#173225; --warn:#f0a94a; --warn-soft:#3a2a12; --bad:#ff7b8f; --bad-soft:#3b1a21; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131118; --surface:#1d1a23; --fg:#eeeaf4; --muted:#a59eb1; --line:#2f2a39; --accent:#c48cff; --accent-soft:#2b2238;
+  --ok:#55c98a; --ok-soft:#173225; --warn:#f0a94a; --warn-soft:#3a2a12; --bad:#ff7b8f; --bad-soft:#3b1a21; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 72px}
+.doc{max-width:900px;margin:0 auto;display:grid;gap:44px}
+section{display:grid;gap:14px;min-width:0}
+h1,h2,h3{font-family:var(--f-head);font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:clamp(22px,3.2vw,27px);display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;font-weight:500;color:var(--accent)}
+h3{font-size:17px;font-weight:800}
+p{margin:0;max-width:72ch}
+ul,ol{margin:0;padding-left:20px;max-width:72ch;display:grid;gap:4px}
+code{font-family:var(--f-mono);font-size:.86em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--fg)}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-head);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:17px;color:var(--muted)}
+.head{display:grid;gap:10px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+td b{font-weight:600}
+
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* Architekturdiagramm */
+.arch{overflow-x:auto}
+.arch-in{min-width:640px;display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:14px;align-items:stretch}
+.zone{border:1.5px dashed var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;align-content:start}
+.zone.core{border:2px solid var(--accent);background:var(--accent-soft)}
+.zone h4{margin:0;font-family:var(--f-head);font-weight:900;font-size:15px}
+.zone small{color:var(--muted);font-size:12px;line-height:1.35}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.35}
+.box b{display:block;font-weight:600}
+.box span{color:var(--muted);font-size:12px}
+.modgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flowcap{font-size:12px;color:var(--muted);font-family:var(--f-mono);text-align:center}
+.arrows{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:14px;min-width:640px;margin-top:6px}
+
+/* Ablauf als Schrittkette */
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35;max-width:200px}
+.step b{display:block;font-weight:600}
+.step span{color:var(--muted);font-size:12px}
+.chain .to{color:var(--muted);font-size:18px}
+
+/* Update-Zustände */
+.upd{overflow-x:auto}
+.upd svg{display:block;min-width:680px;width:100%;height:auto}
+.upd text{font-family:var(--f-text);font-size:13px;fill:var(--fg)}
+.upd .sub{font-size:11px;fill:var(--muted)}
+.upd .node{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+.upd .node.ok{fill:var(--ok-soft);stroke:var(--ok)}
+.upd .node.bad{fill:var(--bad-soft);stroke:var(--bad)}
+.upd .node.acc{fill:var(--accent-soft);stroke:var(--accent)}
+.upd .edge{stroke:var(--muted);stroke-width:1.4;fill:none}
+.upd .edge.ok{stroke:var(--ok)}
+.upd .edge.bad{stroke:var(--bad)}
+.upd .lbl{font-size:11px;fill:var(--muted)}
+.upd marker path{fill:var(--muted)}
+
+/* Roadmap */
+.road{display:grid;gap:10px}
+.phase{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.phase.milestone{border:2px solid var(--accent)}
+.phase .when{display:grid;gap:4px;align-content:start}
+.phase .when b{font-family:var(--f-head);font-weight:900;font-size:16px}
+.phase .when span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.phase h3{margin-bottom:4px}
+.phase ul{font-size:14px}
+.phase .out{margin-top:8px;font-size:13px;color:var(--muted)}
+.phase .out b{color:var(--fg);font-weight:600}
+@media (max-width:560px){.phase{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 16px;display:grid;gap:6px}
+.callout.warn{border-color:var(--warn)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.card p,.card li{font-size:14px}
+.shot{margin:0;display:grid;gap:6px}
+.shot img{display:block;width:100%;height:auto;border-radius:14px}
+.shot figcaption{font-size:13px;color:var(--muted)}
+.sources{font-size:12.5px;color:var(--muted)}
+.sources a{color:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head><body>
+<main class="doc">
+
+<header class="head">
+  <span class="eyebrow">Konzept · Stand 22. November 2026 · Version 2 · Sockellicht ergänzt am 22. Dezember 2026</span>
+  <h1>Cassetto Konzept</h1>
+  <p class="lead">Neue Software für den selbstgebauten Cassetto. Der Pi 3B, Display und Ton bleiben, wie sie sind. Die Software wird neu geschrieben: schneller, mit Figuren als zweiter Ebene, einer Eltern-App auf dem Handy und Updates aus der Ferne.</p>
+</header>
+
+<section>
+  <h2><span class="n">1</span>Entscheidungen bisher</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Thema</th><th>Entscheidung</th><th>Grund</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hardware</b></td><td>Raspberry Pi 3B, 5-Zoll-Touch-Display 2, WM8960 Audio-HAT</td><td>Gehäuse passt, kein Neukauf. Nativer Code reicht auf dem Pi 3B für flüssige 60 fps.</td></tr>
+      <tr><td><b>Gerätesoftware</b></td><td>Rust + Slint, eine einzige Programmdatei</td><td>Animationen laufen auf dem Grafikchip, ohne Python dazwischen. Das macht Updates klein.</td></tr>
+      <tr><td><b>Bedienung</b></td><td>Drei Ebenen: Figur → Folge → Player</td><td>Siehe Prototyp. Auch bei 150 Folgen pro Figur übersichtlich.</td></tr>
+      <tr><td><b>Bibliothek</b></td><td>Eltern-App im Browser, vom Gerät selbst ausgeliefert, mit Suche und Import</td><td>Es braucht keinen Server im Internet und keine App aus dem App Store.</td></tr>
+      <tr><td><b>Musikquelle</b></td><td>Spotify. Apple Music ist zurückgestellt.</td><td>Nur Spotify hat einen offiziellen Player für Linux. Die Quelle bleibt austauschbar, damit Apple Music später möglich bleibt.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Messlatte: wann es schnell genug ist</h2>
+  <p>Diese Werte messen wir auf dem echten Gerät, nicht am Mac. Jede Version, die sie verfehlt, geht nicht raus.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Moment</th><th>Ziel</th><th>Wie wir es erreichen</th></tr></thead>
+    <tbody>
+      <tr><td>Finger tippt auf Knopf → Knopf gibt nach</td><td class="num">≤ 16 ms</td><td>Die Rückmeldung kommt direkt aus Slint, ohne auf Spotify oder die Programmlogik zu warten.</td></tr>
+      <tr><td>Wischen durch Figuren und Folgen</td><td class="num">60 fps</td><td>Slint bewegt das Raster selbst. Die Programmlogik ist am Wischen nicht beteiligt.</td></tr>
+      <tr><td>Figur mit 150 Folgen öffnen</td><td class="num">&lt; 150 ms</td><td>Cover liegen vorab auf Kachelgröße bereit. Geladen werden nur die sichtbaren Kacheln.</td></tr>
+      <tr><td>Programmstart → Figuren sichtbar</td><td class="num">&lt; 4 s</td><td>Eine Programmdatei, Bibliothek in SQLite, keine Python-Umgebung.</td></tr>
+      <tr><td>Folge antippen → Ton</td><td class="num">0,5–2 s</td><td>Das hängt von Spotify ab. Der alte Ton verstummt sofort, der Player zeigt gleich „lädt“.</td></tr>
+      <tr><td>Arbeitsspeicher / Prozessor im Leerlauf</td><td class="num">&lt; 120 MB / &lt; 3 %</td><td>Der Pi 3B hat 1 GB Arbeitsspeicher. Spotify Soloist braucht davon auch einen Teil.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Aufbau</h2>
+  <p>Auf dem Gerät laufen zwei Programme: <b>cassetto-core</b> (neu, unseres) und <b>Spotify Soloist</b> (von Spotify, wie bisher). Das Handy spricht nur mit cassetto-core. Von außen holt sich das Gerät nur Updates und Cover; niemand muss von außen auf das Gerät zugreifen.</p>
+  <div class="arch"><div class="arch-in">
+    <div class="zone">
+      <h4>Im Heimnetz</h4>
+      <div class="box"><b>Eltern-Handy</b><span>Browser öffnet <code>cassetto.local</code></span></div>
+      <div class="box"><b>Spotify-App</b><span>optional: einmal „Cassetto“ als Lautsprecher wählen</span></div>
+      <small>Erster Zugriff vom Handy nur mit dem 4-stelligen Code, den das Gerät anzeigt.</small>
+    </div>
+    <div class="zone core">
+      <h4>cassetto-core · Rust</h4>
+      <div class="modgrid">
+        <div class="box"><b>Oberfläche</b><span>Slint, direkt auf dem Display</span></div>
+        <div class="box"><b>Bibliothek</b><span>SQLite + vorskalierte Cover</span></div>
+        <div class="box"><b>Wiedergabe</b><span>steuert die Musikquelle</span></div>
+        <div class="box"><b>Eltern-App</b><span>Webseite + Schnittstelle</span></div>
+        <div class="box"><b>System</b><span>WLAN, Bluetooth, Lautstärke, Schlaf</span></div>
+        <div class="box"><b>Updater</b><span>prüft, lädt, installiert</span></div>
+      </div>
+      <div class="box"><b>Spotify Soloist</b><span>eigener Prozess, gesteuert über seinen lokalen WebSocket</span></div>
+    </div>
+    <div class="zone">
+      <h4>Im Internet</h4>
+      <div class="box"><b>Spotify Web-API</b><span>Suche, Alben, Cover</span></div>
+      <div class="box"><b>Spotify-Streaming</b><span>nur über Soloist</span></div>
+      <div class="box"><b>GitHub Releases</b><span>signierte Updates</span></div>
+      <small>Später vielleicht: Apple Music als zweite Quelle (zurückgestellt).</small>
+    </div>
+  </div>
+  <div class="arrows"><div class="flowcap">← Bedienung, Import →</div><div class="flowcap">alles läuft lokal auf dem Pi</div><div class="flowcap">← Daten, Ton, Updates</div></div>
+  </div>
+
+  <h3>Die Bausteine im Einzelnen</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Baustein</th><th>Aufgabe</th><th>Technik</th></tr></thead>
+    <tbody>
+      <tr><td><b>Oberfläche</b></td><td>Figuren-Raster, Folgen-Raster, Player, Hinweise. Jede Berührung wird sofort sichtbar.</td><td>Slint, gezeichnet per OpenGL ES auf dem Pi-Grafikchip, ohne Desktop</td></tr>
+      <tr><td><b>Bibliothek</b></td><td>Figuren, Folgen, Hörstand, Einstellungen. Cover in drei Größen (236, 262, 480 px).</td><td>SQLite, Cover als fertige Bilddateien</td></tr>
+      <tr><td><b>Wiedergabe</b></td><td>Abspielen, Pause, Kapitel, Weiterhören an der alten Stelle, Auto-Pause</td><td>Schnittstelle „Musikquelle“; erste Umsetzung: Soloist</td></tr>
+      <tr><td><b>Eltern-App</b></td><td>Figuren suchen, importieren, sortieren, ausblenden; Einstellungen; Updates</td><td>Kleine Web-App, fest in die Programmdatei eingebaut</td></tr>
+      <tr><td><b>System</b></td><td>WLAN-Einrichtung per Hotspot, Bluetooth-Kopfhörer, Lautstärke, Display aus nach 2 Min</td><td>NetworkManager und BlueZ über D-Bus, ALSA/PipeWire</td></tr>
+      <tr><td><b>Updater</b></td><td>Neue Version finden, Signatur prüfen, installieren, notfalls zurück</td><td>Siehe Abschnitt 6</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Datenmodell</h2>
+  <p>Vier Tabellen reichen. Die Bibliothek speichert Titel und Cover lokal. So bleibt das Gerät bedienbar, auch wenn Spotify kurz nicht erreichbar ist.</p>
+  <div class="two">
+    <div class="card"><h3>Figur</h3><p class="muted">Eine Kachel auf der ersten Ebene.</p>
+      <ul><li>Name, Farbe, Bild, Position</li><li>Herkunft: z. B. Spotify-Künstler „Bibi Blocksberg“</li><li>„Neue Folgen automatisch holen“ an/aus</li><li>Filter: Lieder-Alben weglassen</li></ul></div>
+    <div class="card"><h3>Folge</h3><p class="muted">Eine Kachel auf der zweiten Ebene.</p>
+      <ul><li>Gehört zu einer Figur</li><li>Spotify-Album, Titel, Folgennummer, Erscheinungsdatum</li><li>Dauer, Kapitelzahl, Cover</li><li>ausgeblendet ja/nein</li></ul></div>
+    <div class="card"><h3>Hörstand</h3><p class="muted">Wo das Kind aufgehört hat.</p>
+      <ul><li>Je Folge: Kapitel und Sekunde</li><li>Fertig gehört ja/nein</li><li>Zuletzt gehört am</li></ul></div>
+    <div class="card"><h3>Einstellungen</h3><p class="muted">Schlüssel und Wert.</p>
+      <ul><li>Auto-Pause, Lautstärkestufen</li><li>Update-Kanal, verbundene Handys</li><li>Später: Profile für mehrere Kinder</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Wie eine Figur aufs Gerät kommt</h2>
+  <div class="chain">
+    <div class="step"><b>Suchen</b><span>„Kokosnuss“ in der Eltern-App</span></div><span class="to">→</span>
+    <div class="step"><b>Figur wählen</b><span>Spotify-Künstler, max. 10 Treffer</span></div><span class="to">→</span>
+    <div class="step"><b>Alben holen</b><span>alle Alben, seitenweise</span></div><span class="to">→</span>
+    <div class="step"><b>Sortieren</b><span>Folgennummer aus dem Titel, sonst Datum</span></div><span class="to">→</span>
+    <div class="step"><b>Filtern</b><span>Lieder, Hörbuch-Doppel, Sammelboxen raus</span></div><span class="to">→</span>
+    <div class="step"><b>Cover</b><span>einmal laden, auf 3 Größen bringen</span></div><span class="to">→</span>
+    <div class="step"><b>Auf dem Gerät</b><span>Kachel erscheint sofort</span></div>
+  </div>
+  <p>Für Figuren mit „Neue Folgen automatisch holen“ prüft das Gerät jede Nacht, ob neue Alben erschienen sind. Neue Folgen landen hinten in der Liste. Ein Elternteil kann jede Folge in der App ausblenden.</p>
+  <div class="callout warn">
+    <h3>Spotify hat den Zugang 2026 eingeschränkt</h3>
+    <p>Seit Februar 2026 braucht jede eigene Spotify-Entwickler-App ein Premium-Konto als Besitzer. Sie erlaubt höchstens 5 Nutzer, und eine Suche liefert höchstens 10 Treffer. Suche, Künstler-Alben und Album-Titel gibt es weiterhin. Für ein privates Gerät reicht das. Jeder, der Cassetto nachbaut, braucht eine eigene Entwickler-App. Ob die Anmeldung als App ohne Benutzer (Client Credentials) erlaubt bleibt, prüfen wir in Phase 0. Sie würde die Anmeldung über das Handy ersparen.</p>
+  </div>
+  <p class="muted">Die alte Mello-Bibliothek (<code>data/catalog.json</code>, <code>progress.json</code>) übernehmen wir per Import. Alben werden dabei automatisch nach Künstler zu Figuren gruppiert.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Updates aus der Ferne</h2>
+  <p>Das Gerät steht im Kinderzimmer. Ein Update darf es deshalb nie unbrauchbar machen. Die neue Version wird neben die alte gelegt. Erst wenn sie nachweislich läuft, wird die alte überflüssig.</p>
+  <div class="upd">
+    <svg viewBox="0 0 860 250" role="img" aria-label="Ablauf eines Updates mit Rückfall auf die alte Version">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="node" x="10" y="30" width="130" height="56" rx="12"/><text x="75" y="54" text-anchor="middle">Nachts 3 Uhr</text><text class="sub" x="75" y="72" text-anchor="middle">oder „Jetzt“ in der App</text>
+      <rect class="node" x="180" y="30" width="130" height="56" rx="12"/><text x="245" y="54" text-anchor="middle">Laden</text><text class="sub" x="245" y="72" text-anchor="middle">von GitHub Releases</text>
+      <rect class="node acc" x="350" y="30" width="140" height="56" rx="12"/><text x="420" y="54" text-anchor="middle">Signatur prüfen</text><text class="sub" x="420" y="72" text-anchor="middle">Schlüssel im Programm</text>
+      <rect class="node" x="530" y="30" width="140" height="56" rx="12"/><text x="600" y="54" text-anchor="middle">Daneben ablegen</text><text class="sub" x="600" y="72" text-anchor="middle">Bibliothek sichern</text>
+      <rect class="node" x="710" y="30" width="140" height="56" rx="12"/><text x="780" y="54" text-anchor="middle">Probestart</text><text class="sub" x="780" y="72" text-anchor="middle">max. 90 Sekunden</text>
+      <path class="edge" d="M140 58H178" marker-end="url(#ar)"/><path class="edge" d="M310 58H348" marker-end="url(#ar)"/><path class="edge" d="M490 58H528" marker-end="url(#ar)"/><path class="edge" d="M670 58H708" marker-end="url(#ar)"/>
+      <rect class="node ok" x="560" y="170" width="290" height="60" rx="12"/><text x="705" y="195" text-anchor="middle">Läuft: Display, Bibliothek, Soloist ok</text><text class="sub" x="705" y="214" text-anchor="middle">→ neue Version bleibt, alte als Reserve</text>
+      <rect class="node bad" x="190" y="170" width="300" height="60" rx="12"/><text x="340" y="195" text-anchor="middle">Absturz, hängt oder Zeit abgelaufen</text><text class="sub" x="340" y="214" text-anchor="middle">→ zurück zur alten Version und Bibliothek</text>
+      <path class="edge ok" d="M800 86V168" marker-end="url(#ar)"/><text class="lbl" x="808" y="130">gesund</text>
+      <path class="edge bad" d="M740 86C740 130 520 130 470 168" marker-end="url(#ar)"/><text class="lbl" x="560" y="122">nicht gesund</text>
+      <path class="edge bad" d="M420 86V168" marker-end="url(#ar)"/><text class="lbl" x="428" y="130">falsch signiert: abbrechen</text>
+    </svg>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Was ein Release enthält</h3><ul>
+      <li>Eine Programmdatei für den Pi (64-Bit), Eltern-App eingebaut</li>
+      <li>Steckbrief: Version, Prüfsumme, Mindestversion, Kanal</li>
+      <li>Signatur (Ed25519). Ohne passende Signatur installiert das Gerät nichts.</li>
+      <li>Gebaut und signiert von GitHub Actions bei jedem Versions-Tag</li></ul></div>
+    <div class="card"><h3>Lehren aus der alten Mello</h3><ul>
+      <li>Die alte Mello zieht nachts den Quellcode per Git, plus ein über 1.000 Zeilen langes Migrationsskript. Das ersetzen wir durch fertige, geprüfte Releases.</li>
+      <li>Änderungen am System (Dienste, Pakete) laufen als nummerierte Schritte, die mehrfach ausgeführt werden dürfen</li>
+      <li>Soloist läuft nach 90 Tagen ab. Der Updater holt nachts eine neue Version, wie bisher.</li>
+      <li>Das Ergebnis jedes Updates steht in der Eltern-App, auch wenn es fehlschlägt.</li></ul></div>
+  </div>
+  <p class="muted">Betriebssystem-Updates: nur Sicherheitsupdates automatisch (unattended-upgrades). Zugriff von unterwegs per SSH ist optional über Tailscale möglich, für Updates aber nicht nötig.</p>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Apple Music: zurückgestellt</h2>
+  <p>Apple bietet keinen Player für Linux an, wie Spotify ihn mit Soloist hat. Der einzige offizielle Weg wäre MusicKit in einem unsichtbaren Browser mit Kopierschutz-Modul. Das ist auf dem Pi 3B unsicher und teuer im Arbeitsspeicher. Wir bauen deshalb zuerst mit Spotify. Weil die Musikquelle eine austauschbare Schnittstelle ist, können wir Apple Music später prüfen, ohne den Rest umzubauen.</p>
+  <p class="muted">Für einen späteren Test bräuchte es: Apple Developer Program (99 €/Jahr), ein Apple-Music-Abo und einen Probelauf mit den Kriterien 2 Stunden stabile Wiedergabe, Springen in unter 3 s, unter 700 MB Arbeitsspeicher gesamt.</p>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Entwickeln und Umsteigen</h2>
+  <div class="two">
+    <div class="card"><h3>Am Mac</h3><ul>
+      <li>Die Oberfläche läuft am Mac im Fenster, mit Beispieldaten statt Spotify</li>
+      <li>Für den Pi (aarch64) bauen: Cross-Build am Mac oder Build auf GitHub Actions. Das legen wir in Phase 1 fest.</li>
+      <li>Ein Befehl kopiert die neue Version per SSH aufs Gerät und startet sie neu</li></ul></div>
+    <div class="card"><h3>Am Gerät</h3><ul>
+      <li>Cassetto kommt auf die <b>bestehende SD-Karte</b>. Die alte Software wird abgelöst; die alte Bibliothek übernehmen wir vorher per Import.</li>
+      <li>Basis: Raspberry Pi OS Lite 64-Bit (Trixie), gleiche Display- und Audio-Einstellungen wie bisher</li>
+      <li>Querformat: Slint dreht das Bild (<code>SLINT_KMS_ROTATION</code>). Wir gestalten direkt in 1280 × 720.</li></ul></div>
+  </div>
+</section>
+
+<section id="licht">
+  <h2><span class="n">9</span>Sockellicht</h2>
+  <p>Das neue Gehäuse leuchtet indirekt. Hinten sitzt ein 11 mm tiefer Lichtsockel mit 22 LEDs. Sein Rand verdeckt sie, zu sehen ist nur der Schein: beim Einschlafen auf dem Tisch rund um den Fuß, am Tag an der Wand dahinter.</p>
+  <p>Am Tag gehört die Rückseite deshalb nah an die Wand. Wer von hinten schaut, sieht die matte Streuscheibe leuchten, aber keine einzelnen LEDs. Ein glänzender Tisch kann die Scheibe spiegeln.</p>
+  <div class="two">
+    <figure class="shot"><img src="data:image/webp;base64,UklGRrAcAABXRUJQVlA4WAoAAAAgAAAAVAMAMwIASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggwhoAABD2AJ0BKlUDNAI+YTCWSCQjJSWgsUh4sAwJaW70fIj/QxFTJWYx90dx6lRLK+vvx79D/GdFMQNlUeK54dkb/ues39If7P8//hC9R//d9gn8//7fqY/mP+A/6n+d95/0pf771Dv7l/wOuB9Cvy4f3I+KL9u/209q7//60DO7xq+ifz1pD4U/v+0ynP7c51zsnGFyg6ph0U3kiENa5e1NfECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyC54gUGQXPECgyBX4Cuy7WzbcnNpQBAvnyWR06uCfL4Qc3QKMo9KKuaCMtc8jH9RGWw+EH1Y8uvMeHcvzk1hXZGJX8A+wmnPBPMzF7PFZmYvZ4rL/4qGIGE26mJfAZ0MSzyejvMifU2SdCMptWbe99QDOzWTRibZzHxbQtHEFOVb/XNSB52jtwGoWG1z6qhPQ732LNla15UXoyx4TzMXs8VmZi9niszMT1dI0gqcicuppUTCiBnT20eGsBmBK5ZwFf/TTJeOZtw3E3/8P3puIdPJqIfjdAGaNo7UBVA679ayn4pfE+6IIweH+0CZW+wW2ThNRv2TWsgueIFBkFzxAoMgvLkFd/dl+wuA+zVQMUkO6lPW1wGkhR9SZgR+hNIct+iDzMXs8VmZi9niszLMH+0k5i6LppSZeB2jJBLaLs46Y6fR/q244Bbe4WS5GIPV79G4BPdxLExyfBwRI75eBD6XgoMgueIFBkFzxAoMyZnp1GwG4S70BjlXQZrm2lb3UVhLDjANxyWXmIrl7U18QKDILniBQXepJz0P7qyr0Q/AOzsgXGszCmyP7W43ui8gVrloPGUDhgRLBQZBc8QKDILniBQQcqW2AflxG1x2+16vWZFcMWASSXncKq30q8k/J/KAQIH03YVCZezxWZmL2eKzMxezaFLyvKTvMw7mq4h5e+UoLAFmxc6D8zncsbvRTYV7jSx9Yd+IZBc8QKDILniBQZBeXbWExnxu7fMGII7mJe3wnqac1Q9NaMnc/+wyPcdZe4MdTQNDgBXxGgJu1hmM2pWsgueIFBkFzxAoMgYhmpjvFC3atmNhYuy8YWNvLsBXZrCPlKYKoHJSlLsOf5URMvhFMpoERMs4TzMxezxWZmL2eKxs8Vy5h2lEBUQdnelnOj2tp6Yac02Xak9+2Gphx8n3OCRiWeBrxg3qhc8PtTXxAoMgueIFBkD1sVa9trSBAZj3edlCAyhREqX8wncQGtLA6kzu/l1VmZi9niszMXs8VmgvYsYxyKXzXWpUUt5m8v6nt/V6/dULbJjn6kNV2ea+h0/0XdCYY0zH5AZjwyrM2ftTXwMWD9novZ4rMzMuj5lkEk8eL+Urj70/Qf/NlF61+sJ9MdQuj2lkRcVpW8bsCSS5No5Z13KdKf1eA6CtbNQ461rZSNAoMgueIFANJ9BJh540h1+1//czENTa8og/nS9hKCmbuwH8XMEm/RsdGijRNX8GO34CRkRODEgc1LETf2fECgyC54gUGOopy4fgR11t4LUS2HjbMfNwy/lev23qAZsDyJobV9iq4UaQyj/1xgSZan/krLzGLx9TvAbwkoZvxWZmL2eKzMxezMu5vFRdooXv//72mHLJrJ7WbKQOEx/zMZn7/mYvZ4rMzF7PFZmdQxEtSdyK3Ke19rJmGq4CY9HK3BFECigw6x9Ys5P59ErZcC9niszMXDKeqzJVFAH9wqpDFV9obJ2PezLv/ajMoUl77hpeHA7OPIttvamviGiPFVMJ4sq8Oy1NfnpSm4gbc/7IyXOPtDBG8HisNMD7ytu/6szMXs8VmZi9mdFC6bb10ZJoAc12yn7TIOnp3tvsKSkj0W8sbIz14tBH3fcz2pr4gUGQXPECf/TRlYDkwkxnaAgjjE0uj9n/E0gyTlny5yvljUo+44TUokb2U8ryxyL+ze7niBQZBc8QKDILnYv3OfvP67Ww+wnEJhf/8k/ycnDH40uxKVbSxjR5AUrJn5pxpCy4mjAjclUcs3KiyDuQUKT+YMwzn/y5cHAQZvxWZmL2eKzMxe0NPe9o8S2OVPe+atRYvJUKx/k7y3lCH9ftY9Zgnzkt7JfbzVlJwMyrZwK1MtdBLJpvE95XxRiN2/K1b7Lo0bj24O71QkKb17Yit0SrdzBmlGQXPECgyC6FRzWBCIvwln8mwo+IHjFJOOxFRjnPaWheDVHgAeAhUCVfoPoCiPDRjqc8pc/OfV0UzX5PVTaWq9k6tWJzeUObi6dyjIzn7fiszMXs8VmZi9oWnVFzUwv/yGIZBZzCGgRhd8A7w6elRwp9enKpzspA/5YN9cJD/jgQc/BE6byory7YnFH71hi1zmh2r89EVmZi9niszMXs8VmdWkpcGAXNkQFxO+29HNgLQMCvhcTqM/IMjSQiLiIXqxRcQ2MvZ4rMzF7PFZmYvZ4rQ9e8KDIXY6Sy9EQjNXlcQCszMXs8VmZi9niszMXs8VmlPo9R7RTeStkFzxAoMgueIFBkFzxAoMgueIFBkFzxAoMgueIFBkFzxAoMagAD+/VXGF4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeT1S7yZg7MJUsYyVruBDj6JBhDUEjycwWs/yErwEEJ+jeb7IlRlv+0StV7Stm18nEZ5uXg9FnhLH/R+TqKCDACFxruZW12jC0ni0RXLXMmtXVL3bPxzMvlUWh8stdo0Xui+Z8l7G86Dz3uXvfai/+c3d4DhgVNviMvGPNLePZ2wq7eOlObqZdqjSUodZ6DPe+8c8yRwDYwzsaC9wEoRHJ7nmvwlAJn9aii5kyWpAMv0asRLWEjHs33Vc1lmr+DotyhsXlN9Zzi8YWgpObLzC94cWHgcRoJL3UuDBzXiCSEVBUPaVgfkOkkGqLCS8Y9IwzVSdJij0Qs7WqGjRycc91nXIWrAjiVcOem3dyDQ7qUaCT+4UZiybIN+oho6EA+tOEn8g3KTi3xLyVf11joCWxNynYgAAomQf6nDsGPfmvN3uv8pil9GKFRCTBGggflX1BKbo/bhNVTgDs9PiHRMOV100EI6fDfDGURo9ccSJzypw/zz1tKpbEoZ4NP+5pwn/vqhpHoMZQdO7Q5HtK1DanSq1YIfQebRsJE4nxm+zT1zLZxICRdBsV+ssivlhCjst3aKjbI50ASZlxTET4PBitahHrdRSjFf9ILaoVqvT+Hb9WQyYHrTKzFw+Ege6mWeT+Z7K2kAFFX50oKMqPGopChwim5b+ybhk3+Nqk1QADR1iQdNfNyX1Evd0P2uvkonIJhz2IdDceSIfWl3Ue/MQ8TrNzsxO+s6j5uGiJqs57XBm++GaOrG/Yeq4D929ONS+FcoA4chFy3UNTx1MItr2z5LWSnP1yEiC812Ro9WoaSB+njHv/Jw0+x8ylNofWu7YWdBWfpqFH/HmJkDI5apSQ74qiBrpg8h4d7FJP7zd2zESWPxtBVVMFFRDipGLGczlt/wXcNRUfLXMaHN2Z+f+OefXZ/jsbLm6GGz1qRStgACnGMn43HpG0EyaCJLXYQbYrKiqlYhgcEjE9GMLH86rTmF5RWkBeXaN8AOFOmQtO7m+l7LO10Z63Nfyv8WnSGdZ2DLPSqMeUoSeusX6zheSuz9F6hTbRqquJD7rO5jtkPD+OsO00oYdBtKM4TYNxo20/aaccdmQAAB/NwQdAiwqECd7TDFNRXHKLWH9WNnNN1lquBjTWOP0hfhZO59gg018wwRDj6g3ppKUfDrAbXBGFeOV/mBTCHmHcNuClRBVT3etRlz8ZkbcAEX0Ndj2Jo+CHzQAAcVsSJN77sxrYB8mpu5wjBE19aUFNAghIAEbvpfWMSsVpl9A92NjipWdsBlkkhDNkihEhCkRskKSop+xFAsDimULZZbIE01W9bkTJgkdxjhN/U2RQDujkg1mONkewEAAIA32GCeoQZTWhHFNrMAJVEsffhk5yQMUBzTKWWqWQmicChO+u1v29PjzKn3VtreevdXqJRvoHwJE0TcRONGL9pdXuFAAAwpt2GmtGrmto9qZqR255/M/EPEhihOmVbHvehSBees6CyO/tUCwbZDOtPaD2aHlDCyB2aZ9xyXUA2kGl0WHwAz3/8BufUXldFwQhxRQz/fpjEhoXEKjbyPxULD3bvBGtFkrkXb62vsUpT/ny5AJsDD0vMU11ZtAa25S6uw6xpQwvKlKU+AAAgiBfspuuqogQ55N3DxMD18YKP+0wDiwxjNm2DLHrpqVWhYAtxCVjKgt2GZaLCv/n+E8SwEX61/08bmvnXXT2q3zRM1AsippfI8IMuzkv2J07ggfbLUFmXPFLFWlZwP0lD4ZY+tGa83zvXONKrhYT3U22uEbOGxnjQAAOQHRlWohvKoMQkKjCjnwYAwGwCH3WJMGor5h66r7iFfLAThaqzHsIGnG9HEL5bd7zeY09hS1IkJvl2M4HMowol0P8wosMVj/6GRPQUotPpnxEtwRZutbSlea/TMY7h7T+4ZedO4PACspWjj3CHzL8QvQ+pyd+vuqBz0dNVdJmaSn7zcuPFPLYKLPGDq8ScaDNSOMkAAAFIipHS0qFyvn56Q/0JP785XsX6KnT37t5GO4pS/VIzVx55EG72hJJEiNLqk5Qn5PMQj5D9pLAaon3wVs/TC5s1yqyBumL1J6mtyIb9CAXBvBMTIUkpe708OkmfPg2bJ/ZzvHxQ5AUB5Ayv50ymC0a21XhbNmyhtljjABvgVM3HgVqYCOTQZ343MG75XiL9WpAQAAJT174ksxa+6RcUOxgr1qKfNKy+Chm4Y08I6DRZ/TgOkDL5eKVYLyecFXFV6FNZR89nUaGeLhrPuxMjBIM860KApml2QQWwUFEetaMTG/TL427PgAAkhaeMloOUStW6FIGLh4PbBdrVCbk5AEj2LbCT393qjvDIrGXW1N2a1D9J/RIGAfxBwvK9q2Jyq0Qt0GvSFEwjibSZqvbsRcqXI20Sa1PbUQAAwBgdVIk1DuZbdE7mJZKNsdwrooVRpyLNuA566siBIUbtKtn6+PHKbVTuMhmWB4w7AoOlw9OhmO4H7E36+aB/OESXAtEukguF1pCNN3XczmzEHqJtNVtYBx+O50rbtYS0mcSzA1YWnF5pFwNz0zMP6xFwkKLjQc3Vo2LbqsP8xPEe4BY2lJ0KGS0+gCpZpofv9GE5Bkf2GgF1vvIQWMxb6Qpv2YOjamA57AY96KVVjKFboKjt706kDCY/kRh9WZfr0GPF5G5b0uvEjf7AAALXjH+XWRB5Js2m52UTFyAwhFFgLQX3u1m/W9EVMH2t4mnLzkEH7X0v5XQ3a+mLHABxaqAtbQbiWVu5QYN89S0ecWpd/W1CM+NWQmUhbMTuirQlyupPTP4MNtMxNP7BtjnsmMgjvgLn00o0P70SAZgLDd0AAAWbt4P5HFOgFUywq0TIXiA5x6QPwIaeWxPXPh04jAgEI30JkyWOjPmt9IaLv+9RAB/KL77UW1ybQdbsBptK3E9YmPGDxAh3VcKvR+RwcUJrybr7YV3I3IdznBQLrVpNSFe16TcAfoLJ290ZcX1Z5Eq2KKjDbqmFpFsQ4XODY9neGJiB1u7z+StlzI4ZeAcmA7XK0u4rJRhXstJxYA77ef/k3y2XJ/cOcw3tIe35wAAAAAGAg5Ft5W+xhQ0vEVvwoLPfQpGcJzEOqPXuKnePu/VK4PJpvA/04CExQGQlJBFifUtOwJBWv/zAjO/jgZf9wEP0yQAtymImH1F8PyppZVwrQMlL9I3f2weV79AkGajzh1LwzRmzjNC2I2MRRefCLobXZorPsv1s469ZpkHV8kEc8b/Vw2YRS9BnrYvOYD0ouJwm5OuyWFYDZSOi9+BSBaal0+9RwphcN1SGldnz94GOXJdjb1lGz/7I9gAAAB9fg/d7YMXRNSyn3NDhRgIwiAP8Kxs1v2O1tNx3kUKg78PcoM9ctQA/IKTEhzuplsWawXDEAABvkOkn2paPOL3UyKlVnDjeXbjEwb8tsp455Dx0hVCqjYadssD/036VDhzT1CPljht86OyZimz1/lLANKhrMeO8miw6HdjzSDd5H+uPmhiU4ALplxoObq0bRKGxf6g/FKpq2std01tmsyPcmN2ZJenI3q1gkt6zrWZ2of68DC5mZ7gRcmrG/OhHhpfJ+kbFKiB1SmAgwj3mgSEiGhXfqO2j9KOMdAG1QVN6/L73RvvVO6otcKJiHHuhp+bkuZ+9juCGW8JDxf2myj4ZgeTvqIJJvQzIANCiGuAg+jxoBjuHJWUb6f0oGBAF7famlViuErWtfrZ59/UD44Z5bI/BiCesQSH9teGFgAA2utzf3WW1y3L2dXePWDhvjyaChCiO5xYuAARcbuWAxxiNIzymPRz0Mp8fndeMeF6mcouBFoTpjD7gn5UpN/CGbnmOGJ4sI3sk4rzfnD077GARNA/LgADnVBalHXDNBcUPuo2qBuDBUI6u2kakKcHJiXshtYH/9YAintZlnFCarU38C3z7+tCzLVGjqjANNcS1cXR0/YmF+fkDaJqxLVISS9h4Fw9Q1DSM2E5iAH7YCwLAeHhcwsKw33aIVXx455/2fDoAADgy4TmUK6dX8jzwFHl0n43O+4onQOQB4vdS5x8bvDFBOqKa0IRRPjs9LgDrxM5Y+hGVoY4bqj9DfyyOXAUFdXDMQ2qfXimhZJaLDFfAEWKNvWe41DWsav9kBfBSPPHEqm43OJmoPhpPoQ5g8oxQgw8Y89sANCnN4N7iIqCFUO2/79Jftw/cemjLbf2O/TKvL3JOWwv/x6FIF0G7flSvWSViAkSBRBmOqA6AACibzIDm5ZJ+Hj2U58K63p+bh26nhe8JffVW1u6/cJYCYiJkhrSQCOEzFz2AQQdKjXxNHvaIIT+p8AGDOloJX6ACmhwlFHWFDHMxE0f8vUyCS3qNi8vbNNbv0UeQjcuvzGgV1nTC0KUtfGp6n6/ANHCMiPfeojfwUVRweYPCoX/g4nd/gspXdoj2JE6AEcYAgtzVSwrtcg68LM0ZSL+0Cf00EUE24aMIdFmHVCt4yfM31J+4j0euT71YGW+2JpU7H/RHr3rGrlywPPA0bJeghwfAcw4X54JhAsq/q/K6NPukG7xXC/VFLRvi0gAfmxFfQsQPR2AHNth673sM5gw/VHR0h/TSJ8Xreeha0QT9Jd3l/fD/8Jt5yZGPB5tdSguT2JqI6g/1QVXgzp3n6rS5QwMb0EhGGIaF7VMlEpZaH7IGb5MCnpYu3PrAAA1Yyn5UjwOChWbj1FB1f73eEt7W//3MH7d1OyzaC6700fOoVw8U8OCa7nrZFLekhP5WiHzLSN5i5d78xeBxnu/YczzWHfLSGzp5Afhsuqgp6t3n8FqqoH98A4LDVbVrRdqrgz2mGBwd6mA390Pd9+WFKcHA3c8yA22mq6sf2Uu7WCgOy6BiIaIOdSNd+Ch2xlxZY6PUMYKzUB/ng+km/dCrujUldIxUV7zfUWgdwoPrLFWexHHAG4WKJ+B7GfGSgS6AUwHz9cJGsjUZQaYpal4/KNoEyTuv81iFjJovCg0W3dnCt6zRWWugoW+4HGe7VHh1vkTfoWNtptSOOrKIV5zf0hRfFUvXwmctWS7P+lqYV5q7rh3X/Y9O39fOgbn4KTwX8hglM24MzLM1Q2LaZHwj7kude45Tc1ZvH4IPr9uGYmHrHRj00NfNEp5ke52Fyq8h7qd+x+KaV8Zg4t6H/AY+TOT732ULDVk2aYNQeA91X5Yz7A9VKptKcVPFUhtPTFH9O9fRJ/fx3eRsA7XmDDBRnMrm7ddc7UOqgBGnsAAFeqa10E+cMI2vmUUfO1fveBuV4j0AFZ2vZdEqhuttY7zaqryJrjDXXqrXG+IEm19c6kFWqDBo9n8+LAgEMH4BSzLdJ2rL/pDSmmpzAY508kKGSZ87EvIelGYHAqepQK2hD1utqcg3UcyTvdkd+VjL5pE2QkSVFry5MYBWxkkAifgkfTQTFIYk0MMKtG2PFIg+YX7ymwcz/rG1rYiGGnGlhKOJ/bOb0H5kTBTf1J4xVZf/ejo68nYaMiO1d2HYyQzo2rfX83KkE8r/AgqzgeFtegMkiGH2gfa83MraU/n86xYpJ9AHoveCyl9LzwuNMS1VshcZuRKwRa58Y6xqv+ClEIJbpiiSMwBEDngagDHt4wGguyVr+WGRyCtzjx5hNz74HYm+Z7ISrHxc+Oi7YVGSyTbYc+BonjzFvQDQXPKfoYseoRu/6Ow2Wzb11wTZnRfNdeaBOy/YpC2UOLtWKtveL5YOgaI5RbnOTCUezrPSleaExBz5/kus4XRp3xDnnbB71e8YWXxFBS+K5FP9inm7tDwAAQTtzxlApxD+f0GV3YHSuJQRkwOag/OEwF0EkJWTSN2tSmidwvkoJe8PzlZWGOoVQrNVZServ6FDlf/pze3c9oOMhxgf9/GrDrmceiudPzyWNYvLxVOKU5rBudYNfx8OS70esbUJDrI/pU+QT4GawrgukEU0XvI0Vr4evxTZ7y/HPFtmHjn0A9nPvly5YJf0lOuN0MbgEJh+3zYvmvTBT2upfN7THyv38WRvH4sjcUcbPLv5gLXp3maz8f+p14tUBTnDNpv8FwVdrNaCMO+iu/s2oV+sKnmXiy4wEDfNBRTnOc+ZBVxnDEjkcXRS0AKlvQAtbsv6HhEwAHSGUhVtzgoYsmvj6x0pAq1s8WDwwiDxfUrjavpSyo1H0Fuas7cYFN6gCY/o5qRQ9xsqr8mgp24YL4WcTF29oGTNi/tdAcqbGjmdlZueymZPR/gHD75k+7w5wRAAAAd8dDhiX9ufmL4GrSlkC2Z3Qgo3RZGSuP6VkmfdcKkNFXorVtV3RPC+6Fd6puTEhsUFER8/QZWyEcivYZ0jIQOmNMSuIEoquaFunHQKswW0EBndBoY9D6Dp3ZqT3Jl/gHoBV2brpb811Sl3bfVKgN9/4BToAAATcMt4JVm5xWBEOpF1iw7Vy6z3NDq6Anj2BbgAAAACQhFeLirtR+h8d/oEKRRuAAAAAAAAAAAAAAA=" alt="Cassetto steht auf dem Rücken, rotes Licht scheint rund um den Sockel auf den Tisch"><figcaption>Zum Einschlafen: Schein auf dem Tisch</figcaption></figure>
+    <figure class="shot"><img src="data:image/webp;base64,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" alt="Cassetto liegt, grünes Licht scheint nach hinten an die Wand"><figcaption>Am Tag: Schein an der Wand</figcaption></figure>
+  </div>
+  <p>Zum Ausprobieren mit allen Farben und Bewegungen: <a href="bauanleitung-akku/index.html">Bauanleitung öffnen</a>, dort „3D-Modell“ und dann „Licht“ wählen.</p>
+
+  <h3>Was das Licht wann zeigt</h3>
+  <p>Die App steuert das alles selbst. Hell wird es in drei Stufen, die Tabelle zeigt die mittlere.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Moment</th><th>Licht</th><th>Warum so</th></tr></thead>
+    <tbody>
+      <tr><td><b>Einschlafhörbuch läuft</b></td><td>Orange, ruhig, 10 %</td><td>Ein warmes, dunkles Licht stört am wenigsten.</td></tr>
+      <tr><td><b>Hörbuch wird leiser</b></td><td>Orange wird mit dem Ton dunkler, danach aus bis zum Übergang</td><td>Licht und Ton enden zusammen. Es bleibt auch nach einem Stromausfall in der Nacht dunkel.</td></tr>
+      <tr><td><b>Aufstehlicht „Zu früh“ ohne Hörbuch</b></td><td>Rot, ruhig, 10 %</td><td>Gleiche Bedeutung wie auf dem Display.</td></tr>
+      <tr><td><b>Übergang</b></td><td>Rot blendet langsam zu Grün</td><td>Läuft im Takt des Displays.</td></tr>
+      <tr><td><b>Aufstehlicht „Aufstehen“</b></td><td>Grün, atmet langsam, 40 %</td><td>Die Bewegung fällt auf, ohne zu wecken.</td></tr>
+      <tr><td><b>Akku fast leer</b> <span class="pill warn">fehlt noch</span></td><td>Violett, atmet dreimal, nur am Tag</td><td>Rot und Grün gehören dem Aufstehlicht. Geht erst mit einer zusätzlichen Leitung (I²C) zum Akku, bisher kennt der Pi den Ladestand nicht.</td></tr>
+      <tr><td><b>Einschalten und „Jetzt aktualisieren“</b></td><td>Violett, ein Lichtpunkt läuft, nicht während Rot oder Grün</td><td>Zeigt: Das Gerät arbeitet, bitte nicht ausschalten.</td></tr>
+      <tr><td><b>Eltern-App</b></td><td>Farbe, Helligkeit und Bewegung frei wählen, oder ganz aus</td><td>Zum Spielen am Tag. Geht aus, sobald das Aufstehlicht rot wird, und beim Ausschalten des Cassetto. So geht nachts nie überraschend Licht an.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>So lässt es sich programmieren</h3>
+  <div class="two">
+    <div class="card"><h3>Ein Befehl, vier Angaben</h3><ul>
+      <li><b>Bewegung:</b> ruhig, Puls, Farbwechsel, Lauflicht oder Regenbogen</li>
+      <li><b>Farbe:</b> eine oder mehrere, jede Mischung ist möglich</li>
+      <li><b>Helligkeit:</b> 5 bis 100 %</li>
+      <li><b>Tempo:</b> Sekunden je Durchgang</li>
+      <li>Jede der 22 LEDs ist einzeln ansprechbar. Neue Bewegungen brauchen nur Software.</li></ul></div>
+    <div class="card"><h3>Feste Regeln in der Software</h3><ul>
+      <li>Im Mittel höchstens 150 mA für das ganze Licht. Jedes Bild wird vor dem Senden gerechnet und notfalls dunkler gemacht.</li>
+      <li>Nur ein Programmteil steuert das Licht. So gilt die Grenze überall.</li>
+      <li>Kein Durchgang unter 1 s, also kein schnelles Blinken.</li>
+      <li>Endet das Programm oder fährt das Gerät herunter, schaltet es das Licht vorher aus. Von selbst würden die LEDs ihre letzte Farbe halten.</li></ul></div>
+  </div>
+  <div class="callout"><p><b>Stand 22. Dezember 2026:</b> Gehäuse, Stromrechnung und das Testprogramm <code>licht.py</code> sind fertig. Die App steuert das Licht seit Version 0.13.0 wie in der Tabelle. Am echten Gerät ist noch nichts gemessen.</p></div>
+</section>
+
+<section>
+  <h2><span class="n">10</span>Fahrplan</h2>
+  <p>Zeiten sind gemeinsame Arbeitsstunden mit mir, inklusive Test am Gerät. Der Updater kommt zuerst: Ab der ersten Installation lässt sich alles Weitere aus der Ferne nachliefern.</p>
+  <div class="road">
+    <div class="phase"><div class="when"><b>Phase 0</b><span>3–4 Std.</span><span class="pill acc">Machbarkeit</span></div><div>
+      <h3>Die riskanten Fragen zuerst klären</h3>
+      <ul><li>Slint aus Rust auf dem Pi 3B: Raster mit 150 Covern, 60 fps messen, Bild drehen, Touch passend</li>
+      <li>Soloist aus Rust steuern: abspielen, Pause, an eine Stelle springen</li>
+      <li>Spotify Web-API: Suche und Künstler-Alben mit eigener Entwickler-App</li>
+      </ul>
+      <p class="out"><b>Ergebnis:</b> Messwerte und Fotos vom Gerät. Erst wenn die Messlatte hält, bauen wir weiter.</p></div></div>
+    <div class="phase"><div class="when"><b>Phase 1</b><span>6–8 Std.</span></div><div>
+      <h3>Fundament und Updater</h3>
+      <ul><li>Repository, Projektgerüst, Build für Pi und Mac, GitHub Actions</li>
+      <li>Signierte Releases, Probestart mit automatischem Rückfall</li>
+      <li>Installation auf der bestehenden SD-Karte, systemd-Dienste</li></ul>
+      <p class="out"><b>Ergebnis:</b> Das Gerät aktualisiert sich selbst. Ein absichtlich kaputtes Release wird zurückgerollt.</p></div></div>
+    <div class="phase milestone"><div class="when"><b>Phase 2</b><span>8–10 Std.</span><span class="pill ok">Umstieg</span></div><div>
+      <h3>Gerät für den Alltag</h3>
+      <ul><li>Die drei Ebenen aus dem Prototyp in Slint</li>
+      <li>Bibliothek in SQLite, Import der alten Mello-Bibliothek</li>
+      <li>Wiedergabe mit Weiterhören, Auto-Pause, Lautstärke, Display-Schlaf</li></ul>
+      <p class="out"><b>Ergebnis:</b> Dein Kind kann mit Cassetto hören. Ab hier ersetzt es die alte Software.</p></div></div>
+    <div class="phase"><div class="when"><b>Phase 3</b><span>6–8 Std.</span></div><div>
+      <h3>Eltern-App</h3>
+      <ul><li>Koppeln per Code, Figuren suchen und importieren, Folgen filtern</li>
+      <li>Reihenfolge, Ausblenden, „Neue Folgen automatisch“</li>
+      <li>Einstellungen und Update-Status</li></ul>
+      <p class="out"><b>Ergebnis:</b> Neue Figuren kommen in unter einer Minute vom Handy aufs Gerät.</p></div></div>
+    <div class="phase"><div class="when"><b>Phase 4</b><span>5–7 Std.</span></div><div>
+      <h3>Systemfunktionen</h3>
+      <ul><li>WLAN-Einrichtung per Hotspot, Bluetooth-Kopfhörer</li>
+      <li>Versteckter Notzugang am Gerät (Logo lang drücken)</li></ul>
+      <p class="out"><b>Ergebnis:</b> Gleicher Funktionsumfang wie die alte Mello, plus Figuren und Eltern-App.</p></div></div>
+    <div class="phase"><div class="when"><b>Später</b><span>offen</span><span class="pill warn">zurückgestellt</span></div><div>
+      <h3>Apple Music neu prüfen</h3>
+      <ul><li>Machbarkeitstest nach den Kriterien aus Abschnitt 7, erst danach eine Entscheidung</li></ul></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">11</span>Risiken</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Risiko</th><th>Folge</th><th>Gegenmittel</th></tr></thead>
+    <tbody>
+      <tr><td>Spotify verschärft den Entwicklerzugang erneut</td><td>Suche und Import gehen nicht mehr</td><td>Die Bibliothek liegt lokal und spielt weiter. Notfalls fügt man Folgen per Link aus der Spotify-App hinzu.</td></tr>
+      <tr><td>Pi 3B schafft 150 Cover nicht flüssig</td><td>Ruckeln wie bisher</td><td>Messung in Phase 0, bevor wir bauen. Nur sichtbare Kacheln laden.</td></tr>
+      <tr><td>Ein Update startet nicht</td><td>Gerät stumm im Kinderzimmer</td><td>Probestart mit Rückfall. Als letzter Ausweg: SD-Karte am Mac neu bespielen.</td></tr>
+      <tr><td>Soloist-Version läuft ab (90 Tage)</td><td>Keine Wiedergabe mehr</td><td>Der Updater erneuert sie nachts und meldet Fehler in der Eltern-App.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">12</span>Nächste Schritte</h2>
+  <ul>
+    <li><b>Repository:</b> privates GitHub-Repo <code>cassetto</code> ist angelegt.</li>
+    <li><b>Phase 0 am Mac:</b> Slint-Raster mit 150 Beispiel-Covern läuft im Fenster.</li>
+    <li><b>Phase 0 am Gerät:</b> dieselbe Messung auf dem Pi 3B, auf der bestehenden SD-Karte.</li>
+    <li><b>Spotify-Entwickler-App:</b> legst du mit deinem Premium-Konto an (5 Minuten, ich führe dich durch).</li>
+  </ul>
+  <p class="sources">Quellen: <a href="https://developer.spotify.com/documentation/web-api/references/changes/february-2026">Spotify Web-API Änderungen Februar 2026</a> · <a href="https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/">TechCrunch, 6. Februar 2026</a> · <a href="https://github.com/emieljanson/mello">Mello-Repository (Analyse von soloist.py, app.py, auto-update.sh)</a></p>
+</section>
+
+</main>
+</body></html>

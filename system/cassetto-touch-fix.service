@@ -1,0 +1,17 @@
+# Cassetto: Touch-Controller anbinden, wenn die erste Erkennung am WM8960 scheitert
+# Hardware-Unit: Migration 0003 kopiert sie (und das Skript nach
+# /usr/local/lib/cassetto/), statt sie nach /opt/cassetto/current zu verlinken. Sie
+# muss auch nach einem Rückfall auf eine Version ohne diese Datei laufen,
+# denn die Overlay-Änderung in config.txt bleibt (README, „Migrationen“).
+[Unit]
+Description=Cassetto: Touch-Controller anbinden (Goodix)
+After=systemd-udev-trigger.service systemd-modules-load.service
+Before=cassetto.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash /usr/local/lib/cassetto/cassetto-touch-fix.sh
+
+[Install]
+WantedBy=multi-user.target

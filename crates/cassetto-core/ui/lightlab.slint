@@ -1,0 +1,580 @@
+// Lichtlabor – Aussehen des Aufstehlichts (lightlab.rs): Form, Farbe,
+// Farbstärke, Größe, Beleuchtung und Effekt für „Zu früh“ und „Aufstehen“ am
+// Gerät einstellen (gespeichert als `wake_look`). Vollbild über den Einstellungen (deckt auch deren Kopf ab),
+// Hintergrund reines Schwarz. Das Licht liegt hinter der Bedienung; das
+// Bedienfeld lässt die Ränder frei, damit Rahmen, Streifen und Verlauf auch
+// mit offener Bedienung zu sehen sind.
+// Existiert nur, solange die Seite offen ist (`if` in app.slint): kein
+// Zeichnen, keine Animation sonst.
+//
+// Maße der Bedienung kommen aus lightlab.rs (`PANEL`, `Param::row_y_h`,
+// `SLIDER_TRACK`), damit `CASSETTO_DEMO=lightlab` dieselben Stellen antippt:
+// Panel ab (100, 120), 1080 breit, Chips/Regler ab x 182 in der Zeile.
+
+import { Theme } from "theme.slint";
+import { Press, RoundButton, Icon } from "components.slint";
+
+// Licht eines Zustands (fertig gerechnet in Rust).
+export struct LabSlot {
+    shape: int,     // 0 Fläche, 1 Rahmen, 2 Streifen, 3 Verlauf, 4 Punkt, 5 Mond/Sonne
+    tint: color,    // Farbe × Farbstärke
+    dot: color,     // volle Farbe (Punkt im Umschalter)
+    extent: float,  // Maß der Form in px (siehe lightlab.rs `extent_px`)
+    breathe: bool,  // Effekt „Atmen“
+}
+
+// Eine Zeile der Bedienung: Beschriftung, Chips (Text), Farbfelder oder
+// Schieberegler (Farbstärke, Beleuchtung).
+export struct LabRow {
+    label: string,
+    chips: [string],
+    swatches: [color],
+    chip-w: float,
+    selected: int,      // gewählter Chip (Regler: -1)
+    y: float,           // Lage im Bedienfeld (px)
+    h: float,
+    slider: bool,
+    value: int,         // Regler: Wert, Bereich, Anzeige („7/31“, „35 %“)
+    min: int,
+    max: int,
+    value-text: string,
+}
+
+export struct LabView {
+    active: int,    // 0 „Zu früh“, 1 „Aufstehen“
+    mode: int,      // 0 Bedienung, 1 Vorschau, 2 Ablauf
+    mix: float,     // sichtbarer Anteil von „Aufstehen“ (0..1)
+    fade: bool,     // Ablauf: Übergang läuft (mix weich über 3 s)
+    a: LabSlot,
+    b: LabSlot,
+    rows: [LabRow],
+    summary: string,
+    reset-armed: bool,  // „Standard“ wartet auf das zweite Tippen
+}
+
+// Eine Form. `alpha` dimmt das ganze Licht (Atmen, Übergang); auf Schwarz
+// wirkt das wie geringere Farbstärke.
+export component LightShape inherits Rectangle {
+    in property <LabSlot> slot;
+    in property <float> alpha;
+    in property <bool> moon;    // Mond/Sonne: „Zu früh“ zeigt den Mond
+    property <color> c: root.slot.tint.with-alpha(root.alpha);
+    property <length> e: root.slot.extent * 1px;
+
+    // Fläche
+    if root.slot.shape == 0: Rectangle {
+        background: root.c;
+    }
+    // Rahmen: an allen Kanten, innen weich auslaufend
+    if root.slot.shape == 1: Rectangle {
+        Rectangle {
+            y: 0;
+            height: root.e;
+            background: @linear-gradient(180deg, root.c 0%, root.c 30%, transparent 100%);
+        }
+        Rectangle {
+            y: parent.height - root.e;
+            height: root.e;
+            background: @linear-gradient(0deg, root.c 0%, root.c 30%, transparent 100%);
+        }
+        Rectangle {
+            x: 0;
+            width: root.e;
+            background: @linear-gradient(90deg, root.c 0%, root.c 30%, transparent 100%);
+        }
+        Rectangle {
+            x: parent.width - root.e;
+            width: root.e;
+            background: @linear-gradient(270deg, root.c 0%, root.c 30%, transparent 100%);
+        }
+    }
+    // Streifen: Balken unten, Oberkante weich
+    if root.slot.shape == 2: Rectangle {
+        y: parent.height - root.e;
+        height: root.e;
+        background: @linear-gradient(0deg, root.c 0%, root.c 65%, transparent 100%);
+    }
+    // Verlauf: von unten nach oben zu Schwarz
+    if root.slot.shape == 3: Rectangle {
+        y: parent.height - root.e;
+        height: root.e;
+        background: @linear-gradient(0deg, root.c 0%, transparent 100%);
+    }
+    // Punkt: weicher runder Fleck in der Mitte (Kreis-Verlauf reicht bis zur
+    // Ecke des Quadrats, 70,7 % = Radius)
+    if root.slot.shape == 4: Rectangle {
+        width: 2 * root.e;
+        height: 2 * root.e;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: @radial-gradient(circle, root.c 0%, root.c 20%, root.slot.tint.with-alpha(root.alpha * 0.45) 45%, transparent 70.7%);
+    }
+    // Mond/Sonne: groß, mittig, mit weichem Schein
+    if root.slot.shape == 5: Rectangle {
+        // Schein
+        Rectangle {
+            width: 1.8 * root.e;
+            height: 1.8 * root.e;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            background: @radial-gradient(circle, root.slot.tint.with-alpha(root.alpha * 0.4) 0%, root.slot.tint.with-alpha(root.alpha * 0.15) 35%, transparent 70.7%);
+        }
+        if root.moon: Path {
+            width: root.e;
+            height: root.e;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            fill: root.c;
+            commands: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z";
+        }
+        if !root.moon: Rectangle {
+            width: root.e * 11 / 24;
+            height: self.width;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: self.width / 2;
+            background: root.c;
+        }
+        if !root.moon: Path {
+            width: root.e;
+            height: root.e;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            stroke: root.c;
+            stroke-width: root.e * 1.6 / 24;
+            stroke-line-cap: round;
+            commands: "M12 0.8V3.8M12 20.2V23.2M0.8 12H3.8M20.2 12H23.2M17.8 6.2L19.9 4.1M6.2 17.8L4.1 19.9M6.2 6.2L4.1 4.1M17.8 17.8L19.9 19.9";
+        }
+    }
+}
+
+// Das Licht beider Zustände übereinander: „Zu früh“ mit Deckkraft 1 − mix,
+// „Aufstehen“ mit mix (Übergang kreuzweise). Gemeinsam für Lichtlabor und
+// Aufstehlicht (wakelight.slint).
+//
+// Atmen: Helligkeit schwingt mit 6 s Periode zwischen 55 % und 100 %. Eigener
+// Takt (20/s) statt animation-tick(): läuft nur, solange ein sichtbares Licht
+// atmet (das Element existiert nur, solange es zu sehen ist), und zeichnet
+// auf dem Pi nicht mit jedem Frame. Ruhiges Licht zeichnet nach dem ersten
+// Bild nichts mehr.
+export component LightView inherits Rectangle {
+    in property <LabSlot> a;
+    in property <LabSlot> b;
+    in property <float> mix;
+    property <bool> show-a: root.mix < 1.0;
+    property <bool> show-b: root.mix > 0.0;
+
+    property <int> tick;
+    property <bool> breathing: (root.show-a && root.a.breathe) || (root.show-b && root.b.breathe);
+    Timer {
+        interval: 50ms;
+        running: root.breathing;
+        triggered => {
+            root.tick += 1;
+        }
+    }
+    property <float> breath: 0.775 + 0.225 * cos(root.tick * (50ms / 6s) * 360deg);
+
+    if root.show-a: LightShape {
+        slot: root.a;
+        moon: true;
+        alpha: (1.0 - root.mix) * (root.a.breathe ? root.breath : 1.0);
+    }
+    if root.show-b: LightShape {
+        slot: root.b;
+        moon: false;
+        alpha: root.mix * (root.b.breathe ? root.breath : 1.0);
+    }
+}
+
+// Umschalter eines Zustands (große Pill mit Punkt in der gewählten Farbe).
+component SlotPill inherits Press {
+    in property <string> text;
+    in property <color> dot;
+    in property <bool> selected;
+    width: 296px;
+    height: 76px;
+    border-radius: 38px;
+    background: root.selected ? Theme.accent : (self.down ? Theme.elev : Theme.raised);
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 18px;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 34px;
+                height: 34px;
+                border-radius: 17px;
+                background: root.dot;
+                border-width: 3px;
+                border-color: root.selected ? Theme.on-accent : transparent;
+            }
+        }
+        Text {
+            text: root.text;
+            color: root.selected ? Theme.on-accent : Theme.fg;
+            font-size: 32px;
+            font-weight: 900;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+// Runde Taste neben dem Regler (−/+).
+component StepButton inherits Press {
+    in property <string> text;
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    background: self.down ? Theme.elev : Theme.raised;
+    Text {
+        text: root.text;
+        color: Theme.fg;
+        font-size: 40px;
+        font-weight: 900;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Schieberegler: − links, Spur mit Griff, + rechts, Wert groß rechts außen.
+// Berührfläche über die ganze Zeilenhöhe. Ziehen meldet jeden neuen ganzen
+// Wert (`slide`, Rust rechnet sofort), Loslassen `slide-end` (Logzeile).
+component LabSlider inherits Rectangle {
+    in property <int> value;
+    in property <int> min;
+    in property <int> max;
+    in property <string> text;
+    callback slide(int);
+    callback slide-end();
+    callback nudge(int);
+    // Spur (lightlab.rs `SLIDER_TRACK`): ab x 262, 548 breit, Griff 56
+    property <length> track-x: 262px;
+    property <length> track-w: 548px;
+    property <length> knob: 56px;
+    property <float> frac: root.max > root.min ? (root.value - root.min) / (root.max - root.min) : 0;
+
+    function at(x: length) -> int {
+        return root.min + Math.round(Math.clamp((x - root.knob / 2) / (root.track-w - root.knob), 0, 1) * (root.max - root.min));
+    }
+    function drag(x: length) {
+        let v = root.at(x);
+        if v != root.value {
+            root.slide(v);
+        }
+    }
+
+    StepButton {
+        x: 182px;
+        y: (parent.height - self.height) / 2;
+        text: "−";
+        clicked => {
+            root.nudge(-1);
+        }
+    }
+    Rectangle {
+        x: root.track-x + root.knob / 2;
+        width: root.track-w - root.knob;
+        y: (parent.height - self.height) / 2;
+        height: 16px;
+        border-radius: 8px;
+        background: Theme.elev;
+    }
+    Rectangle {
+        x: root.track-x + root.knob / 2;
+        width: root.frac * (root.track-w - root.knob);
+        y: (parent.height - self.height) / 2;
+        height: 16px;
+        border-radius: 8px;
+        background: Theme.accent;
+    }
+    Rectangle {
+        x: root.track-x + root.frac * (root.track-w - root.knob);
+        y: (parent.height - self.height) / 2;
+        width: root.knob;
+        height: root.knob;
+        border-radius: root.knob / 2;
+        background: ta.pressed ? Theme.dim : Theme.fg;
+    }
+    ta := TouchArea {
+        x: root.track-x;
+        width: root.track-w;
+        height: parent.height;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.drag(self.pressed-x);
+            } else if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel {
+                root.slide-end();
+            }
+        }
+        moved => {
+            root.drag(self.mouse-x);
+        }
+    }
+    StepButton {
+        x: 826px;
+        y: (parent.height - self.height) / 2;
+        text: "+";
+        clicked => {
+            root.nudge(1);
+        }
+    }
+    Text {
+        x: 902px;
+        width: parent.width - self.x;
+        text: root.text;
+        color: Theme.fg;
+        font-size: 34px;
+        font-weight: 900;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+}
+
+// Große Taste unten (Vorschau, Ablauf; kleiner: Standard).
+component LabButton inherits Press {
+    in property <string> text;
+    in property <bool> warn;    // wartet auf das zweite Tippen (wie „Entfernen“)
+    in property <length> font: 32px;
+    width: 280px;
+    height: 76px;
+    border-radius: 38px;
+    background: root.warn ? #b3304a : (self.down ? Theme.elev : Theme.raised);
+    Text {
+        text: root.text;
+        color: Theme.fg;
+        font-size: root.font;
+        font-weight: 900;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component LightLab inherits Rectangle {
+    in property <LabView> view;
+    callback back();
+    callback close();
+    callback slot(int);
+    callback pick(int, int);    // Zeile (lightlab.rs `Param`), Wahl
+    callback slide(int, int);   // Regler gezogen: Zeile, Wert
+    callback slide-end(int);    // Regler losgelassen
+    callback nudge(int, int);   // −/+: Zeile, ±1
+    callback preview();
+    callback run();
+    callback controls();        // Berührung in Vorschau/Ablauf
+    callback reset();           // „Standard“ (zweites Tippen bestätigt)
+
+    width: 1280px;
+    height: 720px;
+    background: #000000;
+
+    // Übergang im Ablauf weich (3 s), sonst sofort
+    property <float> mix: root.view.mix;
+    animate mix {
+        duration: root.view.fade ? 3s : 0ms;
+        easing: ease-in-out;
+    }
+
+    // Berührungen gehen nicht an die Einstellungen darunter
+    TouchArea { }
+
+    LightView {
+        a: root.view.a;
+        b: root.view.b;
+        mix: root.mix;
+    }
+
+    // ---------- Vorschau / Ablauf: nur das Licht ----------
+    // Jede Berührung zeigt die Bedienung wieder und löst sonst nichts aus
+    // (erst beim Loslassen, dann liegt kein Finger mehr auf einem Chip).
+    if root.view.mode != 0: TouchArea {
+        clicked => {
+            root.controls();
+        }
+    }
+
+    // ---------- Bedienung ----------
+    if root.view.mode == 0: Rectangle {
+        // Kopf
+        RoundButton {
+            x: Theme.edge;
+            y: Theme.top-y;
+            clicked => {
+                root.back();
+            }
+            Icon {
+                kind: "back";
+            }
+        }
+        Text {
+            x: Theme.edge + Theme.round-button + 28px;
+            y: Theme.top-y;
+            height: Theme.round-button;
+            text: "Lichtlabor";
+            color: Theme.fg;
+            font-size: 40px;
+            font-weight: 900;
+            vertical-alignment: center;
+        }
+        SlotPill {
+            x: 420px;
+            y: 20px;
+            text: "Zu früh";
+            dot: root.view.a.dot;
+            selected: root.view.active == 0;
+            clicked => {
+                root.slot(0);
+            }
+        }
+        SlotPill {
+            x: 736px;
+            y: 20px;
+            text: "Aufstehen";
+            dot: root.view.b.dot;
+            selected: root.view.active == 1;
+            clicked => {
+                root.slot(1);
+            }
+        }
+        RoundButton {
+            x: root.width - Theme.edge - self.width;
+            y: Theme.top-y;
+            clicked => {
+                root.close();
+            }
+            Icon {
+                kind: "close";
+            }
+        }
+
+        // Bedienfeld
+        Rectangle {
+            x: 100px;
+            y: 120px;
+            width: 1080px;
+            height: 496px;
+            border-radius: 36px;
+            background: #130d18e6;
+
+            for row[i] in root.view.rows: Rectangle {
+                x: 24px;
+                y: row.y * 1px;
+                width: parent.width - 48px;
+                height: row.h * 1px;
+                Text {
+                    x: 0;
+                    width: 170px;
+                    text: row.label;
+                    color: Theme.dim;
+                    font-size: 24px;
+                    font-weight: 800;
+                    vertical-alignment: center;
+                }
+                for chip[j] in row.chips: Press {
+                    x: 182px + j * (row.chip-w * 1px + 10px);
+                    width: row.chip-w * 1px;
+                    height: 64px;
+                    border-radius: 32px;
+                    background: row.selected == j ? Theme.accent : (self.down ? Theme.elev : Theme.raised);
+                    clicked => {
+                        root.pick(i, j);
+                    }
+                    Text {
+                        text: chip;
+                        color: row.selected == j ? Theme.on-accent : Theme.fg;
+                        font-size: 24px;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                for sw[j] in row.swatches: Press {
+                    x: 182px + j * (row.chip-w * 1px + 10px);
+                    width: row.chip-w * 1px;
+                    height: 64px;
+                    border-radius: 32px;
+                    background: row.selected == j ? Theme.accent : transparent;
+                    clicked => {
+                        root.pick(i, j);
+                    }
+                    Rectangle {
+                        width: 52px;
+                        height: 52px;
+                        border-radius: 26px;
+                        background: sw;
+                        border-width: row.selected == j ? 4px : 0;
+                        border-color: Theme.on-accent;
+                    }
+                }
+
+                if row.slider: LabSlider {
+                    width: parent.width;
+                    height: parent.height;
+                    value: row.value;
+                    min: row.min;
+                    max: row.max;
+                    text: row.value-text;
+                    slide(v) => {
+                        root.slide(i, v);
+                    }
+                    slide-end => {
+                        root.slide-end(i);
+                    }
+                    nudge(d) => {
+                        root.nudge(i, d);
+                    }
+                }
+            }
+
+            // Zusammenfassung des aktiven Zustands
+            Text {
+                x: 24px;
+                y: 452px;
+                width: parent.width - 48px;
+                height: 34px;
+                text: root.view.summary;
+                color: Theme.fg;
+                font-size: 22px;
+                font-weight: 700;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        LabButton {
+            x: 348px;
+            y: 628px;
+            text: "Vorschau";
+            clicked => {
+                root.preview();
+            }
+        }
+        LabButton {
+            x: 652px;
+            y: 628px;
+            text: "Ablauf";
+            clicked => {
+                root.run();
+            }
+        }
+        // aktiven Zustand auf die Vorgabe; rechtsbündig mit dem Bedienfeld
+        LabButton {
+            x: 1180px - self.width;
+            y: 628px;
+            width: 200px;
+            font: 28px;
+            text: root.view.reset-armed ? "Wirklich?" : "Standard";
+            warn: root.view.reset-armed;
+            clicked => {
+                root.reset();
+            }
+        }
+    }
+}

@@ -1,0 +1,1296 @@
+// Einstellungen am Gerät (Phase 4): versteckter Notzugang, öffnet nur über
+// langes Drücken des Logos auf der Startseite (3 s). Groß und einfach wie der Rest
+// des Geräts: Übersicht mit acht Kacheln (4 × 2), Unterseiten für WLAN,
+// Bluetooth, Info, die Anordnung der Startseite, das Aufstehlicht (mit der
+// Seite „Gute Nacht“ für das Einschlafhörbuch, Seite 8, und seinen
+// Einstellungen, Seite 9) und die
+// Einrichtung eines neuen WLAN über den Hotspot. Das Lichtlabor (Seite 6)
+// ist eine eigene Vollbild-Seite (lightlab.slint, in app.slint darübergelegt).
+// Existiert nur, solange offen (`if` in app.slint).
+
+import { Theme } from "theme.slint";
+import { Press, RoundButton, Icon, CoverArt } from "components.slint";
+
+// Eine Zeile in den Listen (gespeichertes WLAN, Bluetooth-Gerät).
+export struct SysRow {
+    key: string,        // UUID bzw. Bluetooth-Adresse
+    title: string,
+    sub: string,
+    on: bool,           // verbunden (Haken)
+    busy: bool,         // wird gerade verbunden/gekoppelt
+    action: string,     // Zusatz-Taste rechts ("Entfernen"), leer = keine
+    armed: bool,        // Zusatz-Taste wartet auf das zweite Tippen
+}
+
+export struct KeyValue {
+    key: string,
+    value: string,
+}
+
+// Kachel eines Einschlafhörbuchs (Seite „Gute Nacht“, night.rs).
+export struct NightTile {
+    title: string,
+    sub: string,            // „Weiter bei Kapitel 4“ / „38 Min“
+    progress: float,        // 0..1 gehört (0: kein Balken)
+    c1: color,              // Verlauf, solange kein Cover da ist
+    c2: color,
+    cover: image,
+    has-cover: bool,
+}
+
+export struct SettingsView {
+    page: int,              // 0 Übersicht, 1 WLAN, 2 Bluetooth, 3 Info, 4 neues WLAN (Hotspot), 5 Startseite, 6 Lichtlabor, 7 Aufstehlicht, 8 Gute Nacht, 9 Aufstehlicht einstellen
+    wifi-sub: string,
+    bt-sub: string,
+    info-sub: string,
+    message: string,        // letzte Rückmeldung (WLAN- bzw. Bluetooth-Seite)
+    wifi-rows: [SysRow],
+    wifi-busy: bool,
+    bt-paired: [SysRow],
+    bt-found: [SysRow],
+    bt-scanning: bool,
+    bt-available: bool,
+    hs-phase: int,          // 0 aus, 1 startet, 2 Hotspot, 3 verbindet, 4 verbunden
+    hs-ssid: string,
+    hs-password: string,
+    hs-address: string,
+    hs-target: string,
+    hs-error: string,
+    hs-left: string,
+    hs-qr: image,
+    hs-has-qr: bool,
+    info: [KeyValue],
+    restart-armed: bool,
+    home-layout: int,       // Startseite: 0 automatisch, 1 eine Reihe, 2 zwei Reihen
+    // Aufstehlicht (wakelight.rs)
+    wake-on: bool,
+    wake-time: string,      // wochentags „07:00“
+    wake-weekend: string,   // Wochenende „08:00“
+    wake-status: string,    // „Jetzt: Rot bis 07:00“
+    wake-sub: string,       // Kachel: „An · 07:00“ / „Aus“
+    wake-skipped: bool,     // „Heute aus“ gilt
+    wake-can-skip: bool,    // an und Uhrzeit sicher
+    wake-skip-title: string, // „Heute aus“ / „Morgen früh aus“ / „Wieder an“
+    wake-skip-sub: string,  // „Nur Di 08.12., danach wieder an“ / „Aus für Di 08.12.“
+    wake-started: bool,     // für den nächsten Morgen von Hand gestartet
+    wake-can-start: bool,   // „Ohne Hörbuch“ bzw. „Start zurücknehmen“ antippbar
+    wake-start-title: string, // „Ohne Hörbuch“ / „Start zurücknehmen“
+    wake-start-sub: string, // „Rot bis 07:00, dann Grün“, „Geht ab 17:00“, „Gestartet · Rot bis 07:00“
+    wake-book-ok: bool,     // „Mit Hörbuch …“ antippbar
+    wake-book-sub: string,  // letzte Wahl „Mondbär · Stopp nach 30 Min“, sonst Grund
+    wake-morning: string,   // „Aufstehen · Di 15.12.“
+    wake-morning-time: string, // Aufstehzeit dieses Morgens „07:00“
+    wake-active: bool,      // Aufstehzeit gilt (an, nicht ausgesetzt), sonst grau
+    wake-plan: string,      // „Mo–Fr 07:00 · Sa, So 08:00“
+    // Gute Nacht (night.rs)
+    night-tiles: [NightTile], // Liste der Eltern-App
+    night-selected: int,    // Kachel night-tiles[i − 1], 0 = keine (Liste leer)
+    night-stop: int,        // Stopp nach Minuten, 0 = Hörbuchende
+}
+
+// Große Uhrzeit mit −/+ (Aufstehlicht).
+component TimeCard inherits Rectangle {
+    in property <string> label;
+    in property <string> time;
+    callback step(int);
+    width: 584px;
+    height: 200px;
+    border-radius: 40px;
+    background: Theme.raised;
+    Text {
+        x: 32px;
+        y: 22px;
+        text: root.label;
+        color: Theme.dim;
+        font-size: 26px;
+        font-weight: 800;
+    }
+    Press {
+        x: 28px;
+        y: 72px;
+        width: 108px;
+        height: 108px;
+        border-radius: 54px;
+        background: self.down ? Theme.bg : Theme.elev;
+        clicked => {
+            root.step(-5);
+        }
+        Text {
+            text: "−";
+            color: Theme.fg;
+            font-size: 64px;
+            font-weight: 900;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    Text {
+        x: 136px;
+        y: 60px;
+        width: parent.width - 2 * 136px;
+        height: 132px;
+        text: root.time;
+        color: Theme.fg;
+        font-size: 92px;
+        font-weight: 900;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    Press {
+        x: parent.width - 28px - self.width;
+        y: 72px;
+        width: 108px;
+        height: 108px;
+        border-radius: 54px;
+        background: self.down ? Theme.bg : Theme.elev;
+        clicked => {
+            root.step(5);
+        }
+        Text {
+            text: "+";
+            color: Theme.fg;
+            font-size: 64px;
+            font-weight: 900;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Breite Zeile mit Titel, Untertitel und rechts Schalter oder Pfeil.
+component WideToggle inherits Press {
+    in property <string> title;
+    in property <string> sub;
+    in property <bool> on;
+    in property <bool> switch;      // Schalter rechts (sonst keiner)
+    in property <bool> enabled: true;
+    width: 584px;
+    height: 132px;
+    border-radius: 36px;
+    background: !root.enabled ? Theme.bg : (self.down ? Theme.elev : Theme.raised);
+    border-width: root.enabled ? 0 : 3px;
+    border-color: Theme.raised;
+    Text {
+        x: 32px;
+        y: 20px;
+        width: parent.width - 200px;
+        text: root.title;
+        color: root.enabled ? Theme.fg : Theme.vol-off;
+        font-size: 34px;
+        font-weight: 900;
+        overflow: elide;
+    }
+    Text {
+        x: 32px;
+        y: 72px;
+        width: parent.width - 200px;
+        text: root.sub;
+        color: root.enabled ? Theme.dim : Theme.vol-off;
+        font-size: 24px;
+        font-weight: 700;
+        overflow: elide;
+    }
+    if root.switch: Rectangle {
+        x: parent.width - 32px - self.width;
+        y: (parent.height - self.height) / 2;
+        width: 124px;
+        height: 68px;
+        border-radius: 34px;
+        background: root.on ? Theme.accent : Theme.vol-off;
+        Rectangle {
+            x: root.on ? parent.width - self.width - 8px : 8px;
+            y: 8px;
+            width: 52px;
+            height: 52px;
+            border-radius: 26px;
+            background: root.on ? Theme.on-accent : Theme.fg;
+        }
+    }
+}
+
+component Title inherits Text {
+    color: Theme.fg;
+    font-size: 44px;
+    font-weight: 900;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// Große Kachel der Übersicht: 4 Spalten, 44 px Rand links/rechts, 28 px
+// Abstand → (1280 − 88 − 3 · 28) / 4 = 277 px.
+component MenuTile inherits Press {
+    in property <string> icon;
+    in property <string> title;
+    in property <string> sub;
+    in property <bool> warn;
+    width: 277px;
+    height: 240px;
+    border-radius: 40px;
+    background: root.warn ? #7a1f33 : (self.down ? Theme.elev : Theme.raised);
+
+    Icon {
+        x: 30px;
+        y: 34px;
+        width: 64px;
+        height: 64px;
+        kind: root.icon;
+        tint: root.warn ? Theme.fg : Theme.accent;
+    }
+    Text {
+        x: 30px;
+        y: 122px;
+        width: parent.width - 52px;
+        text: root.title;
+        color: Theme.fg;
+        font-size: 34px;
+        font-weight: 900;
+        overflow: elide;
+    }
+    Text {
+        x: 30px;
+        y: 172px;
+        width: parent.width - 52px;
+        text: root.sub;
+        color: root.warn ? Theme.fg : Theme.dim;
+        font-size: 24px;
+        font-weight: 700;
+        overflow: elide;
+    }
+}
+
+// Zeile einer Liste (antippen = Hauptaktion, rechts optional "Entfernen").
+component RowItem inherits Rectangle {
+    in property <SysRow> item;
+    callback tap();
+    callback action();
+    height: 108px;
+    border-radius: 30px;
+    background: row-press.down ? Theme.elev : Theme.raised;
+
+    row-press := Press {
+        width: parent.width - (root.item.action != "" ? 230px : 0px);
+        x: 0;
+        border-radius: 30px;
+        clicked => {
+            root.tap();
+        }
+        Rectangle {
+            x: 28px;
+            width: 44px;
+            height: 44px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 22px;
+            background: root.item.on ? Theme.accent : transparent;
+            border-width: root.item.on ? 0 : 3px;
+            border-color: Theme.vol-off;
+            if root.item.on: Icon {
+                width: 30px;
+                height: 30px;
+                kind: "check";
+                tint: Theme.on-accent;
+            }
+        }
+        Text {
+            x: 96px;
+            y: 18px;
+            width: parent.width - 120px;
+            text: root.item.title;
+            color: Theme.fg;
+            font-size: 32px;
+            font-weight: 900;
+            overflow: elide;
+        }
+        Text {
+            x: 96px;
+            y: 62px;
+            width: parent.width - 120px;
+            text: root.item.busy ? "Einen Moment …" : root.item.sub;
+            color: root.item.busy ? Theme.accent : Theme.dim;
+            font-size: 22px;
+            font-weight: 700;
+            overflow: elide;
+        }
+    }
+
+    if root.item.action != "": Press {
+        x: parent.width - self.width - 20px;
+        y: (parent.height - self.height) / 2;
+        width: 196px;
+        height: 68px;
+        border-radius: 34px;
+        background: root.item.armed ? #b3304a : Theme.elev;
+        clicked => {
+            root.action();
+        }
+        Text {
+            text: root.item.armed ? "Wirklich?" : root.item.action;
+            color: Theme.fg;
+            font-size: 24px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component SectionLabel inherits Text {
+    color: Theme.dim;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    height: 44px;
+    vertical-alignment: bottom;
+}
+
+// Breite Taste rechts (Neues Netz, Suchen, Abbrechen).
+component BigButton inherits Press {
+    in property <string> icon;
+    in property <string> text;
+    in property <bool> primary: true;
+    height: 120px;
+    border-radius: 36px;
+    background: root.primary ? (self.down ? Theme.accent-down : Theme.accent) : (self.down ? Theme.elev : Theme.raised);
+    HorizontalLayout {
+        padding-left: 32px;
+        padding-right: 28px;
+        spacing: 20px;
+        alignment: start;
+        if root.icon != "": VerticalLayout {
+            alignment: center;
+            Icon {
+                width: 48px;
+                height: 48px;
+                kind: root.icon;
+                tint: root.primary ? Theme.on-accent : Theme.fg;
+            }
+        }
+        Text {
+            text: root.text;
+            color: root.primary ? Theme.on-accent : Theme.fg;
+            font-size: 32px;
+            font-weight: 900;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component Note inherits Text {
+    color: Theme.dim;
+    font-size: 24px;
+    font-weight: 700;
+    wrap: word-wrap;
+}
+
+// ---------- Gute Nacht ----------
+
+// Auswahlrahmen um eine Kachel (Abstand wie im Mockup) und Haken oben rechts.
+component PickRing inherits Rectangle {
+    x: -14px;
+    y: -14px;
+    width: Theme.episode-tile + 28px;
+    height: Theme.episode-tile + 28px;
+    border-radius: Theme.episode-radius + 14px;
+    border-width: 7px;
+    border-color: Theme.accent;
+}
+
+component PickCheck inherits Rectangle {
+    x: Theme.episode-tile - 14px - self.width;
+    y: 14px;
+    width: 54px;
+    height: 54px;
+    border-radius: 27px;
+    background: Theme.accent;
+    Icon {
+        kind: "check";
+        width: 32px;
+        height: 32px;
+        tint: Theme.on-accent;
+    }
+}
+
+// Kachel eines Hörbuchs: Cover 236 px wie Folgen-Kacheln, Titel immer unten
+// auf dunklem Verlauf (viele Cover tragen keinen lesbaren Titel), Balken,
+// Zeile darunter.
+component NightCard inherits Press {
+    in property <NightTile> tile;
+    in property <bool> selected;
+    width: Theme.episode-tile;
+    height: Theme.episode-tile + 44px;
+    if root.selected: PickRing { }
+    CoverArt {
+        y: 0;
+        width: Theme.episode-tile;
+        height: Theme.episode-tile;
+        c1: root.tile.c1;
+        c2: root.tile.c2;
+        source: root.tile.cover;
+        has-source: root.tile.has-cover;
+        Rectangle {
+            y: parent.height - self.height;
+            height: 150px;
+            border-bottom-left-radius: Theme.episode-radius;
+            border-bottom-right-radius: Theme.episode-radius;
+            background: @linear-gradient(180deg, #00000000 0%, #000000b8 100%);
+        }
+        Text {
+            x: 18px;
+            width: parent.width - 36px;
+            height: 120px; // drei Zeilen
+            y: parent.height - 30px - self.height;
+            text: root.tile.title;
+            font-size: 25px;
+            font-weight: 900;
+            color: Theme.fg;
+            wrap: word-wrap;
+            overflow: elide;
+            vertical-alignment: bottom;
+        }
+        if root.tile.progress > 0: Rectangle {
+            x: 16px;
+            width: parent.width - 32px;
+            y: parent.height - 12px - self.height;
+            height: 10px;
+            border-radius: 5px;
+            background: #00000059;
+            Rectangle {
+                x: 0;
+                width: parent.width * clamp(root.tile.progress, 0, 1);
+                border-radius: 5px;
+                background: Theme.fg;
+            }
+        }
+    }
+    if root.selected: PickCheck { }
+    Text {
+        x: 4px;
+        y: Theme.episode-tile + 10px;
+        width: parent.width - 8px;
+        text: root.tile.sub;
+        color: Theme.dim;
+        font-size: 22px;
+        font-weight: 800;
+        overflow: elide;
+    }
+}
+
+// Chip „Stopp nach“: Zahl bzw. „Hörbuch“, darunter klein „Min“ bzw. „ende“.
+component StopChip inherits Press {
+    in property <string> top;
+    in property <string> bottom;
+    in property <bool> on;
+    in property <bool> enabled;
+    height: 92px;
+    border-radius: 46px;
+    background: !root.enabled ? Theme.bg : root.on ? Theme.fg : (self.down ? Theme.elev : Theme.raised);
+    border-width: root.enabled ? 0 : 3px;
+    border-color: Theme.raised;
+    VerticalLayout {
+        alignment: center;
+        spacing: -6px;
+        Text {
+            text: root.top;
+            color: !root.enabled ? Theme.vol-off : root.on ? Theme.bg : Theme.fg;
+            font-size: 32px;
+            font-weight: 900;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.bottom;
+            color: !root.enabled ? Theme.vol-off : root.on ? #555555 : Theme.dim;
+            font-size: 18px;
+            font-weight: 800;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// Großer Start-Knopf der Seite Aufstehlicht: Symbol, Titel, Zeile darunter
+// (zwei Zeilen, lange Hörbuchtitel). `primary`: gelb, sonst grau.
+component StartButton inherits Press {
+    in property <string> icon;
+    in property <string> title;
+    in property <string> sub;
+    in property <bool> enabled: true;
+    in property <bool> primary: true;
+    height: 196px;
+    border-radius: 40px;
+    background: !root.enabled ? Theme.bg
+        : root.primary ? (self.down ? Theme.accent-down : Theme.accent)
+        : (self.down ? Theme.elev : Theme.raised);
+    border-width: root.enabled ? 0 : 3px;
+    border-color: Theme.raised;
+    Icon {
+        x: 36px;
+        y: 40px;
+        width: 64px;
+        height: 64px;
+        kind: root.icon;
+        tint: !root.enabled ? Theme.vol-off : root.primary ? Theme.on-accent : Theme.fg;
+    }
+    Text {
+        x: 128px;
+        y: 38px;
+        width: parent.width - 160px;
+        text: root.title;
+        color: !root.enabled ? Theme.vol-off : root.primary ? Theme.on-accent : Theme.fg;
+        font-size: 42px;
+        font-weight: 900;
+        overflow: elide;
+    }
+    Text {
+        x: 128px;
+        y: 100px;
+        width: parent.width - 160px;
+        height: 76px;
+        text: root.sub;
+        color: !root.enabled ? Theme.vol-off : root.primary ? Theme.on-accent : Theme.dim;
+        font-size: 25px;
+        font-weight: 700;
+        wrap: word-wrap;
+        overflow: elide;
+    }
+}
+
+export component SettingsOverlay inherits Rectangle {
+    in property <SettingsView> view;
+    callback close();
+    callback back();
+    callback page(int);
+    callback wifi-pick(string);
+    callback wifi-new();
+    callback wifi-cancel();
+    callback bt-scan();
+    callback bt-tap(string);
+    callback bt-remove(string);
+    callback pair-code();
+    callback restart();
+    callback home-layout(int);
+    callback wake-toggle();
+    callback wake-step(int, int);   // 0 wochentags, 1 Wochenende; ±5 min
+    callback wake-skip();           // „Heute aus“ / „Wieder an“
+    callback wake-start-now();      // „Ohne Hörbuch“ (Start) / „Start zurücknehmen“
+    callback wake-start-book();     // „Mit Hörbuch …“ (→ Gute Nacht)
+    callback night-pick(int);       // Kachel i (1-basiert)
+    callback night-stop(int);       // Minuten, 0 = Hörbuchende
+    callback night-start();         // „Rot starten“
+
+    // Startseite: Wahl 0..2 (Reihenfolge wie SettingsView.home-layout)
+    property <[{title: string, sub: string}]> home-choices: [
+        { title: "Automatisch", sub: "Bis 6 Figuren eine Reihe, sonst zwei" },
+        { title: "Eine Reihe", sub: "Große Kacheln, seitlich wischen" },
+        { title: "Zwei Reihen", sub: "Kleinere Kacheln, mehr auf einen Blick" },
+    ];
+
+    // Gute Nacht: Chips „Stopp nach“ (Wert wie SettingsView.night-stop)
+    property <[{value: int, top: string, bottom: string, w: length}]> night-stops: [
+        { value: 15, top: "15", bottom: "Min", w: 112px },
+        { value: 30, top: "30", bottom: "Min", w: 112px },
+        { value: 45, top: "45", bottom: "Min", w: 112px },
+        { value: 60, top: "60", bottom: "Min", w: 112px },
+        { value: 0, top: "Hörbuch", bottom: "ende", w: 184px },
+    ];
+    property <bool> night-book: root.view.night-selected > 0;
+
+    background: Theme.bg;
+
+    // Berührungen gehen nicht an die Seiten darunter
+    TouchArea { }
+
+    // ---------- Kopf ----------
+    if root.view.page != 0: RoundButton {
+        x: Theme.edge;
+        y: Theme.top-y;
+        clicked => {
+            root.back();
+        }
+        Icon {
+            kind: "back";
+        }
+    }
+    Title {
+        x: root.view.page == 0 ? Theme.edge + 8px : Theme.edge + Theme.round-button + 28px;
+        y: Theme.top-y;
+        height: Theme.round-button;
+        width: 800px;
+        text: root.view.page == 0 ? "Einstellungen"
+            : root.view.page == 1 ? "WLAN"
+            : root.view.page == 2 ? "Bluetooth"
+            : root.view.page == 3 ? "Info"
+            : root.view.page == 5 ? "Startseite"
+            : root.view.page == 6 ? "Lichtlabor"
+            : root.view.page == 7 ? "Aufstehlicht"
+            : root.view.page == 8 ? "Gute Nacht"
+            : root.view.page == 9 ? "Aufstehlicht einstellen"
+            : "Neues WLAN";
+    }
+    RoundButton {
+        x: root.width - Theme.edge - self.width;
+        y: Theme.top-y;
+        clicked => {
+            root.close();
+        }
+        Icon {
+            kind: "close";
+        }
+    }
+
+    // ---------- Übersicht ----------
+    if root.view.page == 0: Rectangle {
+        y: 150px;
+        height: root.height - 150px;
+        GridLayout {
+            x: Theme.edge;
+            y: 0;
+            spacing: 28px;
+            Row {
+                MenuTile {
+                    icon: "wifi";
+                    title: "WLAN";
+                    sub: root.view.wifi-sub;
+                    clicked => {
+                        root.page(1);
+                    }
+                }
+                MenuTile {
+                    icon: "bt";
+                    title: "Bluetooth";
+                    sub: root.view.bt-sub;
+                    clicked => {
+                        root.page(2);
+                    }
+                }
+                MenuTile {
+                    icon: "phone";
+                    title: "Eltern-App";
+                    sub: "Code anzeigen";
+                    clicked => {
+                        root.pair-code();
+                    }
+                }
+                MenuTile {
+                    icon: "info";
+                    title: "Info";
+                    sub: root.view.info-sub;
+                    clicked => {
+                        root.page(3);
+                    }
+                }
+            }
+            Row {
+                MenuTile {
+                    icon: "restart";
+                    title: "Neu starten";
+                    sub: root.view.restart-armed ? "Nochmal tippen" : "Gerät neu starten";
+                    warn: root.view.restart-armed;
+                    clicked => {
+                        root.restart();
+                    }
+                }
+                MenuTile {
+                    icon: "grid";
+                    title: "Startseite";
+                    sub: root.home-choices[root.view.home-layout].title;
+                    clicked => {
+                        root.page(5);
+                    }
+                }
+                MenuTile {
+                    icon: "sun";
+                    title: "Lichtlabor";
+                    sub: "Aussehen"; // „Aussehen Aufstehlicht“ passt nicht (225 px)
+                    clicked => {
+                        root.page(6);
+                    }
+                }
+                MenuTile {
+                    icon: "moon";
+                    title: "Aufstehlicht";
+                    sub: root.view.wake-sub;
+                    clicked => {
+                        root.page(7);
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------- WLAN ----------
+    if root.view.page == 1: Rectangle {
+        y: 140px;
+        height: root.height - 140px;
+        Flickable {
+            x: Theme.edge;
+            width: 760px;
+            height: parent.height;
+            content-height: wifi-list.preferred-height + 40px;
+            wifi-list := VerticalLayout {
+                alignment: start;
+                spacing: 16px;
+                SectionLabel {
+                    text: "GESPEICHERTE NETZE";
+                }
+                for r in root.view.wifi-rows: RowItem {
+                    item: r;
+                    tap => {
+                        root.wifi-pick(r.key);
+                    }
+                }
+                if root.view.wifi-rows.length == 0: Note {
+                    text: "Noch kein WLAN gespeichert.";
+                }
+            }
+        }
+        VerticalLayout {
+            x: Theme.edge + 760px + 40px;
+            width: root.width - self.x - Theme.edge;
+            y: 44px;
+            height: parent.height - 84px;
+            spacing: 24px;
+            alignment: start;
+            BigButton {
+                icon: "plus";
+                text: "Neues Netz";
+                clicked => {
+                    root.wifi-new();
+                }
+            }
+            Note {
+                text: root.view.wifi-busy ? root.view.message : (root.view.message != "" ? root.view.message : "Antippen wechselt das Netz. „Neues Netz“ öffnet „Cassetto-Setup“ fürs Handy.");
+                color: root.view.wifi-busy ? Theme.accent : Theme.dim;
+            }
+        }
+    }
+
+    // ---------- Bluetooth ----------
+    if root.view.page == 2: Rectangle {
+        y: 140px;
+        height: root.height - 140px;
+        Flickable {
+            x: Theme.edge;
+            width: 760px;
+            height: parent.height;
+            content-height: bt-list.preferred-height + 40px;
+            bt-list := VerticalLayout {
+                alignment: start;
+                spacing: 16px;
+                SectionLabel {
+                    text: "GEKOPPELT";
+                }
+                for r in root.view.bt-paired: RowItem {
+                    item: r;
+                    tap => {
+                        root.bt-tap(r.key);
+                    }
+                    action => {
+                        root.bt-remove(r.key);
+                    }
+                }
+                if root.view.bt-paired.length == 0: Note {
+                    text: "Noch kein Gerät gekoppelt.";
+                }
+                SectionLabel {
+                    text: root.view.bt-scanning ? "GEFUNDEN · SUCHT …" : "GEFUNDEN";
+                }
+                for r in root.view.bt-found: RowItem {
+                    item: r;
+                    tap => {
+                        root.bt-tap(r.key);
+                    }
+                }
+                if root.view.bt-found.length == 0: Note {
+                    text: root.view.bt-scanning ? "Kopfhörer einschalten und in den Kopplungsmodus bringen …" : "„Suchen“ tippen, um Kopfhörer oder Lautsprecher zu finden.";
+                }
+            }
+        }
+        VerticalLayout {
+            x: Theme.edge + 760px + 40px;
+            width: root.width - self.x - Theme.edge;
+            y: 44px;
+            height: parent.height - 84px;
+            spacing: 24px;
+            alignment: start;
+            BigButton {
+                icon: "bt";
+                text: root.view.bt-scanning ? "Sucht …" : "Suchen";
+                primary: !root.view.bt-scanning;
+                clicked => {
+                    root.bt-scan();
+                }
+            }
+            Note {
+                text: !root.view.bt-available ? "Bluetooth ist nicht verfügbar." : root.view.message;
+                color: Theme.fg;
+            }
+            Note {
+                text: "Der Ton kommt vorerst weiter aus dem Lautsprecher.";
+            }
+        }
+    }
+
+    // ---------- Info ----------
+    if root.view.page == 3: VerticalLayout {
+        x: Theme.edge;
+        y: 160px;
+        width: root.width - 2 * Theme.edge;
+        alignment: start;
+        spacing: 18px;
+        for kv in root.view.info: HorizontalLayout {
+            spacing: 24px;
+            Text {
+                width: 300px;
+                text: kv.key;
+                color: Theme.dim;
+                font-size: 30px;
+                font-weight: 800;
+            }
+            Text {
+                text: kv.value;
+                color: Theme.fg;
+                font-size: 30px;
+                font-weight: 800;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    // ---------- Startseite ----------
+    // Wie die WLAN-Liste: antippen wählt (Haken), gilt sofort, Seite bleibt.
+    if root.view.page == 5: Rectangle {
+        y: 140px;
+        height: root.height - 140px;
+        VerticalLayout {
+            x: Theme.edge;
+            y: 44px;
+            width: 760px;
+            alignment: start;
+            spacing: 16px;
+            for c[i] in root.home-choices: RowItem {
+                item: {
+                    key: "",
+                    title: c.title,
+                    sub: c.sub,
+                    on: root.view.home-layout == i,
+                    busy: false,
+                    action: "",
+                    armed: false,
+                };
+                tap => {
+                    root.home-layout(i);
+                }
+            }
+        }
+        Note {
+            x: Theme.edge + 760px + 40px;
+            width: root.width - self.x - Theme.edge;
+            y: 44px;
+            text: "Wie die Figuren auf der Startseite stehen. Gilt sofort.";
+        }
+    }
+
+    // ---------- Aufstehlicht ----------
+    // Zeigt, was gilt (Aufstehzeit des nächsten Morgens, Zustand, beide
+    // Zeiten), und startet: „Ohne Hörbuch“ sofort, „Mit Hörbuch …“ über die
+    // Seite „Gute Nacht“. Gestartet: „Start zurücknehmen“. Zeiten, An/Aus und
+    // „Heute aus“ hinter „Einstellungen“ (Seite 9).
+    if root.view.page == 7: Rectangle {
+        Rectangle {
+            x: Theme.edge;
+            y: 132px;
+            width: root.width - 2 * Theme.edge;
+            height: 200px;
+            border-radius: 40px;
+            background: Theme.raised;
+            Text {
+                x: 40px;
+                y: 24px;
+                width: 340px;
+                text: root.view.wake-morning;
+                color: Theme.dim;
+                font-size: 26px;
+                font-weight: 800;
+                overflow: elide;
+            }
+            Text {
+                x: 36px;
+                y: 60px;
+                height: 120px;
+                text: root.view.wake-morning-time;
+                color: root.view.wake-active ? Theme.fg : Theme.vol-off;
+                font-size: 92px;
+                font-weight: 900;
+                vertical-alignment: center;
+            }
+            VerticalLayout {
+                x: 400px;
+                width: parent.width - self.x - 324px - 24px;
+                alignment: center;
+                spacing: 10px;
+                Text {
+                    text: root.view.wake-status;
+                    color: Theme.fg;
+                    font-size: 32px;
+                    font-weight: 900;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.view.wake-plan;
+                    color: Theme.dim;
+                    font-size: 26px;
+                    font-weight: 800;
+                    overflow: elide;
+                }
+            }
+            Press {
+                x: parent.width - 32px - self.width;
+                y: (parent.height - self.height) / 2;
+                width: 292px;
+                height: 92px;
+                border-radius: 46px;
+                background: self.down ? Theme.bg : Theme.elev;
+                clicked => {
+                    root.page(9);
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 14px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            width: 38px;
+                            height: 38px;
+                            kind: "sliders";
+                        }
+                    }
+                    Text {
+                        text: "Einstellungen";
+                        color: Theme.fg;
+                        font-size: 30px;
+                        font-weight: 900;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+        Text {
+            x: Theme.edge + 8px;
+            y: 366px;
+            text: root.view.wake-started ? "Gestartet" : "Jetzt starten";
+            color: Theme.dim;
+            font-size: 26px;
+            font-weight: 800;
+        }
+        if !root.view.wake-started: StartButton {
+            x: Theme.edge;
+            y: 412px;
+            width: 584px;
+            icon: "moon";
+            title: root.view.wake-start-title;
+            sub: root.view.wake-start-sub;
+            enabled: root.view.wake-can-start;
+            clicked => {
+                if root.view.wake-can-start {
+                    root.wake-start-now();
+                }
+            }
+        }
+        if !root.view.wake-started: StartButton {
+            x: root.width - Theme.edge - self.width;
+            y: 412px;
+            width: 584px;
+            icon: "book";
+            title: "Mit Hörbuch …";
+            sub: root.view.wake-book-sub;
+            enabled: root.view.wake-book-ok;
+            clicked => {
+                if root.view.wake-book-ok {
+                    root.wake-start-book();
+                }
+            }
+        }
+        if root.view.wake-started: StartButton {
+            x: Theme.edge;
+            y: 412px;
+            width: root.width - 2 * Theme.edge;
+            icon: "moon";
+            title: root.view.wake-start-title;
+            sub: root.view.wake-start-sub;
+            primary: false;
+            enabled: root.view.wake-can-start;
+            clicked => {
+                if root.view.wake-can-start {
+                    root.wake-start-now();
+                }
+            }
+        }
+    }
+
+    // ---------- Aufstehlicht einstellen ----------
+    // Zwei große Uhrzeiten (5-min-Schritte), An/Aus, „Heute aus“, Zustand.
+    // Vorlauf und Grün-Dauer stellt die Eltern-App ein, das Aussehen das
+    // Lichtlabor. Zurück ‹ führt zur Seite Aufstehlicht.
+    if root.view.page == 9: Rectangle {
+        TimeCard {
+            x: Theme.edge;
+            y: 132px;
+            label: "Wochentags · Mo–Fr";
+            time: root.view.wake-time;
+            step(d) => {
+                root.wake-step(0, d);
+            }
+        }
+        TimeCard {
+            x: root.width - Theme.edge - self.width;
+            y: 132px;
+            label: "Wochenende · Sa, So";
+            time: root.view.wake-weekend;
+            step(d) => {
+                root.wake-step(1, d);
+            }
+        }
+        WideToggle {
+            x: Theme.edge;
+            y: 352px;
+            title: "Aufstehlicht";
+            sub: root.view.wake-on ? "An" : "Aus";
+            switch: true;
+            on: root.view.wake-on;
+            clicked => {
+                root.wake-toggle();
+            }
+        }
+        WideToggle {
+            x: root.width - Theme.edge - self.width;
+            y: 352px;
+            title: root.view.wake-skip-title;
+            sub: root.view.wake-skip-sub;
+            enabled: root.view.wake-can-skip;
+            clicked => {
+                if root.view.wake-can-skip {
+                    root.wake-skip();
+                }
+            }
+        }
+        Text {
+            x: Theme.edge + 8px;
+            y: 508px;
+            width: 584px - 16px;
+            height: 84px;
+            text: root.view.wake-status;
+            color: Theme.fg;
+            font-size: 30px;
+            font-weight: 900;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+        Note {
+            x: root.width - Theme.edge - 584px + 8px;
+            y: 508px;
+            width: 584px - 16px;
+            text: "Vorlauf und Grün-Dauer in der Eltern-App · Aussehen im Lichtlabor";
+        }
+    }
+
+    // ---------- Gute Nacht ----------
+    // Nur über „Mit Hörbuch …“: die Liste der Eltern-App (waagerecht
+    // wischbar), Stopp, „Rot starten“. Antippen wählt nur.
+    if root.view.page == 8: Rectangle {
+        Flickable {
+            y: 124px;
+            width: root.width;
+            height: 316px;
+            content-height: self.height;
+            content-width: max(self.width, 2 * Theme.edge + root.view.night-tiles.length * (Theme.episode-tile + Theme.episode-gap) - Theme.episode-gap);
+            for t[i] in root.view.night-tiles: NightCard {
+                x: Theme.edge + i * (Theme.episode-tile + Theme.episode-gap);
+                y: 18px;
+                tile: t;
+                selected: root.view.night-selected == i + 1;
+                clicked => {
+                    root.night-pick(i + 1);
+                }
+            }
+        }
+        if root.view.night-tiles.length == 0: Note {
+            x: Theme.edge + 8px;
+            y: 124px + 18px + 70px;
+            width: 520px;
+            text: "Einschlafhörbücher in der Eltern-App hinzufügen";
+            color: Theme.fg;
+            font-size: 32px;
+        }
+        Text {
+            x: Theme.edge + 8px;
+            y: 506px;
+            text: "Stopp nach";
+            color: root.night-book ? Theme.dim : Theme.vol-off;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        HorizontalLayout {
+            x: Theme.edge;
+            y: 548px;
+            height: 92px;
+            spacing: 14px;
+            for c in root.night-stops: StopChip {
+                width: c.w;
+                top: c.top;
+                bottom: c.bottom;
+                enabled: root.night-book;
+                on: root.night-book && root.view.night-stop == c.value;
+                clicked => {
+                    if root.night-book {
+                        root.night-stop(c.value);
+                    }
+                }
+            }
+        }
+        Press {
+            x: root.width - Theme.edge - self.width;
+            y: 516px;
+            width: 422px;
+            height: 132px;
+            border-radius: 66px;
+            background: !root.night-book ? Theme.bg : self.down ? Theme.accent-down : Theme.accent;
+            border-width: root.night-book ? 0 : 3px;
+            border-color: Theme.raised;
+            clicked => {
+                if root.night-book {
+                    root.night-start();
+                }
+            }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 20px;
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        width: 52px;
+                        height: 52px;
+                        kind: "moon";
+                        tint: root.night-book ? Theme.on-accent : Theme.vol-off;
+                    }
+                }
+                Text {
+                    text: "Rot starten";
+                    color: root.night-book ? Theme.on-accent : Theme.vol-off;
+                    font-size: 40px;
+                    font-weight: 900;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+
+    // ---------- Neues WLAN (Hotspot) ----------
+    if root.view.page == 4: Rectangle {
+        y: 140px;
+        height: root.height - 140px;
+        // QR-Code: Handy-Kamera verbindet direkt mit „Cassetto-Setup“
+        Rectangle {
+            x: Theme.edge;
+            y: 10px;
+            width: 420px;
+            height: 420px;
+            border-radius: 36px;
+            background: root.view.hs-has-qr && root.view.hs-phase == 2 ? #ffffff : Theme.raised;
+            if root.view.hs-has-qr && root.view.hs-phase == 2: Image {
+                x: 20px;
+                y: 20px;
+                width: 380px;
+                height: 380px;
+                source: root.view.hs-qr;
+                image-rendering: pixelated;
+            }
+            if root.view.hs-phase == 4: Icon {
+                width: 200px;
+                height: 200px;
+                kind: "check";
+                tint: Theme.accent;
+            }
+            if root.view.hs-phase == 1 || root.view.hs-phase == 3: Text {
+                text: "…";
+                color: Theme.dim;
+                font-size: 120px;
+                font-weight: 900;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        VerticalLayout {
+            x: Theme.edge + 420px + 48px;
+            width: root.width - self.x - Theme.edge;
+            y: 10px;
+            height: parent.height - 50px;
+            spacing: 18px;
+            alignment: start;
+            if root.view.hs-phase == 1: Note {
+                text: "Sucht Netze in der Nähe und startet „Cassetto-Setup“ …";
+                color: Theme.fg;
+                font-size: 32px;
+            }
+            if root.view.hs-phase == 2: VerticalLayout {
+                spacing: 14px;
+                Note {
+                    text: "1  Mit der Handy-Kamera den Code scannen – oder ins WLAN „" + root.view.hs-ssid + "“";
+                    color: Theme.fg;
+                    font-size: 30px;
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    Text {
+                        text: "Passwort";
+                        color: Theme.dim;
+                        font-size: 26px;
+                        font-weight: 800;
+                    }
+                    // 12 Zeichen ohne 0/o/1/l/i (gut ablesbar)
+                    Text {
+                        text: root.view.hs-password;
+                        color: Theme.fg;
+                        font-size: 56px;
+                        font-weight: 900;
+                        letter-spacing: 4px;
+                    }
+                }
+                Note {
+                    text: "2  Die Einrichtungsseite öffnet sich (sonst im Browser " + root.view.hs-address + ")";
+                    color: Theme.fg;
+                    font-size: 30px;
+                }
+                Note {
+                    text: "3  Heimnetz wählen, Passwort eingeben, verbinden";
+                    color: Theme.fg;
+                    font-size: 30px;
+                }
+                if root.view.hs-error != "": Note {
+                    text: (root.view.hs-target != "" ? "„" + root.view.hs-target + "“: " : "") + root.view.hs-error + " – bitte erneut versuchen";
+                    color: #ff7088;
+                    font-size: 28px;
+                }
+                Note {
+                    text: root.view.hs-left;
+                }
+            }
+            if root.view.hs-phase == 3: Note {
+                text: "Verbinde mit „" + root.view.hs-target + "“ …\nDas kann bis zu zwei Minuten dauern.";
+                color: Theme.fg;
+                font-size: 34px;
+            }
+            if root.view.hs-phase == 4: Note {
+                text: "Verbunden mit „" + root.view.hs-target + "“";
+                color: Theme.fg;
+                font-size: 40px;
+            }
+            if root.view.hs-phase == 2 || root.view.hs-phase == 1: BigButton {
+                icon: "close";
+                text: "Abbrechen";
+                primary: false;
+                clicked => {
+                    root.wifi-cancel();
+                }
+            }
+        }
+    }
+}

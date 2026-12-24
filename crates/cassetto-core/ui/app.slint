@@ -1,0 +1,364 @@
+// Hauptfenster: 1280 × 720, drei Ebenen (Figuren → Folgen → Player).
+
+import "fonts/Nunito-wght.ttf";
+
+import { Theme } from "theme.slint";
+import { FigureTile, EpisodeTile, FigureHeader, NowPlaying, PlayerInfo } from "types.slint";
+import { HomeView } from "home.slint";
+import { FigureView } from "figure.slint";
+import { PlayerView } from "player.slint";
+import { EqClock } from "components.slint";
+import { DeviceToast, PairOverlay } from "overlay.slint";
+import { SettingsOverlay, SettingsView, SysRow, KeyValue, NightTile } from "settings.slint";
+import { LightLab, LabView, LabSlot, LabRow } from "lightlab.slint";
+import { WakeLight, WakeView } from "wakelight.slint";
+
+export { FigureTile, EpisodeTile, FigureHeader, NowPlaying, PlayerInfo, SettingsView, SysRow, KeyValue, NightTile, LabView, LabSlot, LabRow, WakeView }
+
+export component MainWindow inherits Window {
+    // Fest 1280 × 720 wie das 5"-Display; am Mac nicht skalierbar.
+    width: 1280px;
+    height: 720px;
+    title: "Cassetto";
+    background: Theme.bg;
+    default-font-family: "Nunito";
+
+    // 0 = Figuren, 1 = Folgen, 2 = Player
+    in-out property <int> page: 0;
+
+    in property <[FigureTile]> figures;
+    // Startseite: eine Reihe großer Kacheln (wenige Figuren, Rust entscheidet
+    // und erzeugt die Bilder in dieser Größe)
+    in property <bool> home-large;
+    in property <FigureHeader> header;
+    in property <[EpisodeTile]> episodes;
+    in property <int> episode-count;
+    in property <[int]> jump-marks;
+    in property <NowPlaying> now-playing;
+    in property <PlayerInfo> player;
+    in property <[float]> chapter-ticks;
+    in-out property <bool> playing;
+    in-out property <int> volume: 1;
+    // Display-Schlaf (power.rs): schwarz, Berührung weckt und wird geschluckt
+    in property <bool> asleep;
+    // bleibt nach dem Wecken, bis der weckende Finger losgelassen ist
+    in-out property <bool> wake-guard;
+    // Eltern-App: Kopplungscode (leer = aus) und Toast (leer = aus)
+    in property <[string]> pair-digits;
+    in property <string> toast-text;
+    // Einstellungen am Gerät (Phase 4): offen, Inhalt aus Rust
+    in property <bool> settings-open;
+    in property <SettingsView> settings;
+    // Lichtlabor (Einstellungen, Seite 6; lightlab.rs)
+    in property <LabView> lab;
+    // Aufstehlicht (wakelight.rs): Licht bzw. Hinweis über der Oberfläche
+    in property <WakeView> wake-light;
+    // Display zeigt die Oberfläche nicht (Schlaf oder Aufstehlicht):
+    // Equalizer und Laufschrift stehen still
+    property <bool> dark: root.asleep || root.wake-light.show != 0;
+
+    callback open-figure(int);          // Index in `figures`
+    callback open-episode(int);         // Folgennummer der offenen Figur
+    callback open-player();             // "läuft gerade"-Pill
+    callback figure-back();
+    callback player-back();
+    callback episodes-scrolled(length); // linker Rand des sichtbaren Bereichs
+    callback play-pause();
+    callback prev-chapter();
+    callback next-chapter();
+    callback seek(float);               // Anteil der Folge 0..1
+    callback volume-changed(int);       // Stufe 0..2
+    callback wake();                    // Berührung bei dunklem Display
+    callback activity();                // Wischen auf der Startseite (Display-Schlaf)
+    callback pair-close();              // Kopplungscode weggetippt
+    callback logo-hold(bool);           // Logo (Startseite) gedrückt/losgelassen
+    callback wake-hold(bool);           // Aufstehlicht irgendwo gedrückt/losgelassen
+    // Einstellungen (siehe settings.slint)
+    callback settings-close();
+    callback settings-back();
+    callback settings-page(int);
+    callback wifi-pick(string);
+    callback wifi-new();
+    callback wifi-cancel();
+    callback bt-scan();
+    callback bt-tap(string);
+    callback bt-remove(string);
+    callback pair-code();
+    callback restart();
+    callback home-layout(int);          // Startseite: 0 automatisch, 1 eine, 2 zwei Reihen
+    // Lichtlabor (siehe lightlab.slint); Zurück/Schließen wie settings-back/-close
+    callback lab-slot(int);
+    callback lab-pick(int, int);
+    callback lab-slide(int, int);
+    callback lab-slide-end(int);
+    callback lab-nudge(int, int);
+    callback lab-preview();
+    callback lab-run();
+    callback lab-controls();
+    callback lab-reset();
+    // Aufstehlicht: Berührung des Lichts; Einstellungen-Seite
+    callback wake-touch();
+    callback wake-toggle();
+    callback wake-step(int, int);
+    callback wake-skip();
+    callback wake-start-now();          // „Ohne Hörbuch“ (Start) / „Start zurücknehmen“
+    callback wake-start-book();         // „Mit Hörbuch …“ (→ Gute Nacht)
+    callback night-pick(int);           // Gute Nacht: Kachel i (1-basiert)
+    callback night-stop(int);           // Gute Nacht: Stopp nach Minuten, 0 = Hörbuchende
+    callback night-start();             // Gute Nacht: „Rot starten“
+
+    changed volume => {
+        root.volume-changed(root.volume);
+    }
+
+    public function jump-to(m: int) {
+        figure-view.jump-to(m);
+    }
+
+    public function reset-episode-scroll() {
+        figure-view.reset-scroll();
+    }
+
+    // Nur für den Benchmark (CASSETTO_BENCH): animiertes Scrollen ohne Touch.
+    public function bench-scroll-home(f: float, d: duration) {
+        home-view.scroll-to-fraction(f, d);
+    }
+
+    public function bench-scroll-episodes(f: float, d: duration) {
+        figure-view.scroll-to-fraction(f, d);
+    }
+
+    // Takt der Equalizer (siehe EqClock): läuft nur, solange etwas spielt.
+    property <bool> eq-fast: true;
+    changed playing => {
+        root.eq-fast = true;
+    }
+    changed page => {
+        root.eq-fast = true;
+    }
+    Timer {
+        interval: root.eq-fast ? 125ms : 500ms;
+        // im Schlaf und unter dem Aufstehlicht nichts zeichnen
+        running: root.playing && !root.dark;
+        triggered => {
+            EqClock.step += 1;
+        }
+    }
+    Timer {
+        interval: 5s;
+        running: root.playing && root.eq-fast && !root.dark;
+        triggered => {
+            root.eq-fast = false;
+        }
+    }
+
+    home-view := HomeView {
+        visible: root.page == 0;
+        figures: root.figures;
+        large: root.home-large;
+        now-playing: root.now-playing;
+        playing: root.playing;
+        volume <=> root.volume;
+        logo-hold(d) => {
+            root.logo-hold(d);
+        }
+        open-figure(i) => {
+            root.open-figure(i);
+        }
+        open-player => {
+            root.open-player();
+        }
+        scrolled => {
+            root.activity();
+        }
+    }
+
+    figure-view := FigureView {
+        visible: root.page == 1;
+        header: root.header;
+        episodes: root.episodes;
+        episode-count: root.episode-count;
+        jump-marks: root.jump-marks;
+        now-playing: root.now-playing;
+        playing: root.playing;
+        volume <=> root.volume;
+        back => {
+            root.figure-back();
+        }
+        open-episode(n) => {
+            root.open-episode(n);
+        }
+        open-player => {
+            root.open-player();
+        }
+        scrolled(x) => {
+            root.episodes-scrolled(x);
+        }
+    }
+
+    PlayerView {
+        visible: root.page == 2;
+        now-playing: root.now-playing;
+        info: root.player;
+        chapter-ticks: root.chapter-ticks;
+        asleep: root.dark;
+        playing <=> root.playing;
+        volume <=> root.volume;
+        back => {
+            root.player-back();
+        }
+        play-pause => {
+            root.play-pause();
+        }
+        prev-chapter => {
+            root.prev-chapter();
+        }
+        next-chapter => {
+            root.next-chapter();
+        }
+        seek(f) => {
+            root.seek(f);
+        }
+    }
+
+    if root.toast-text != "": DeviceToast {
+        x: (root.width - self.width) / 2;
+        text: root.toast-text;
+    }
+
+    if root.settings-open: SettingsOverlay {
+        view: root.settings;
+        close => {
+            root.settings-close();
+        }
+        back => {
+            root.settings-back();
+        }
+        page(p) => {
+            root.settings-page(p);
+        }
+        wifi-pick(k) => {
+            root.wifi-pick(k);
+        }
+        wifi-new => {
+            root.wifi-new();
+        }
+        wifi-cancel => {
+            root.wifi-cancel();
+        }
+        bt-scan => {
+            root.bt-scan();
+        }
+        bt-tap(k) => {
+            root.bt-tap(k);
+        }
+        bt-remove(k) => {
+            root.bt-remove(k);
+        }
+        pair-code => {
+            root.pair-code();
+        }
+        restart => {
+            root.restart();
+        }
+        home-layout(c) => {
+            root.home-layout(c);
+        }
+        wake-toggle => {
+            root.wake-toggle();
+        }
+        wake-step(w, d) => {
+            root.wake-step(w, d);
+        }
+        wake-skip => {
+            root.wake-skip();
+        }
+        wake-start-book => {
+            root.wake-start-book();
+        }
+        wake-start-now => {
+            root.wake-start-now();
+        }
+        night-pick(i) => {
+            root.night-pick(i);
+        }
+        night-stop(m) => {
+            root.night-stop(m);
+        }
+        night-start => {
+            root.night-start();
+        }
+    }
+
+    // Lichtlabor: Vollbild über den Einstellungen (auch über deren Kopf)
+    if root.settings-open && root.settings.page == 6: LightLab {
+        view: root.lab;
+        back => {
+            root.settings-back();
+        }
+        close => {
+            root.settings-close();
+        }
+        slot(i) => {
+            root.lab-slot(i);
+        }
+        pick(p, v) => {
+            root.lab-pick(p, v);
+        }
+        slide(p, v) => {
+            root.lab-slide(p, v);
+        }
+        slide-end(p) => {
+            root.lab-slide-end(p);
+        }
+        nudge(p, d) => {
+            root.lab-nudge(p, d);
+        }
+        preview => {
+            root.lab-preview();
+        }
+        run => {
+            root.lab-run();
+        }
+        controls => {
+            root.lab-controls();
+        }
+        reset => {
+            root.lab-reset();
+        }
+    }
+
+    // Aufstehlicht: über allem außer dem Kopplungscode (Eltern-App)
+    if root.wake-light.show != 0: WakeLight {
+        view: root.wake-light;
+        touch => {
+            root.wake-touch();
+        }
+        hold(d) => {
+            root.wake-hold(d);
+        }
+    }
+
+    if root.pair-digits.length > 0: PairOverlay {
+        digits: root.pair-digits;
+        close => {
+            root.pair-close();
+        }
+    }
+
+    if root.asleep: Rectangle {
+        background: #000000;
+    }
+
+    // Liegt über allem, solange das Display schläft (und bis der weckende
+    // Finger losgelassen ist): Die weckende Berührung löst nichts aus.
+    if root.asleep || root.wake-guard: TouchArea {
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.wake();
+            } else if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel {
+                root.wake-guard = false;
+            }
+        }
+    }
+}

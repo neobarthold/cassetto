@@ -1,0 +1,86 @@
+// Datentypen, die Rust über Models an die Oberfläche gibt.
+
+// Eine Figur auf der Startseite.
+export struct FigureTile {
+    name: string,
+    mono: string,       // Kürzel, z. B. "Bi" oder "???"
+    c1: color,
+    c2: color,
+    count: int,         // Anzahl Folgen
+    art: image,         // Hintergrund (Verlauf + Licht oder Bild der Figur, runde Ecken), in Rust erzeugt
+    has-image: bool,    // `art` ist das Bild der Figur: kein Kürzel, dunklere Namensleiste
+}
+
+// Eine Folge im Raster der Figur-Ebene.
+export struct EpisodeTile {
+    n: int,             // Position in der Liste (1-basiert), bestimmt die Kachelposition
+    num: string,        // angezeigte Folgennummer
+    title: string,
+    heard: bool,
+    progress: float,    // 0..1, > 0 nur bei angefangenen, nicht gehörten Folgen
+    hx: float,          // Lichtpunkt des Platzhalter-Verlaufs (0..1)
+    hy: float,
+    cover: image,       // nur für Kacheln im geladenen Fenster gesetzt
+    has-cover: bool,
+}
+
+// Kopf der Figur-Ebene und die große "Weiterhören"-Kachel.
+export struct FigureHeader {
+    name: string,
+    mono: string,
+    c1: color,
+    c2: color,
+    count: int,
+    heard: int,
+    resume-n: int,          // Position der Folge (1-basiert)
+    resume-num: string,     // angezeigte Folgennummer
+    resume-title: string,
+    resume-progress: float,
+    resume-hx: float,
+    resume-hy: float,
+    resume-cover: image,
+    resume-has-cover: bool,
+    // Cover sind echte Albencover (Spotify) mit Nummer und Titel im Bild: Die
+    // Kacheln zeichnen dann nichts darüber. false bei der Beispiel-Bibliothek
+    // (erzeugte Verläufe ohne Schrift).
+    real-covers: bool,
+    // Bild der Figur neben dem Zurück-Knopf (72 px, Ecken eingebacken);
+    // ohne Bild Farbfläche mit Kürzel
+    photo: image,
+    has-photo: bool,
+}
+
+// Was gerade läuft (Pill oben rechts und Player).
+export struct NowPlaying {
+    active: bool,
+    figure-index: int,
+    figure-name: string,
+    mono: string,
+    c1: color,
+    c2: color,
+    n: int,                 // Position der Folge (1-basiert)
+    num: string,            // angezeigte Folgennummer
+    title: string,
+    hx: float,
+    hy: float,
+    cover: image,           // 480 px, nur im Player gesetzt
+    has-cover: bool,
+    // echtes Albencover mit Nummer im Bild (wie FigureHeader.real-covers):
+    // Der Player zeichnet dann keine Nummer darüber
+    real-cover: bool,
+    pill-cover: image,      // 68 px mit runden Ecken für die Pill, sobald dekodiert
+    has-pill-cover: bool,
+    photo: image,           // Bild der Figur über dem Titel im Player (56 px)
+    has-photo: bool,
+}
+
+// Zustand des Players (aus dem Player-Thread, siehe cassetto-player).
+export struct PlayerInfo {
+    phase: int,             // 0 nichts, 1 lädt, 2 spielt, 3 Pause, 4 zu Ende, 5 Gute Nacht, 6 Quelle fehlt
+    chapter-text: string,   // "Kapitel 3 von 12", "Lädt …", Hinweis bei Problemen
+    progress: float,        // 0..1 der Folge
+    pos-text: string,       // "12:34"
+    rest-text: string,      // "-31:02"
+    ap-text: string,        // "Pause in 30 Min" oder "Gute Nacht"
+    good-night: bool,
+}

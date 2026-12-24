@@ -1,0 +1,83 @@
+// Aufstehlicht (wakelight.rs): Vollbild über der Oberfläche, solange Rot
+// („Zu früh“) läuft bzw. statt des schwarzen Schlafbildschirms im Grün
+// („Aufstehen“). Formen, Farben und Atmen wie im Lichtlabor (`LightView`).
+// Existiert nur, solange sichtbar (`if` in app.slint): kein Zeichnen sonst.
+//
+// Berührung: Rust entscheidet (Rot: dunkler Hinweis, Grün: wecken). Im Rot
+// beendet 5 s Halten irgendwo den Morgen wie „Heute aus“ (versteckter
+// Ausweg für Eltern, nichts davon zu sehen).
+
+import { LightView, LightShape, LabSlot } from "lightlab.slint";
+
+export struct WakeView {
+    show: int,          // 0 aus, 1 Licht, 2 Hinweis „Noch schlafen“ (nur Rot),
+                        // 3 dunkel (Licht nicht gesichert): schwarz, nur Berührung
+    a: LabSlot,         // „Zu früh“
+    b: LabSlot,         // „Aufstehen“
+    mix: float,         // sichtbarer Anteil „Aufstehen“ (Übergang)
+    until: string,      // Hinweis: „Aufstehen ab 07:00“
+}
+
+export component WakeLight inherits Rectangle {
+    in property <WakeView> view;
+    callback touch();       // Tippen (beim Loslassen, löst darunter nichts aus)
+    callback hold(bool);    // irgendwo gedrückt/losgelassen (Halten beendet Rot)
+
+    width: 1280px;
+    height: 720px;
+    background: #000000;
+
+    TouchArea {
+        clicked => {
+            root.touch();
+        }
+        changed pressed => {
+            root.hold(self.pressed);
+        }
+    }
+
+    if root.view.show == 1: LightView {
+        a: root.view.a;
+        b: root.view.b;
+        mix: root.view.mix;
+    }
+
+    // Hinweis: dunkel, in der Rot-Farbe (Farbe × Stärke aus „Zu früh“)
+    if root.view.show == 2: Rectangle {
+        LightShape {
+            y: 70px;
+            height: 330px;
+            moon: true;
+            alpha: 1.0;
+            slot: {
+                shape: 5,
+                tint: root.view.a.tint,
+                dot: root.view.a.dot,
+                extent: 230,
+                breathe: false,
+            };
+        }
+        Text {
+            y: 420px;
+            height: 90px;
+            width: parent.width;
+            text: "Noch schlafen";
+            color: root.view.a.tint;
+            font-size: 72px;
+            font-weight: 900;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        Text {
+            y: 516px;
+            height: 60px;
+            width: parent.width;
+            text: root.view.until;
+            color: root.view.a.tint.with-alpha(0.75);
+            font-size: 40px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

@@ -1,0 +1,137 @@
+{
+ "albums": {
+  "href": "https://api.spotify.com/v1/search?offset=0&limit=10&query=einschlafen&type=album&market=DE",
+  "limit": 10,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total": 3,
+  "items": [
+   {
+    "album_type": "album",
+    "total_tracks": 8,
+    "available_markets": [
+     "DE"
+    ],
+    "external_urls": {
+     "spotify": "https://open.spotify.com/album/1MondBaerAbCdEfGhIjKlMn"
+    },
+    "href": "https://api.spotify.com/v1/albums/1MondBaerAbCdEfGhIjKlMn",
+    "id": "1MondBaerAbCdEfGhIjKlMn",
+    "images": [
+     {
+      "url": "https://i.scdn.co/image/ab67616d0000b2731MondB",
+      "height": 640,
+      "width": 640
+     },
+     {
+      "url": "https://i.scdn.co/image/ab67616d00001e021MondB",
+      "height": 300,
+      "width": 300
+     }
+    ],
+    "name": "Mondbär – Gute-Nacht-Geschichten",
+    "release_date": "2023-03-10",
+    "release_date_precision": "day",
+    "type": "album",
+    "uri": "spotify:album:1MondBaerAbCdEfGhIjKlMn",
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/4mOnDbAeR0000000000000"
+      },
+      "href": "https://api.spotify.com/v1/artists/4mOnDbAeR0000000000000",
+      "id": "4mOnDbAeR0000000000000",
+      "name": "Mondbär",
+      "type": "artist",
+      "uri": "spotify:artist:4mOnDbAeR0000000000000"
+     }
+    ],
+    "is_playable": true
+   },
+   null,
+   {
+    "album_type": "album",
+    "total_tracks": 12,
+    "available_markets": [
+     "DE"
+    ],
+    "external_urls": {
+     "spotify": "https://open.spotify.com/album/2WaldAbCdEfGhIjKlMnOpQ"
+    },
+    "href": "https://api.spotify.com/v1/albums/2WaldAbCdEfGhIjKlMnOpQ",
+    "id": "2WaldAbCdEfGhIjKlMnOpQ",
+    "images": [],
+    "name": "Leise Waldgeschichten zum Einschlafen",
+    "release_date": "2023-03-10",
+    "release_date_precision": "day",
+    "type": "album",
+    "uri": "spotify:album:2WaldAbCdEfGhIjKlMnOpQ",
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/5aNnAlInDe000000000000"
+      },
+      "href": "https://api.spotify.com/v1/artists/5aNnAlInDe000000000000",
+      "id": "5aNnAlInDe000000000000",
+      "name": "Anna Linde",
+      "type": "artist",
+      "uri": "spotify:artist:5aNnAlInDe000000000000"
+     },
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/6kInDeR000000000000000"
+      },
+      "href": "https://api.spotify.com/v1/artists/6kInDeR000000000000000",
+      "id": "6kInDeR000000000000000",
+      "name": "Kinderhörspiele",
+      "type": "artist",
+      "uri": "spotify:artist:6kInDeR000000000000000"
+     }
+    ]
+   },
+   {
+    "album_type": "album",
+    "total_tracks": 3,
+    "available_markets": [
+     "DE"
+    ],
+    "external_urls": {
+     "spotify": "https://open.spotify.com/album/3NichtSpielbarAbCdEfGh"
+    },
+    "href": "https://api.spotify.com/v1/albums/3NichtSpielbarAbCdEfGh",
+    "id": "3NichtSpielbarAbCdEfGh",
+    "images": [
+     {
+      "url": "https://i.scdn.co/image/ab67616d0000b2733Nicht",
+      "height": 640,
+      "width": 640
+     },
+     {
+      "url": "https://i.scdn.co/image/ab67616d00001e023Nicht",
+      "height": 300,
+      "width": 300
+     }
+    ],
+    "name": "Nicht abspielbar",
+    "release_date": "2023-03-10",
+    "release_date_precision": "day",
+    "type": "album",
+    "uri": "spotify:album:3NichtSpielbarAbCdEfGh",
+    "artists": [
+     {
+      "external_urls": {
+       "spotify": "https://open.spotify.com/artist/7x00000000000000000000"
+      },
+      "href": "https://api.spotify.com/v1/artists/7x00000000000000000000",
+      "id": "7x00000000000000000000",
+      "name": "X",
+      "type": "artist",
+      "uri": "spotify:artist:7x00000000000000000000"
+     }
+    ],
+    "is_playable": false
+   }
+  ]
+ }
+}

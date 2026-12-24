@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/cassetto-catalog",
+    "crates/cassetto-common",
+    "crates/cassetto-core",
+    "crates/cassetto-library",
+    "crates/cassetto-player",
+    "crates/cassetto-system",
+    "crates/cassetto-updater",
+    "crates/cassetto-web",
+]
+exclude = ["vendor"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[profile.release]
+# Kleinere Programmdatei und etwas schnellerer Code für den Pi 3B.
+lto = "thin"
+codegen-units = 4
+
+# femtovg 0.28.0 mit kleinem Patch (vendor/femtovg, Stellen mit "cassetto-Patch"):
+# 1. Text unter einer Drehung um 90°/180°/270° kommt aus dem Glyphen-Atlas.
+#    Slint linuxkms dreht das Bild für das hochkante Panel über die
+#    Canvas-Transformation; femtovg zeichnet dann ohne Patch jedes Zeichen als
+#    Pfad (Tessellierung + Stencil je Glyphe, auf dem Pi 3 der größte Posten).
+# 2. Schriften bis 300 px (statt 92 px) aus dem Atlas, für die großen Ziffern und
+#    Kürzel auf den Kacheln.
+# Prüfen bei jedem Slint-/femtovg-Update, ob der Patch noch nötig ist.
+[patch.crates-io]
+femtovg = { path = "vendor/femtovg" }

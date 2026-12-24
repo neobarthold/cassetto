@@ -1,0 +1,53 @@
+{
+ "album_type": "album",
+ "total_tracks": 9,
+ "available_markets": [
+  "DE"
+ ],
+ "external_urls": {
+  "spotify": "https://open.spotify.com/album/1MondBaerAbCdEfGhIjKlMn"
+ },
+ "href": "https://api.spotify.com/v1/albums/1MondBaerAbCdEfGhIjKlMn",
+ "id": "1MondBaerAbCdEfGhIjKlMn",
+ "images": [
+  {
+   "url": "https://i.scdn.co/image/ab67616d0000b2731MondB",
+   "height": 640,
+   "width": 640
+  },
+  {
+   "url": "https://i.scdn.co/image/ab67616d00001e021MondB",
+   "height": 300,
+   "width": 300
+  }
+ ],
+ "name": "Mondbär – Gute-Nacht-Geschichten",
+ "release_date": "2023-03-10",
+ "release_date_precision": "day",
+ "type": "album",
+ "uri": "spotify:album:1MondBaerAbCdEfGhIjKlMn",
+ "artists": [
+  {
+   "external_urls": {
+    "spotify": "https://open.spotify.com/artist/4mOnDbAeR0000000000000"
+   },
+   "href": "https://api.spotify.com/v1/artists/4mOnDbAeR0000000000000",
+   "id": "4mOnDbAeR0000000000000",
+   "name": "Mondbär",
+   "type": "artist",
+   "uri": "spotify:artist:4mOnDbAeR0000000000000"
+  }
+ ],
+ "is_playable": true,
+ "tracks": {
+  "href": "https://api.spotify.com/v1/albums/1MondBaerAbCdEfGhIjKlMn/tracks?offset=0&limit=50&market=DE",
+  "limit": 50,
+  "next": null,
+  "offset": 0,
+  "previous": null,
+  "total": 9,
+  "items": []
+ },
+ "label": "Mondbär Records",
+ "popularity": 0
+}

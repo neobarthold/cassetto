@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cassetto · Gehäuse B zum Drucken</title>
+<style>
+:root{--ink:#221c31;--sub:#635a72;--violet:#7030af;--line:#e4dee9;--soft:#efe5fb;--round:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f6f4f9;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;cursor:pointer;background:none}
+a{color:var(--violet);text-underline-offset:3px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #9255cb;outline-offset:3px}
+main{width:min(1152px,96%);margin:auto;padding:0 12px 55px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.word{font-family:var(--round);font-weight:850;line-height:1.13}
+h1{font-size:clamp(34px,4vw,48px);letter-spacing:-.04em}
+h2{font-size:27px;letter-spacing:-.03em;margin:30px 0 14px}
+h3{font-size:19px;letter-spacing:-.02em;margin-bottom:8px}
+nav,header,.bar,.controls,.download,.tools,.stat,.detail,.foot,.desc,.actions{display:flex;align-items:center;gap:12px}
+nav{height:65px;border-bottom:1px solid var(--line);margin-bottom:26px}
+nav a,.download a,.actions a{font-weight:680;text-decoration:none}
+nav a:first-of-type{margin-left:auto}
+.word{font-size:30px;letter-spacing:-.075em}
+.word sup{display:inline-grid;place-items:center;vertical-align:top;background:var(--violet);color:white;width:16px;height:16px;font-size:11px;letter-spacing:0;border-radius:50%;margin:1px 0 0 4px}
+.tag{color:var(--violet);font-weight:750;letter-spacing:.11em;font-size:11px;text-transform:uppercase}
+nav .tag{border-left:1px solid #dad2e5;padding-left:14px}
+header{justify-content:space-between;margin-bottom:23px;align-items:end}
+header p{font-size:17px;color:var(--sub);margin-top:7px}
+.actions,.download{flex-wrap:wrap}
+.actions a,.download a{padding:10px 15px;border-radius:13px;font-size:14px;background:var(--soft)}
+.actions .main{background:var(--violet);color:white}
+.bar{justify-content:space-between;margin:18px 0 12px}
+.controls{gap:3px;background:#eae5f1;border-radius:14px;padding:4px}
+.controls button{font-size:14px;font-weight:650;min-height:38px;border-radius:10px;padding:7px 17px;color:#585067;display:flex;align-items:center;justify-content:center;gap:7px}
+.controls button:hover{background:#ffffff80}
+.controls button[aria-pressed=true]{color:#fff;background:var(--violet);box-shadow:0 2px 6px #4a1f7e28}
+small,.hint{font-size:13px;color:var(--sub)}
+.stage,.card,.sheet{border-radius:22px;border:1px solid var(--line);overflow:hidden;background:white;min-width:0}
+.hero{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+.stage{display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 42% 52%,#fff 0%,#ede8f8 90%)}
+.canvas{height:397px;flex:auto;min-width:0;position:relative}
+canvas{width:100%;height:100%;position:absolute;inset:0;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.tools{position:absolute;right:13px;top:13px;gap:5px}
+.tools button{color:#493e5f;background:#ffffffdc;border:1px solid #23134514;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:21px}
+.tools button:hover{color:var(--violet);background:#fff}
+.desc{background:#fff;border-top:1px solid var(--line);padding:15px 20px;justify-content:space-between;align-items:start;min-height:91px}
+.desc p{font-size:14px;color:var(--sub);line-height:1.45;margin-top:3px}
+#ersatz{padding:20px;flex:1}
+#ersatz img{width:100%;border-radius:12px}
+#abzug{font-size:13px;font-weight:650;flex:0 0 132px}
+input{display:block;width:100%;margin:9px 0;accent-color:var(--violet)}
+[hidden]{display:none!important}
+.card,.sheet{padding:21px 23px}
+.card p+p,.card .tag+h3,.sheet p+p,.download{margin-top:11px}
+.card p,.sheet p,li{color:#474054}
+.card em,.sheet em{color:var(--violet);font-weight:700;font-style:normal}
+.stats h3{margin:7px 0;font-size:24px}
+.stat{justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);gap:8px}
+.stat b{font-size:19px;white-space:nowrap;letter-spacing:-.025em}
+.stat:first-of-type{margin-top:18px}
+.stat small{display:block}
+.soft,.alert{padding:14px 16px;border-radius:14px;background:#f4eefc;margin-top:12px;color:#54336e;font-size:14px}
+.alert{background:#fff1df;color:#763f11}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.trio{grid-template-columns:repeat(3,1fr)}
+.sheet+.grid,.grid+.sheet{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.44}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--sub);padding-top:0;text-transform:uppercase;letter-spacing:.04em}
+td:first-child{font-weight:670}td:last-child{padding-right:0}td:first-child,th:first-child{padding-left:0}
+tr:last-child td{border-bottom:0}
+td small{display:block;margin-top:2px}
+.money{white-space:nowrap;text-align:right}
+.sheet>p{margin-top:14px}
+ol{list-style:none;padding:0;margin:0;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding-left:40px;margin-bottom:14px}
+ol li:last-child{margin:0}
+ol li:before{content:counter(s);position:absolute;left:0;top:0;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:var(--soft);color:var(--violet);font-weight:800}
+code{font:13px ui-monospace,monospace;background:#efeaf5;border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+.foot{font-size:13px;color:var(--sub);margin-top:26px;padding-top:18px;border-top:1px solid var(--line);justify-content:space-between}
+.render,.render main,.render .hero,.render .stage,.render .canvas{height:100%;width:100%;padding:0;margin:0;max-width:none;display:block;border:0;border-radius:0}
+html:has(body.render){height:100%}
+.render main>*:not(.hero),.render .hero>*:not(.stage),.render .stage>*:not(.canvas){display:none}
+@media(max-width:860px){
+.hero,.grid{grid-template-columns:1fr}
+header{align-items:flex-start;flex-direction:column}
+.hint,nav .tag{display:none}
+.bar,.controls{width:100%}
+.controls button{flex:1;padding:6px 9px}
+}
+@media(max-width:540px){
+main{width:100%;padding:0 14px 36px}
+nav{gap:10px;height:56px;font-size:13px;margin-bottom:20px}
+nav a:nth-of-type(3){display:none}
+header{margin-bottom:13px}
+header p{font-size:15px}
+.actions{gap:8px}
+.actions a{padding:10px 12px}
+.bar{margin:14px 0 10px}
+.controls{display:grid;grid-template-columns:repeat(6,1fr)}
+.controls button{grid-column:span 2;font-size:13px;padding:5px 2px;min-height:36px}
+.canvas{height:298px}
+.tools{top:9px;right:9px}
+.tools button{width:32px;height:32px}
+.desc{display:block;min-height:104px}
+#abzug{margin-top:9px;display:block}
+.card,.sheet,.desc{padding:16px}
+h2{font-size:24px;margin-top:24px}
+.stage,.sheet,.card{border-radius:17px}
+.hero,.grid{gap:12px}
+table,tbody,tr,td{display:block}
+tr{position:relative;border-bottom:1px solid var(--line);padding:10px 0}
+tr:first-child{padding-top:0}
+thead{display:none}
+tr:last-child{border:0;padding-bottom:0}
+td{border:0;padding:2px 0}
+td:first-child{font-size:15px}
+.money{text-align:left;color:var(--violet);font-weight:700}
+.foot{display:block}
+.foot span{display:block;margin-top:9px}
+}
+</style>
+</head>
+<body>
+<main id="oben">
+<nav><span class="word" aria-label="Cassetto"><svg style="display:block;height:1.1em" viewBox="0 -14 952 160" aria-hidden="true"><rect width="184" height="132" rx="34" fill="#ff6f61"/><path d="M56 78C62 116 122 116 128 78" fill="none" stroke="#2b1140" stroke-width="11" stroke-linecap="round"/><circle cx="54" cy="54" r="28" fill="#fff3dc"/><circle cx="58" cy="56" r="15" fill="#2b1140"/><circle cx="63" cy="50" r="5" fill="#fff3dc"/><circle cx="130" cy="54" r="28" fill="#fff3dc"/><circle cx="134" cy="56" r="15" fill="#2b1140"/><circle cx="139" cy="50" r="5" fill="#fff3dc"/><path fill="currentColor" d="M305.7 43.3Q305.7 49.9 301.1 54.3Q296.5 58.6 288.7 58.6Q280.7 58.6 276.2 54.5Q271.7 50.4 271.7 43.5Q271.7 40.1 272.7 36.5Q265.7 38.3 260.3 43.7Q254.9 49.1 253.1 57.9Q252.1 62.9 252.1 66.9Q252.1 75.9 257.1 80.6Q262.1 85.2 271.4 85.2Q276.7 85.2 280.5 84.1Q284.4 83.1 288.4 81.2Q291.7 79.6 293.2 79.6Q294.2 79.6 294.5 80Q294.8 80.4 294.8 81.7Q295 87.9 289.8 94.6Q284.5 101.3 275.3 105.9Q266.1 110.5 254.6 110.5Q242.6 110.5 233.4 106.1Q224.1 101.7 219.1 93.4Q214 85.2 214 74.2Q214 69.1 215.3 62.8Q219.8 42.1 235.2 31.6Q250.6 21.2 271.7 21.2Q281.9 21.2 289.5 24.1Q297.2 27 301.4 32.1Q305.7 37.1 305.7 43.3ZM403 50.6Q403 56.1 401 63.1L394.2 86Q394 86.7 394 87.7Q394 90.4 396.2 90.4Q398.2 90.4 399.6 88.6Q401 86.9 401.5 86.9Q402.3 86.9 402.9 88Q403.5 89.2 403.5 90.7Q403.6 95.2 400.1 99.9Q396.5 104.5 390.5 107.5Q384.5 110.5 377.4 110.5Q368.7 110.5 362.6 107.3Q356.4 104.2 354.1 98Q349.1 104 342.3 107.3Q335.4 110.5 327.6 110.5Q318.8 110.5 312.8 107.1Q306.8 103.7 303.9 98.3Q301 92.9 301 86.9Q301 84.2 301.5 81.7Q304.2 70.2 313.1 64.4Q322 58.6 334.3 58.6Q348.1 58.6 361.4 62.9L365.5 51.9Q367.7 45 367.7 41.1Q367.5 37.1 365 35.1Q362.6 33.1 357.4 33.1Q358.4 35.8 358.4 38.6Q358.4 44.8 353.7 49.3Q349.1 53.8 340.4 53.8Q332.3 53.8 327.7 50.2Q323.1 46.6 323.1 41.3Q323.1 33 332.4 27.5Q341.8 22 360.9 22Q380 22 391.5 29.1Q403 36.1 403 50.6ZM341.1 83.7Q341.1 86.4 342.3 88Q343.6 89.7 345.9 89.7Q348.1 89.7 350.7 88Q353.2 86.2 354.4 82.7L357.9 72.9Q355.1 72.4 351.6 72.4Q346.9 72.4 344 76Q341.1 79.6 341.1 83.7ZM509.8 40.1Q509.8 46 505.2 49.6Q500.6 53.3 492.5 53.3Q484.2 53.3 478.4 49.1Q472.7 45 472.7 38.6Q472.7 36.5 473.3 34.5Q470.3 33.6 468 33.6Q463.9 33.6 461.1 35.6Q458.4 37.6 458.5 41.3Q458.5 45.6 462.9 48.6Q467.2 51.6 476.8 56.1Q485.2 59.8 490.6 62.8Q496 65.9 499.7 70.6Q503.5 75.2 503.5 81.6Q503.5 82.9 502.8 86.5Q500.1 97.7 488 104.2Q475.8 110.7 456 110.7Q433.8 110.7 420.7 104.7Q407.6 98.7 407.6 88.2Q407.6 81.1 412 77.4Q416.3 73.7 423.4 73.7Q431.8 73.7 437.7 78.9Q443.6 84 443.6 92Q443.6 94.2 443.1 96.5Q447.1 97.5 450.7 97.5Q455 97.5 457.9 95.2Q460.7 92.9 460.7 88.7Q460.5 84.9 456.9 82.1Q453.2 79.4 445.2 75.6Q437.7 72.1 432.9 69Q428.1 65.9 424.7 61.3Q421.3 56.6 421.3 50.3Q421.3 36.6 432.7 28.6Q444.1 20.5 465 20.5Q478.8 20.5 488.9 23Q499 25.5 504.4 30Q509.8 34.5 509.8 40.1ZM608.4 40.1Q608.4 46 603.8 49.6Q599.3 53.3 591.1 53.3Q582.8 53.3 577.1 49.1Q571.3 45 571.3 38.6Q571.3 36.5 572 34.5Q569 33.6 566.7 33.6Q562.5 33.6 559.8 35.6Q557 37.6 557.2 41.3Q557.2 45.6 561.5 48.6Q565.8 51.6 575.5 56.1Q583.8 59.8 589.2 62.8Q594.6 65.9 598.4 70.6Q602.1 75.2 602.1 81.6Q602.1 82.9 601.4 86.5Q598.8 97.7 586.6 104.2Q574.5 110.7 554.7 110.7Q532.4 110.7 519.3 104.7Q506.3 98.7 506.3 88.2Q506.3 81.1 510.6 77.4Q514.9 73.7 522.1 73.7Q530.4 73.7 536.3 78.9Q542.2 84 542.2 92Q542.2 94.2 541.7 96.5Q545.7 97.5 549.4 97.5Q553.7 97.5 556.5 95.2Q559.3 92.9 559.3 88.7Q559.2 84.9 555.5 82.1Q551.9 79.4 543.9 75.6Q536.4 72.1 531.6 69Q526.7 65.9 523.3 61.3Q519.9 56.6 519.9 50.3Q519.9 36.6 531.3 28.6Q542.7 20.5 563.7 20.5Q577.5 20.5 587.5 23Q597.6 25.5 603 30Q608.4 34.5 608.4 40.1ZM704.1 45.1Q704.1 48.3 703.4 50.9Q700.9 61.9 689.5 66.7Q678.1 71.4 662.7 71.4Q654.8 71.4 648 70.4Q647.8 79.1 652.7 82.6Q657.5 86 666.1 86Q670.1 86 673.8 85.1Q677.5 84.2 683.1 82.4Q687.8 80.7 689.4 80.7Q691.3 80.7 691.3 82.9Q691.4 88.7 686.9 95.1Q682.4 101.5 673.6 106Q664.8 110.5 652.3 110.5Q633.9 110.5 622.1 101.2Q610.2 91.9 610.2 74.1Q610.2 69.1 611.6 62.4Q615.7 42 629.8 31.6Q643.9 21.2 664 21.2Q685.1 21.2 694.6 27.9Q704.1 34.6 704.1 45.1ZM651 60.6Q658 60.6 661.7 54.1Q665.3 47.6 665.1 39.6Q665 35 662.5 35Q660.7 35 658.2 37.9Q655.7 40.8 653.3 46.6Q650.8 52.4 649.2 60.4Q649.8 60.6 651 60.6ZM781.8 29.2Q781.8 29.8 781.4 31.5Q779.3 38.8 771.4 38.8H761.8L749.3 79.9Q748.5 82.4 748.5 85Q748.5 88 750.2 89.2Q751.8 90.4 754.8 90.4Q757.5 90.4 761.5 89.7Q763.5 89.2 765 89.2Q766.1 89.2 766.7 90Q767.3 90.7 767.3 91.9Q767.5 95.2 762.4 99.9Q757.3 104.7 748.7 108.1Q740 111.5 729.5 111.5Q718.2 111.5 711.4 106.3Q704.6 101.2 704.6 92.2Q704.6 88 705.9 84.2L716.5 51.3Q717.4 48.4 717.4 46.8Q717.4 43.5 715.8 41.1Q714.2 38.8 711.4 36.3Q708.9 34 707.9 32.4Q706.9 30.8 707.4 28.7Q708.1 26.5 710.2 25.3Q712.4 24.2 717 24.2H726.4L736.8 13.7Q742.3 8.2 746.9 6Q751.5 3.9 758.8 3.9Q769.3 3.9 769.3 11.9Q769.3 14.3 768.6 16.5L766.3 24.2H775.1Q778.3 24.2 780 25.5Q781.8 26.8 781.8 29.2ZM853.3 29.2Q853.3 29.8 853 31.5Q850.8 38.8 843 38.8H833.3L820.9 79.9Q820 82.4 820 85Q820 88 821.7 89.2Q823.3 90.4 826.3 90.4Q829 90.4 833 89.7Q835 89.2 836.5 89.2Q837.7 89.2 838.2 90Q838.8 90.7 838.8 91.9Q839 95.2 833.9 99.9Q828.8 104.7 820.2 108.1Q811.5 111.5 801.1 111.5Q789.7 111.5 782.9 106.3Q776.1 101.2 776.1 92.2Q776.1 88 777.4 84.2L788.1 51.3Q788.9 48.4 788.9 46.8Q788.9 43.5 787.3 41.1Q785.8 38.8 782.9 36.3Q780.4 34 779.4 32.4Q778.4 30.8 778.9 28.7Q779.6 26.5 781.8 25.3Q783.9 24.2 788.6 24.2H797.9L808.4 13.7Q813.9 8.2 818.4 6Q823 3.9 830.3 3.9Q840.8 3.9 840.8 11.9Q840.8 14.3 840.1 16.5L837.8 24.2H846.6Q849.8 24.2 851.5 25.5Q853.3 26.8 853.3 29.2ZM952.3 55.1Q952.3 60.1 950.9 66.2Q947.8 79.9 939.1 90.1Q930.5 100.4 917.9 105.9Q905.4 111.5 890.7 111.5Q867.6 111.5 856.5 102.3Q845.5 93 845.5 77.7Q845.5 72.6 846.8 66.2Q850 53.3 858.9 43.2Q867.8 33.1 880.7 27.6Q893.5 22 908.2 22Q930.8 22 941.5 31.1Q952.3 40.3 952.3 55.1ZM891.1 66.6Q885.7 83.9 885.7 90.9Q885.7 94.5 886.9 95.8Q888.1 97 890.1 97Q893.5 97.4 897.3 91Q901 84.7 906.7 66.4Q911.8 50.3 911.8 43Q911.8 39.5 910.8 38.1Q909.7 36.8 907.7 36.8Q904.2 36.8 900.3 43Q896.4 49.3 891.1 66.6Z"/></svg></span><span class="tag">Werkstatt · Gehäuse B</span><a href="#druck">Druck</a><a href="#teile">Einkauf</a><a href="#bau">Montage</a><a href="#test">Prüfung</a></nav>
+<header><div><h1>Ein Gehäuse für zwei Lagen</h1><p>Eine glatte Schale, ein Deckel, vier Schrauben. Die beiden 21700-Zellen stehen hinter dem Display.</p></div>
+<div class="actions"><a href="{{PROBE}}" download="00-probe.3mf">Teststück ↓</a><a class="main" href="{{ZIP}}" download="Cassetto-B-Drucksatz.zip">Drucksatz · ZIP ↓</a></div></header>
+<div class="bar"><div class="controls" role="group" aria-label="Ansicht wählen"><button data-pose>Liegend</button><button data-pose>Rücken</button><button data-pose>Deckel</button><button data-pose>Explosion</button><button data-pose>Magnet</button><button data-pose>Schnitt</button></div><span class="hint">Ziehen zum Drehen · + / − zum Zoomen</span></div>
+<div class="hero">
+<section class="stage">
+<div class="canvas"><canvas tabindex="0" aria-label="Cassetto B. Mit Ziehen oder Pfeiltasten drehen, mit Plus und Minus zoomen, Eingabe setzt die Ansicht zurück."></canvas></div>
+<div class="tools"><button class="zoom-out" aria-label="Herauszoomen">−</button><button class="zoom-in" aria-label="Hineinzoomen">+</button><button class="reset" aria-label="Ansicht zurücksetzen">↺</button></div>
+<div id="ersatz" hidden><img alt="CAD-Ansicht von Cassetto B"><small>Standbild · Für freies Drehen bitte WebGL aktivieren.</small></div>
+<div class="desc"><div aria-live="polite"><b id="ansicht">Am Tag</b><p id="beschreibung">Modell wird aufgebaut …</p></div><label id="abzug" hidden><span id="regler">Teile trennen</span><input id="abstand" type="range" min="0" max="100" value="86"></label></div>
+</section>
+<aside class="card stats"><span class="tag">Variante B · Druckmuster</span><h3>159,4 × 158 × 85,69 mm</h3>
+<p>Breite, Tiefe und Höhe ohne Pads. 11 mm der Tiefe gehören dem Lichtsockel. Das Gerät wiegt mit Akku geschätzt 960 g.</p>
+<div class="stat"><span>Liegend<small>34,20 mm zur Kippkante</small></span><b>38,5°</b></div>
+<div class="stat"><span>Auf dem Rücken<small>34,47 mm zur Kippkante</small></span><b>25,2°</b></div>
+<div class="stat"><span>Schrauben außen<small>4 × M3 × 8 im Bodendeckel</small></span><b>4</b></div>
+<div class="stat"><span>Ein und aus<small>Schieber in der Unterseite, mit einem Stift</small></span><b>0 / I</b></div>
+<div class="stat"><span>Griff über dem Tisch<small>Liegend, auf dem Rücken 17,18 mm</small></span><b>6,18 mm</b></div>
+<div class="stat"><span>Sockellicht<small>Jede LED einzeln steuerbar, höchstens 150 mA</small></span><b>22 LEDs</b></div>
+<div class="stat"><span>Engster freier Abstand<small>Platinen zum Deckel</small></span><b>3,00 mm</b></div>
+<div class="alert"><b>Vor dem Laden</b><br>Rückstromsperre, Kabelschutz und Temperatur am Muster prüfen. Keine Freigabe für Kinder oder unbeaufsichtigten Betrieb.</div>
+</aside></div>
+<h2 id="druck">Erst die Passungen prüfen</h2>
+<div class="grid trio">
+<div class="card"><span class="tag">01 · Kleiner Druck</span><h3>39 × 54 mm auf dem Bett</h3>
+<p>Teil 00 kombiniert die 45°-Fase, eine verkürzte Glasauflage und einen Deckeldom. Drucke 05 bis 08 gleich mit. Probiere den Flansch, eine 0,7-mm-Lehre mit 0,35-mm-Auflage und eine M3-Einpressmutter aus.</p>
+<p>Der Stecker muss plan sitzen und ohne Gewalt einrasten. Das Spiel beträgt <em>0,25 mm je Seite</em>. Bei Abweichungen <code>fit</code> und <code>pilot</code> ändern und neu exportieren.</p></div>
+<div class="card"><span class="tag">02 · Druckprofil</span><h3>PETG mit fünf Wänden</h3>
+<p>0,4-mm-Düse, 0,20-mm-Schichten, sechs Deck- und Bodenschichten. 30 % Gyroid für 01, 02 und 10, die übrigen Teile massiv. 12 in weißem oder naturfarbenem PETG. Die Schale braucht 160 × 164 × 95 mm Bauraum, dazu 5 mm Rand. ASA geht mit geeignetem Drucker und Abluft.</p>
+<p>Die 3MF-Dateien liegen in Druckrichtung. Das Profil steht in den Metadaten. Die Einstellungen im Slicer übernehmen. PLA in Akkunähe vermeiden.</p></div>
+<div class="card"><span class="tag">03 · Kontrolle</span><h3>Schale mit der Displayseite nach unten</h3>
+<p>Die Displayfläche liegt auf dem Druckbett und wird dadurch glatt. Das hintere Dach steigt nur mit 15° an und braucht <em>Stützen von außen</em>, höchstens 12 mm hoch. Innen braucht nur die Magnetnische Stützen. Sie sind durch die Bodenöffnung erreichbar.</p>
+<p>Unter dem Dach bleibt eine leicht rauere Fläche zurück. Baumstützen mit 0,2 mm Abstand verwenden oder die Fläche nachschleifen. Der Deckel und alle übrigen Teile drucken flach und ohne Stützen, der Lichtsockel mit der Rinne nach oben.</p></div>
+</div>
+<div class="sheet">
+<table><thead><tr><th>Druckteil</th><th>Menge und Funktion</th><th>Befestigung am Muster</th></tr></thead><tbody>
+<tr><td>01 · Schale</td><td>1 × mit Gitter, Displayfenster, Dach, Seiten, Rückwand und Magnetnische in einem Stück</td><td>4 Einpressmuttern M3 × 5,7 in Ø 4,0 mm, 4 Löcher M2,5 in der Rückwand für den Lichtsockel</td></tr>
+<tr><td>02 · Deckel</td><td>1 × bündig in der Unterseite, mit Kerbe zum Anheben</td><td><b>4 × M3 × 8 Senkkopf</b>, 4 Pads</td></tr>
+<tr><td>03 · Displayrahmen</td><td>1 × hält das 5″ Touch Display 2 von innen gegen die Lippe</td><td>Vorne drei Keile, hinten 2 × M2,5 × 8</td></tr>
+<tr><td>04 · Akkuschlitten</td><td>1 × trägt die D mit beiden Zellen, läuft in zwei Schienen</td><td>4 × M2,5 × 8 an die D, 2 × M2,5 × 10 von unten</td></tr>
+<tr><td>05 + 06 · Fassung und Riegel</td><td>Je 1 × für die Gerätebuchse MPF</td><td>4 × M2 × 8 von innen, außen unsichtbar</td></tr>
+<tr><td>07 + 08 · Steckring und Griff</td><td>Je 1 × für den Kabelstecker MPM</td><td>2 × M2 × 8 mit extra flachem Kopf Ø ≤ 3,6 und Höhe ≤ 0,85 mm</td></tr>
+<tr><td>09 · Lautsprecherringe</td><td>2 × identisch für angenommene Ø 40 × 20 mm, 7 mm Korbtiefe</td><td>Je 2 × M2,5 × 8 und elastischer Randstreifen, nur am Korb anlegen</td></tr>
+<tr><td>10 · Lichtsockel</td><td>1 × hinter der Rückwand, 143 × 80,5 × 11 mm. In einer Rinne liegen 22 SK9822 in drei Stücken, 3 + 16 + 3</td><td>4 × M2,5 × 12 von hinten, 4 Pads Ø 6,4 × 1,9 mm auf den Ecken, vier Adern durch ein Loch Ø 4,5 mm</td></tr>
+<tr><td>11 · Schaltschieber</td><td>1 × bringt den Schalter der D durch den Deckel nach außen, Bedienung mit einem Stift</td><td>Läuft in zwei Schienen im Deckel, die Gabel greift um den Hebel</td></tr>
+<tr><td>12 · Streuscheibe</td><td>1 × 1 mm dünn, macht aus den LEDs einen weichen Schein</td><td>Liegt auf einem Absatz im Lichtsockel, vier kleine Klebepunkte</td></tr>
+</tbody></table>
+<p>Der ZIP-Download oben enthält dreizehn 3MF, die zugehörigen STEP-Dateien, die Baugruppe, Parameter, Prüfwerte, das Lichtprogramm und die Bauhinweise. Für das Gerät brauchst du dreizehn Einzelteile plus das Teststück. <a href="#oben" data-show="explosion">Teile im Modell auseinanderziehen ↑</a></p>
+</div>
+<h2 id="teile">Was zum bisherigen Umbau dazukommt</h2>
+<div class="sheet">
+<table><thead><tr><th>Neu oder geändert</th><th>Auswahl und Nachweis</th><th class="money">Richtpreis</th></tr></thead><tbody>
+<tr><td>1 × UPS HAT (D)</td><td><a href="https://www.berrybase.de/waveshare-ups-hat-d-fuer-raspberry-pi-i2c-ueberwachung-pogo-pin-type-c-ueberstromschutz-5v">Waveshare bei BerryBase</a> · <a href="https://www.waveshare.com/wiki/UPS_HAT_(D)">Handbuch</a> und <a href="https://files.waveshare.com/wiki/UPS-HAT-D/UPS-HAT-D%203D%20Drawing.zip">Hersteller-STEP</a>. Die beiden 21700-Halter bleiben auf der Platine.</td><td class="money">24,90 €</td></tr>
+<tr><td>2 × BAK N21700CG-50</td><td><a href="https://www.berrybase.de/bak-n21700cg50-lithium-ionen-akku-21700-flat-top-ausfuehrung-5000mah-kapazitaet-15a-3-6v">Flat Top · 5.000 mAh</a> · neues, gleiches Paar mit angeglichener Spannung gemäß USV-Anleitung</td><td class="money">2 × 3,85 €</td></tr>
+<tr><td>1 × EDAC MPF-VC0-102-2P00-A00</td><td>Gerät · <a href="https://de.rs-online.com/web/p/magnetische-steckverbinder/0882166/">RS 0882166</a> · <a href="https://de.farnell.com/edac/mpf-vc0-102-2p00-a00/magnetische-buchse-2p-2-8mm-3a/dp/4911617">Farnell 4911617</a> · <a href="https://files.edac.net/edac/content/MPF/MPF-VC0-102-2P00-A00.pdf">EDAC-Zeichnung, 3 A</a></td><td class="money">6,13 €</td></tr>
+<tr><td>1 × EDAC MPM-VC0-102-2R00-A00</td><td>Kabel · <a href="https://de.rs-online.com/web/p/magnetische-steckverbinder/0882170/">RS 0882170</a> · <a href="https://de.farnell.com/edac/mpm-vc0-102-2r00-a00/magnetischer-stecker-2p-2-8mm/dp/4911621">Farnell 4911621</a> · <a href="https://files.edac.net/edac/content/MPM/MPM-VC0-102-2R00-A00.pdf">EDAC-Zeichnung, 3 A</a></td><td class="money">6,53 €</td></tr>
+<tr><td>1 × Netzteil mit Leitung</td><td><a href="https://www.berrybase.de/offizielles-raspberry-pi-usb-c-netzteil-5-1v-3-0a-eu-schwarz">Raspberry Pi SC0217 EU</a> · <a href="https://datasheets.raspberrypi.com/power-supply/usb-c-power-supply-product-brief.pdf">15 W, fest 5,1 V / 3 A, 1,5 m AWG18, S. 3–4</a>. Leitung für MPM auf der Kleinspannungsseite konfektionieren lassen.</td><td class="money">7,90 €</td></tr>
+<tr><td>2 × Schutzschaltung</td><td><a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">TI TPS25947</a> mit externer Beschaltung. Vor dem freien Kabelende die TPS259474L, sie schaltet bei Überstrom ab und bleibt aus. Im Gerät die TPS259470L als Rückstromsperre. Für das Gerät sind 21 × 32 × 7 mm und zwei Bohrungen im Abstand 15 mm reserviert.</td><td class="money">Sonderbau</td></tr>
+<tr><td>1 × Sicherung für H1</td><td>2 A träge, 5 × 20 mm, IEC 60127-2, mit isoliertem Halter. Sie sitzt vor dem Abzweig zu Display und Pi. Schon beim ersten Einschalten aus dem Akku nötig.</td><td class="money">nach Bestand</td></tr>
+<tr><td>2 × 90°-Innenstecker</td><td>Konfektion für mindestens 3 A beauftragen. USB-C seitlich ≤ 24 × 12 × 8 mm, USB-A nach vorn ≤ 14 × 13 × 9 mm, jeweils außerhalb der Buchse. Der <a href="https://www.berrybase.de/usb-a-stecker-loetmontage">Lötstecker</a> ist ein Formbeispiel ohne 3-A-Freigabe. Muster und Stromnachweis vor Bestellung verlangen.</td><td class="money">Sonderbau</td></tr>
+<tr><td>8 × 3M Bumpon</td><td><a href="https://www.berrybase.de/3m-bumpon-selbstklebende-rutschfeste-fuesse-transparent-d-6-4mm-h-1-9-mm-polyurethan-144-stueck">PUR Ø 6,4 × 1,9 mm</a> · 144er-Packung oder gleiche Abmessungen einzeln</td><td class="money">18,90 € / Pack</td></tr>
+<tr><td>4 × M3-Einpressmutter</td><td><a href="https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m3-100-stuck-rx-m3x5-7-messing-gewindebuchsen">ruthex RX-M3x5.7</a> · <a href="https://www.igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf">Datenblatt</a>: Loch Ø 4,0 mm, Wand mindestens 1,6 mm. Im Modell sind es 2,1 mm. Mit dem Lötkolben von unten einschmelzen.</td><td class="money">8,99 € / 100 Stück</td></tr>
+<tr><td>Schrauben</td><td>4 × M3 × 8 Senkkopf (ISO 10642 oder 14581) für den Deckel. Hinten 4 × M2,5 × 12 für den Lichtsockel. Innen 10 × M2,5 × 8, 2 × M2,5 × 10, 4 × M2,5 × 6 mit Isolierscheiben, 6 × M2 × 8. M2,5 als <a href="https://www.schraubenhandel24.de/schrauben/gewindeschrauben/sp-iso-7380-flachrundkopfschrauben-isk-edelstahl-a2-m-2-5">Linsenkopf ISO 7380 ohne Flansch</a>, Kopf rund Ø 4,7 × 1,55 mm. An der D sind höchstens Ø 5,2 × 1,9 mm Platz, am Riegel höchstens Ø 4,1 mm.</td><td class="money">nach Bestand</td></tr>
+<tr><td>LED-Streifen</td><td>SK9822 mit 144 LEDs/m aus der bisherigen Liste. Statt zwei LEDs werden jetzt 22 gebraucht, der eine Meter reicht. Breite höchstens 12 mm, vor dem Druck von 10 messen.</td><td class="money">bereits gelistet</td></tr>
+<tr><td>Dichtung und Isolation</td><td>Moosgummiband 2 × 1 mm für die Deckelauflage, damit nichts klappert. Schrumpfschlauch, Kabelbinder, Silikonauflage und isolierender Zweikomponentenkleber für PETG bzw. ASA und HTN.</td><td class="money">nach Bestand</td></tr>
+</tbody></table>
+<p><small>Auswahl vom 21.12.2026. RS-Einzelpreise laut <a href="https://www.findchips.com/search/MPF-VC0-102-2P00-A00">Findchips MPF</a> und <a href="https://www.findchips.com/search/MPM-VC0-102-2R00-A00">MPM</a>. Lagerstand, Steuer und Versand vor Bestellung prüfen. Der Preis für die fertig konfektionierte Leitung ist offen. Die bisherige 2-A-Buchse und das alte Netzteil entfallen.</small></p>
+</div>
+<h2>Die Fase und der Stromweg</h2>
+<div class="grid">
+<div class="card"><h3>Warum die Fase rechts sitzt</h3>
+<p>Rechts neben der D bleibt Platz für eine 35,5 mm breite Nische. Der Weg zur Ladebuchse ist dadurch kurz. Die Nische gehört zur Schale. Beim Abnehmen des Deckels bleibt das Kabel deshalb angeschlossen. Beide Schenkel sind 36 mm lang. Die Achse steht senkrecht auf der Fase. Ein Kabel bis Ø 5 mm kann in beiden Lagen mit 27,8 mm Mittellinienradius flach vom Display weg auslaufen.</p>
+<p>Die Kontaktinsel sitzt bündig. MPF und MPM haben 2,8 mm Raster, gegenläufige N52-Magnete, passende Kodierung und je 3 A bei 12 V Nennspannung. Im Gerät werden ausschließlich 5 V verwendet. Das passende <a href="https://files.edac.net/edac/content/MCM/MCM-YC0-102-2R00-BK0.pdf">EDAC-Fertigkabel</a> trägt nur 1,5 A, der <a href="https://www.hyte.pro/product/m402.html">HytePro M402</a> 2 A.</p>
+<p><a href="#oben" data-show="detail">Magnetanschluss ansehen ↑</a></p></div>
+<div class="card"><h3>Eine Leitung mit fester Spannung</h3>
+<p>Für das fest angeschlagene AWG18-Kabel sind 3 A belegt. So entfällt eine zusätzliche USB-A-Trennstelle außen. Die Fachwerkstatt ersetzt nur das Kleinspannungsende durch den MPM und setzt die abschaltende Schutzstufe nahe der Quelle ein. Netzteil geschlossen lassen. Die Änderung ist vom Originalnachweis des Herstellers nicht abgedeckt.</p>
+<p>Innen gehen VBUS und GND über die zweite Schutzstufe auf den USB-C-Ladeeingang der D. Die Buchse hat R27 und R30 mit je 5,1 kΩ nach Masse. Bei einem abnehmbaren USB-C-Quellkabel braucht der Quellenanschluss des Zweidrahtadapters ein eigenes Rd von 5,1 kΩ am CC-Kontakt des Steckers. Die zwei Magnetkontakte übertragen kein CC. Keine höhere Spannung aushandeln.</p></div>
+<div class="card"><h3>Was der Schaltplan belegt</h3>
+<p>Im <a href="https://files.waveshare.com/wiki/UPS-HAT-D/UPS_HAT_(D)_Schematic.pdf">Schaltplan der D</a> führt Type_C1 auf DC_5V, U1 VBUS und VAC. Der Aufwärtswandler U2 versorgt das separate Netz 5V mit H1. Im Eingang liegt keine ausgewiesene Seriensperre. Der <a href="https://www.eta-semi.com/en/product/eta6953/">ETA6953</a> unterstützt OTG. Auch von U4 Pin 20 führt IN2 in Richtung DC_5V. R27/R30 entladen VBUS nicht.</p>
+<p><b>Spannungsfreiheit ist damit offen.</b> Die <a href="https://www.ti.com/lit/ds/symlink/tps25947.pdf">TPS25947, §§ 6 und 7.3.7</a> sperrt rückwärts. IN liegt am MPF, OUT an der D. 4,86 µA typischer OUT-Leckstrom bei 12 V ergäben an einem zusätzlichen 1-kΩ-Ableiter an IN rund 4,9 mV, falls alles nach IN flösse. Das ist kein garantierter Höchstwert bei 5 V. Der Ableiter braucht bei 5 V 25 mW.</p></div>
+<div class="card"><h3>Spannungsverlust unter Last</h3>
+<p>Bei 3 A und vorsichtiger Annahme von zweimal 50 mΩ am Kontaktpaar gehen bis zu 0,30 V und 0,90 W verloren. Pro Schutzstufe kommen typisch 0,085 V, maximal 0,135 V bei 45 mΩ dazu. Bei zwei Stufen bleiben im ungünstigen Rechenfall schon vor Kabel und Innenstecker nur <em>4,53 V</em> aus 5,1 V übrig.</p>
+<p>3 A sind die Bauteilgrenze. Nur den über Last- und Temperaturtest belegten Bereich nutzen. Die Quellstufe muss einschließlich Toleranz unter 3 A abschalten und nach einem Fehler aus bleiben. Für den Pi bleibt das bisherige Betriebsbudget bis 1,90 A am Abzweig der Ausgangspunkt. Darin stecken höchstens 150 mA für das Sockellicht, ohne Licht sind es also 1,75 A. Gleichzeitiges Laden separat messen.</p></div>
+</div>
+<div class="alert"><b>Wenn der Magnetanschluss durchfällt</b><br>Bei Rückspannung, zu hohem Widerstand, offenem Magneten oder problematischem Abziehen die Teile 05 bis 08 verwerfen. Die 32 × 27 mm große Frontplatte kann eine bündige <a href="https://gct.co/files/drawings/usb4105.pdf">GCT USB4105</a> auf einer verschraubten Adapterplatine aufnehmen. Je 5,1 kΩ von CC1 und CC2 nach Masse, alle VBUS- und GND-Pins nutzen. Die geänderte Platte und ein kurzer Winkelstecker sind neu zu konstruieren und in beiden Lagen zu prüfen. Ein gerader Standardstecker ist zu lang.</div>
+<h2 id="bau">Montage in acht Schritten</h2>
+<div class="sheet"><p style="margin:0 0 16px"><b>Die Schale steht auf dem Kopf, die Öffnung zeigt nach oben.</b> Alles kommt durch diese Öffnung. <a href="#oben" data-show="explosion">Reihenfolge im Modell ansehen ↑</a></p><ol>
+<li><b>Trocken anpassen.</b> Alle Arbeiten ohne Zellen, Knopfzelle und Netzteil beginnen. Vier M3-Einpressmuttern gerade und bündig in die Deckeldome schmelzen, zuerst am Teststück üben. Die 2,0-mm-Kernlöcher auf 2,05 mm kalibrieren und M2,5 schneiden. Für M2 die 1,7-mm-Piloten prüfen. Bei Rissen neu drucken.</li>
+<li><b>Magnetanschluss einsetzen.</b> MPF in 05, MPM in 07 von hinten einsetzen. Beide Flansche werden mechanisch hintergriffen. Die kompletten EDAC-Teile zusätzlich mit isolierendem Klebstoff sichern, Kontakte und Federweg freihalten. 05 von außen in die Nische stecken, 06 von innen mit 4 × M2 × 8 verschrauben. Der Schraubendreher passt durch das noch leere Displayfenster. 07 mit 08 verschrauben und den Kabelmantel mit einer vergossenen Verdickung sichern. Keinen losen Magneten verwenden.</li>
+<li><b>Display im Rahmen einsetzen.</b> Die weiche Auflage auf 03 kleben und das Display hineinlegen. Die Einheit zuerst schräg halten, dann mit der Vorderkante unter die drei Keile schieben und hinten absenken. Zwei Schrauben M2,5 × 8 halten sie. Nur leicht anziehen, das Glas darf nicht unter Spannung stehen.</li>
+<li><b>Lautsprecher und Lichtsockel montieren.</b> Lautsprecher am Korb mit weichem Randstreifen halten, Ringe mit einem kurzen Schraubendreher bis 10 cm Länge befestigen. LP/LN und RP/RN getrennt halten. LED-Streifen und Scheibe in den Lichtsockel legen, die vier Adern durch die Rückwand schieben und den Sockel mit 4 × M2,5 × 12 von hinten anschrauben.</li>
+<li><b>Pi aufsetzen.</b> Die vier M2,5-Stützen auf der <a href="https://datasheets.raspberrypi.com/display/touch-display-2-product-brief.pdf">Displayrückseite</a> tragen den Pi. DSI anschließen, HAT und Adapter aufstecken. H1 führt 5 V und GND über den abgesicherten Abzweig parallel zu GPIO 2/6 und Display J1. J1 am Audio-HAT ist ein Lautsprecherausgang. Keine zweite Pi-Versorgung anschließen.</li>
+<li><b>Platinen verschrauben.</b> Der Lagesensor IIS2DULPX sitzt am linken Arm, die Sperrplatine am rechten, je 2 × M2,5 × 6 von unten. Das geschätzte Lochraster von 16,5 mm gemäß <a href="https://www.solde.red/333363.pdf">Platinenfoto, S. 3</a> vor dem Druck messen. SHT45 und DS3231 optional mit 1 mm Isolierpad an die linke Wand kleben. Ohne eigenen sicheren Verschluss die RTC ohne Knopfzelle betreiben.</li>
+<li><b>Akku einschieben.</b> Die D mit 4 × M2,5 × 8 außen auf den Schlitten schrauben, dafür die PMMA-Platte festhalten und ihre vier vorhandenen Schrauben lösen. USB-C, USB-A, Schalter und BOOT zeigen zur Öffnung. Pogo-Spitzen isolieren. Schlitten bis zum Anschlag einschieben, mit 2 × M2,5 × 10 sichern, dann die Stecker verbinden. Die Zellen dürfen keine Klemmkraft aufnehmen.</li>
+<li><b>Prüfen und schließen.</b> Erst die elektrischen Einzeltests durchführen. Moosgummi auf die Auflage kleben, die Dome und die fünf harten Auflagen bleiben frei, Schaltschieber 11 in den Deckel schieben und auf 0 stellen, Schalter der D auf OFF. Deckel einlegen und mit 4 × M3 × 8 verschrauben. Pads nach Zeichnung aufkleben. Leerlauf-, Last-, Stand- und Temperaturtest wiederholen.</li>
+</ol></div>
+<h2 id="test">Prüfplan vor dem ersten Einsatz</h2>
+<div class="grid">
+<div class="card"><span class="tag">01 · Ohne Ladekabel</span><h3>Restspannung messen</h3>
+<p>Die nackte D zuerst über einen USB-C-Messadapter testen, danach den fertigen MPF gegen GND. Bei vollen und teilentladenen Zellen, OFF und ON, Pi aus und unter Last sowie sofort nach Abziehen und nach 1, 10 und 60 s messen. Hochohmig beginnen, dann mit 1 kΩ und 100 Ω prüfen. Kurze Impulse mit dem Oszilloskop erfassen.</p>
+<p>Projektziel mit 1 kΩ nach 1 s <em>unter 50 mV</em> und bei 100 Ω unter 0,5 mA, danach kein erneutes Ansteigen. Bei Überschreitung den Ladeweg sperren. Ein Strommessgerät nie direkt über die Kontakte legen.</p></div>
+<div class="card"><span class="tag">02 · Mit Netzteil</span><h3>Polung und Kurzschluss</h3>
+<p>Abstoßung und mechanische Kodierung bei 180° prüfen. Polung durchmessen, auch bei schrägem Ansetzen. Gegenstecker nur an strombegrenzter Prüflast testen. Am D-Eingang und am Pi unter gestufter Last 4,75 bis 5,25 V anstreben. Über 3 A, bei Unterspannung, Störungen oder Neustart sofort stoppen.</p>
+<p>Eine Büroklammer kann am abgezogenen, gespeisten Kabel beide Pole überbrücken. Den Fehler auf einem geschützten Prüfstand nachbilden. Die Quellstufe muss abschalten und gesperrt bleiben. Hochohmige Metallbrücken können unterhalb dieser Schwelle heizen. Netzteil vor dem Abziehen ausschalten, freies Kabel wegräumen.</p></div>
+<div class="card"><span class="tag">03 · Geschlossen</span><h3>Laden und Abspielen</h3>
+<p><a href="https://www.nkon.nl/en/amfile/file/download/file/259/product/5651/">BAK N21700CG-50, A/01, § 5.1, PDF-S. 5</a> nennt 0 bis +45 °C beim Laden. Für dieses Muster nur zwischen 5 und unter 40 °C an beiden Zellen laden. Je einen isolierten Fühler auf beide Zellmäntel, an jede Steckhälfte, den Wandler und die wärmste Außenfläche setzen. Raumtemperatur protokollieren.</p>
+<p>In beiden Lagen unter Aufsicht auf harter, unbrennbarer Fläche von niedrigem Ladezustand bis Ladeende plus 30 Minuten messen. Erst ausgeschaltet, dann mit maximal vorgesehener Helligkeit und Tonlast. Alle 30 Sekunden loggen. Keine Decken oder Kissen am Gitter.</p></div>
+<div class="card"><span class="tag">04 · Abbruch und Wiederholung</span><h3>Grenzen der Konstruktion</h3>
+<p>Bei einer Zelle oder Außenfläche ab 40 °C, am Stecker ab 45 °C oder am Wandler ab 70 °C abbrechen. Ebenso bei raschem Anstieg, Geruch, Verformung oder Sensorverlust. Das sind vorsichtige Projektgrenzen ohne eingebaute Temperaturabschaltung.</p>
+<p>Die Seiten sind geschlossen. Wird es zu warm, Ursache klären und <code>--vents</code> aktivieren. Dann nur den Deckel mit 15 Schlitzen neu drucken und beide Lagen vollständig nachprüfen. Bei erneutem Fehler den Betrieb einstellen.</p></div>
+</div>
+<div class="sheet"><h3>Was rechnerisch geprüft ist</h3>
+<p>Das Einsetzen ist für acht Baugruppen einzeln simuliert. Jede findet einen freien Weg durch die Bodenöffnung, auch das Display im Rahmen. Ein gerader Schraubendreher mit Ø 4 mm erreicht alle acht senkrechten Schrauben für Rahmen, Schlitten und Platinen. Biegsame Kabel, Hände und Drucktoleranzen sind darin nicht enthalten.</p>
+<p>Zwischen USV und Pi-Prüfhülle bleiben 10,10 mm, zum Zellmantel 25,06 mm. Zwischen den Winkelsteckern sind es 3,79 mm. Berührungen an Auflagen, Verschraubungen und Steckverbindungen sind gewollt.</p>
+<p>Alle dreizehn Drucknetze sind geschlossen. 132 STEP-Körper haben keine Volumendurchdringung. Die Elektronik ist durch vereinfachte Körper und Kabelwege dargestellt. Maße für Stecker, Lautsprecher, Lötstellen, Sensor, Displaystapel und Kabel am Muster kontrollieren. Die beiden Schutzschaltungen brauchen eine gesonderte elektrische Auslegung und Prüfung.</p>
+<p>Der geschätzte Schwerpunkt liegt bei X −4,20, Y 86,61 und Z 41,07 mm ab Mitte der vorderen Bodenkante. Mit den Padmitten als Aufstandsgrenze reichen rechnerisch schon etwa 2,03 N seitlicher Zug am oberen Rand der aufgestellten Box zum Kippen. Die Trennkraft des Steckers am echten Kabelaustritt messen. Mit und ohne Kabel in beiden Lagen auf Kippeln, Gleiten und Kippen prüfen.</p>
+<div class="alert"><b>Magnete, Kleinteile und Lithiumzellen</b><br>Das Muster bleibt bei Erwachsenen. Zug-, Fall- und Verdrehversuche zuerst mit gewichtsähnlichen Attrappen ausführen. Nach Beschädigung oder wenn sich ein Magnet, ein Pad, eine Schraube oder ein Zellhalter lösen lässt, das Gerät außer Betrieb nehmen. Kabel vom Bett fernhalten.</div>
+</div>
+<footer class="foot"><span>Abgeleitet von Mello · Emiel Janson · CC BY-NC-SA<br>Die Entwürfe A und S bleiben im Archiv.</span><span>Three.js 0.160.1 · MIT · Offline-Ausgabe<br><a href="#oben">Zum Modell ↑</a></span></footer>
+</main>
+<script>window.cassettoBilder={{BILDER}};</script>
+<script src="three/three-0.160.1.min.js"></script>
+<script src="B-druck/modell.js"></script>
+<script src="ansicht-b.js"></script>
+</body></html>

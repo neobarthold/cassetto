@@ -1,0 +1,1410 @@
+{
+ "href": "https://api.spotify.com/v1/albums/alb00KokosnussXyzAbc/tracks?offset=0&limit=50&market=DE",
+ "items": [
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 180000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0000"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0000",
+   "id": "trkalb00K0000",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 1",
+   "track_number": 1,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0000"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 181000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0001"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0001",
+   "id": "trkalb00K0001",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 2",
+   "track_number": 2,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0001"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 182000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0002"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0002",
+   "id": "trkalb00K0002",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 3",
+   "track_number": 3,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0002"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 183000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0003"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0003",
+   "id": "trkalb00K0003",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 4",
+   "track_number": 4,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0003"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 184000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0004"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0004",
+   "id": "trkalb00K0004",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 5",
+   "track_number": 5,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0004"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 185000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0005"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0005",
+   "id": "trkalb00K0005",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 6",
+   "track_number": 6,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0005"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 186000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0006"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0006",
+   "id": "trkalb00K0006",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 7",
+   "track_number": 7,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0006"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 187000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0007"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0007",
+   "id": "trkalb00K0007",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 8",
+   "track_number": 8,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0007"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 188000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0008"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0008",
+   "id": "trkalb00K0008",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 9",
+   "track_number": 9,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0008"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 189000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0009"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0009",
+   "id": "trkalb00K0009",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 10",
+   "track_number": 10,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0009"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 190000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0010"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0010",
+   "id": "trkalb00K0010",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 11",
+   "track_number": 11,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0010"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 191000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0011"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0011",
+   "id": "trkalb00K0011",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 12",
+   "track_number": 12,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0011"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 192000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0012"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0012",
+   "id": "trkalb00K0012",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 13",
+   "track_number": 13,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0012"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 193000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0013"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0013",
+   "id": "trkalb00K0013",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 14",
+   "track_number": 14,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0013"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 194000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0014"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0014",
+   "id": "trkalb00K0014",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 15",
+   "track_number": 15,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0014"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 195000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0015"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0015",
+   "id": "trkalb00K0015",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 16",
+   "track_number": 16,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0015"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 196000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0016"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0016",
+   "id": "trkalb00K0016",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 17",
+   "track_number": 17,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0016"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 197000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0017"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0017",
+   "id": "trkalb00K0017",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 18",
+   "track_number": 18,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0017"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 198000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0018"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0018",
+   "id": "trkalb00K0018",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 19",
+   "track_number": 19,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0018"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 199000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0019"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0019",
+   "id": "trkalb00K0019",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 20",
+   "track_number": 20,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0019"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 200000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0020"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0020",
+   "id": "trkalb00K0020",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 21",
+   "track_number": 21,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0020"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 201000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0021"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0021",
+   "id": "trkalb00K0021",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 22",
+   "track_number": 22,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0021"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 202000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0022"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0022",
+   "id": "trkalb00K0022",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 23",
+   "track_number": 23,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0022"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 203000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0023"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0023",
+   "id": "trkalb00K0023",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 24",
+   "track_number": 24,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0023"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 204000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0024"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0024",
+   "id": "trkalb00K0024",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 25",
+   "track_number": 25,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0024"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 205000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0025"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0025",
+   "id": "trkalb00K0025",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 26",
+   "track_number": 26,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0025"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 206000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0026"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0026",
+   "id": "trkalb00K0026",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 27",
+   "track_number": 27,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0026"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 207000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0027"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0027",
+   "id": "trkalb00K0027",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 28",
+   "track_number": 28,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0027"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 208000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0028"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0028",
+   "id": "trkalb00K0028",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 29",
+   "track_number": 29,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0028"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 209000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0029"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0029",
+   "id": "trkalb00K0029",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 30",
+   "track_number": 30,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0029"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 210000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0030"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0030",
+   "id": "trkalb00K0030",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 31",
+   "track_number": 31,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0030"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 211000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0031"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0031",
+   "id": "trkalb00K0031",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 32",
+   "track_number": 32,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0031"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 212000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0032"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0032",
+   "id": "trkalb00K0032",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 33",
+   "track_number": 33,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0032"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 213000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0033"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0033",
+   "id": "trkalb00K0033",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 34",
+   "track_number": 34,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0033"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 214000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0034"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0034",
+   "id": "trkalb00K0034",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 35",
+   "track_number": 35,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0034"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 215000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0035"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0035",
+   "id": "trkalb00K0035",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 36",
+   "track_number": 36,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0035"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 216000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0036"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0036",
+   "id": "trkalb00K0036",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 37",
+   "track_number": 37,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0036"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 217000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0037"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0037",
+   "id": "trkalb00K0037",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 38",
+   "track_number": 38,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0037"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 218000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0038"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0038",
+   "id": "trkalb00K0038",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 39",
+   "track_number": 39,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0038"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 219000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0039"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0039",
+   "id": "trkalb00K0039",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 40",
+   "track_number": 40,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0039"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 220000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0040"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0040",
+   "id": "trkalb00K0040",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 41",
+   "track_number": 41,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0040"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 221000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0041"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0041",
+   "id": "trkalb00K0041",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 42",
+   "track_number": 42,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0041"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 222000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0042"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0042",
+   "id": "trkalb00K0042",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 43",
+   "track_number": 43,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0042"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 223000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0043"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0043",
+   "id": "trkalb00K0043",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 44",
+   "track_number": 44,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0043"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 224000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0044"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0044",
+   "id": "trkalb00K0044",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 45",
+   "track_number": 45,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0044"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 225000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0045"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0045",
+   "id": "trkalb00K0045",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 46",
+   "track_number": 46,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0045"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 226000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0046"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0046",
+   "id": "trkalb00K0046",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 47",
+   "track_number": 47,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0046"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 227000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0047"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0047",
+   "id": "trkalb00K0047",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 48",
+   "track_number": 48,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0047"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 228000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0048"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0048",
+   "id": "trkalb00K0048",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 49",
+   "track_number": 49,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0048"
+  },
+  {
+   "artists": [
+    {
+     "external_urls": {
+      "spotify": "https://open.spotify.com/artist/2aBcDeFgHiJkLmNoPqRsTu"
+     },
+     "href": "https://api.spotify.com/v1/artists/2aBcDeFgHiJkLmNoPqRsTu",
+     "id": "2aBcDeFgHiJkLmNoPqRsTu",
+     "name": "Der kleine Drache Kokosnuss",
+     "type": "artist",
+     "uri": "spotify:artist:2aBcDeFgHiJkLmNoPqRsTu"
+    }
+   ],
+   "disc_number": 1,
+   "duration_ms": 229000,
+   "explicit": false,
+   "external_urls": {
+    "spotify": "https://open.spotify.com/track/trkalb00K0049"
+   },
+   "href": "https://api.spotify.com/v1/tracks/trkalb00K0049",
+   "id": "trkalb00K0049",
+   "is_local": false,
+   "is_playable": true,
+   "name": "Kapitel 50",
+   "track_number": 50,
+   "type": "track",
+   "uri": "spotify:track:trkalb00K0049"
+  }
+ ],
+ "limit": 50,
+ "next": "https://api.spotify.com/v1/albums/alb00KokosnussXyzAbc/tracks?offset=50&limit=50&market=DE",
+ "offset": 0,
+ "previous": null,
+ "total": 53
+}

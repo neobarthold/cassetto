@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cassetto Einschlafhörbuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@800;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Gleiche Sprache wie docs/konzept.html und docs/aufstehlicht.html */
+:root{
+  --bg:#f6f4f9; --surface:#ffffff; --fg:#1c1826; --muted:#625c70; --line:#e2dcea; --accent:#8a3fd6; --accent-soft:#f0e6fb;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#a85a00; --warn-soft:#fbefdc; --bad:#b4233a; --bad-soft:#fbe4e8;
+  --f-head:"Nunito", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-text:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --red:#ff2d2d; --green:#22e36b; --dev:#0f0e12; --dev-raised:#1d1b22; --dev-elev:#2a2731; --dev-dim:#a3a0ac; --dev-acc:#bd65fc; --dev-off:#4a4752;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131118; --surface:#1d1a23; --fg:#eeeaf4; --muted:#a59eb1; --line:#2f2a39; --accent:#c48cff; --accent-soft:#2b2238;
+  --ok:#55c98a; --ok-soft:#173225; --warn:#f0a94a; --warn-soft:#3a2a12; --bad:#ff7b8f; --bad-soft:#3b1a21; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131118; --surface:#1d1a23; --fg:#eeeaf4; --muted:#a59eb1; --line:#2f2a39; --accent:#c48cff; --accent-soft:#2b2238;
+  --ok:#55c98a; --ok-soft:#173225; --warn:#f0a94a; --warn-soft:#3a2a12; --bad:#ff7b8f; --bad-soft:#3b1a21; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 72px}
+.doc{max-width:960px;margin:0 auto;display:grid;gap:48px}
+section{display:grid;gap:14px;min-width:0}
+h1,h2,h3{font-family:var(--f-head);font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:clamp(22px,3.2vw,27px);display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;font-weight:500;color:var(--accent)}
+h3{font-size:17px;font-weight:800}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:20px;max-width:74ch;display:grid;gap:4px}
+code{font-family:var(--f-mono);font-size:.86em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--fg)}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-head);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:17px;color:var(--muted)}
+.head{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.callout{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 16px;max-width:none}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout.acc{border-color:var(--accent);background:var(--accent-soft)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.acc{background:var(--accent-soft);color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media (max-width:720px){.two{grid-template-columns:1fr}}
+
+/* ---------- Zeitleiste ---------- */
+.tl{display:grid;gap:8px}
+.tl-bar,.tl-ticks{display:grid;grid-template-columns:1.2fr 2fr .5fr 6fr 1.2fr 1.6fr}
+.tl-bar{height:56px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.tl-bar>div{display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:900;font-size:13px;color:#fff;text-align:center;padding:0 6px;line-height:1.15}
+.tl-day{background:var(--surface);color:var(--muted)!important}
+.tl-red{background:linear-gradient(to top,#5a0f12,#2a0708)}
+.tl-book{background:linear-gradient(to top,#5a0f12,#2a0708);box-shadow:inset 0 -10px 0 var(--dev-acc)}
+.tl-fade{background:linear-gradient(90deg,#3d0c14,#2a0708);box-shadow:inset 0 -10px 0 color-mix(in srgb,var(--dev-acc) 40%,transparent)}
+.tl-green{background:linear-gradient(to top,#0f6b34,#08331a)}
+.tl-ticks{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tl-ticks span{border-left:1px solid var(--line);padding-left:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+
+/* ---------- Gerät (Mockup 1280×720 skaliert, 1 cqw = 12,8 px) ---------- */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px}
+.screens.one{grid-template-columns:1fr}
+.scr{display:grid;gap:8px;align-content:start}
+.scr p{font-size:14px;color:var(--muted)}
+.big{position:relative;aspect-ratio:16/9;background:var(--dev);border-radius:14px;border:6px solid #26232c;overflow:hidden;color:#fff;font-family:var(--f-head);container-type:inline-size}
+.big .t{position:absolute;left:12.4%;top:3.4%;font-size:4.4cqw;font-weight:900;line-height:9cqw}
+.big .rb{position:absolute;top:1.9%;width:7.2cqw;height:7.2cqw;border-radius:50%;background:var(--dev-raised);display:grid;place-items:center;font-size:3.2cqw;color:var(--dev-dim)}
+.big .rb.l{left:3.4%} .big .rb.r{right:3.4%}
+.big svg{display:block}
+/* Aufstehlicht-Seite (wie settings.slint Seite 7) */
+.tc{position:absolute;top:18.3%;width:45.6%;height:27%;background:var(--dev-raised);border-radius:2.8cqw;padding:1.6cqw 2.4cqw}
+.tc small{display:block;font-size:2cqw;color:var(--dev-dim);font-weight:800}
+.tc b{display:block;font-size:8.4cqw;line-height:1;margin-top:1cqw;font-variant-numeric:tabular-nums}
+.tc .pm{position:absolute;right:2.4cqw;bottom:2cqw;display:flex;gap:1.2cqw}
+.tc .pm span{width:6cqw;height:6cqw;border-radius:50%;background:var(--dev-elev);display:grid;place-items:center;font-size:3.4cqw}
+.wt{position:absolute;top:48.9%;width:45.6%;height:18.3%;background:var(--dev-raised);border-radius:2.8cqw;padding:1.6cqw 2.4cqw;display:flex;justify-content:space-between;align-items:center}
+.wt b{display:block;font-size:2.8cqw} .wt small{display:block;font-size:1.9cqw;color:var(--dev-dim);font-weight:800}
+.tog{width:7.2cqw;height:4cqw;border-radius:99px;background:var(--dev-acc);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:.5cqw;top:.5cqw;width:3cqw;height:3cqw;border-radius:50%;background:#fff}
+.go{position:absolute;left:3.4%;top:70%;width:45.6%;height:18.3%;background:var(--dev-acc);border-radius:2.8cqw;display:flex;align-items:center;gap:2cqw;padding:0 2.4cqw}
+.go b{display:block;font-size:2.7cqw} .go small{display:block;font-size:1.85cqw;font-weight:800;opacity:.92}
+.st{position:absolute;right:3.4%;top:70.5%;width:45.6%;font-size:2.35cqw;font-weight:900;line-height:1.25}
+.st small{display:block;margin-top:1.4cqw;font-size:1.6cqw;color:var(--dev-dim);font-weight:800}
+/* Gute-Nacht-Start */
+.shelf{position:absolute;left:3.4%;right:0;top:19.5%;display:flex;gap:1.6cqw;overflow:hidden}
+.tile{flex:none;width:18.4cqw;display:grid;gap:.8cqw}
+.cov{width:18.4cqw;height:18.4cqw;border-radius:2.2cqw;position:relative;display:grid;place-items:center;overflow:hidden}
+.cov .ttl{position:absolute;left:1.4cqw;right:1.4cqw;bottom:1.2cqw;font-size:1.9cqw;line-height:1.1;text-shadow:0 .2cqw 1cqw rgba(0,0,0,.5)}
+.cov.sel{outline:.55cqw solid var(--dev-acc);outline-offset:.55cqw}
+.cov .ck{position:absolute;right:1cqw;top:1cqw;width:4.2cqw;height:4.2cqw;border-radius:50%;background:var(--dev-acc);display:grid;place-items:center}
+.cov .bar{position:absolute;left:0;right:0;bottom:0;height:.8cqw;background:rgba(0,0,0,.45)} .cov .bar i{display:block;height:100%;background:#fff}
+.tile small{font-size:1.65cqw;color:var(--dev-dim);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.none{background:var(--dev-raised);border:.3cqw dashed #3a3642}
+.chips{position:absolute;left:3.4%;bottom:6%;display:grid;gap:1.2cqw}
+.chips>small{font-size:1.9cqw;color:var(--dev-dim);font-weight:800}
+.chips div{display:flex;gap:1.1cqw}
+.chips span{min-width:8.4cqw;height:7.2cqw;padding:0 1.8cqw;border-radius:3.6cqw;background:var(--dev-raised);display:grid;place-items:center;font-size:2.5cqw;font-weight:900}
+.chips span.on{background:#fff;color:var(--dev)}
+.chips span em{font-style:normal;font-size:1.5cqw;display:block;margin-top:-.6cqw;color:var(--dev-dim)}
+.chips span.on em{color:#555}
+.night-go{position:absolute;right:3.4%;bottom:6%;width:33cqw;height:10.3cqw;border-radius:5.2cqw;background:var(--dev-acc);display:flex;align-items:center;justify-content:center;gap:1.6cqw;font-size:3.2cqw;font-weight:900}
+/* Rot */
+.night{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--red) 58%,#000) 0,color-mix(in srgb,var(--red) 22%,#000) 15%,#000 32%)}
+.night.dim{background:#000}
+.hint{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:1.4cqw;text-align:center}
+.hint b{font-size:5.2cqw;color:#c25a5a} .hint span{font-size:2.6cqw;color:#8a4a4a;font-weight:800}
+.mp{position:absolute;left:50%;transform:translateX(-50%);bottom:7%;display:flex;align-items:center;gap:1.8cqw;background:#1a0b0d;border-radius:4cqw;padding:1.2cqw 1.6cqw 1.2cqw 1.2cqw;color:#c25a5a;white-space:nowrap}
+.mp .mc{width:6.2cqw;height:6.2cqw;border-radius:1.4cqw;filter:saturate(.25) brightness(.45) sepia(.6) hue-rotate(-30deg)}
+.mp b{display:block;font-size:2.2cqw} .mp small{display:block;font-size:1.7cqw;color:#8a4a4a;font-weight:800}
+.mp .k{width:6.6cqw;height:6.6cqw;border-radius:50%;background:#2b1013;display:grid;place-items:center;flex:none}
+.mp .vol{display:flex;gap:.5cqw;align-items:flex-end;height:3cqw} .mp .vol i{width:.9cqw;background:#c25a5a;border-radius:.3cqw} .mp .vol i.o{background:#3d1a1d}
+/* Cover-Farben (Platzhalter) */
+.c1{background:linear-gradient(160deg,#3a4bb8,#15183f)} .c2{background:linear-gradient(160deg,#2f8a7a,#0e2d2a)}
+.c3{background:linear-gradient(160deg,#c07a2d,#3d1f0b)} .c4{background:linear-gradient(160deg,#8a3fd6,#2a0f45)}
+.c5{background:linear-gradient(160deg,#c24a7a,#3a0f22)}
+
+/* ---------- Handy (Eltern-App, Farben aus crates/cassetto-web/assets/app.css) ---------- */
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;align-items:start}
+.ph{display:grid;gap:8px;align-content:start}
+.ph>p{font-size:14px;color:var(--muted)}
+.phone{border:8px solid #26232c;border-radius:34px;background:#f2f0f6;color:#1c1826;font-family:var(--f-text);font-size:13px;overflow:hidden;display:flex;flex-direction:column;min-height:520px;position:relative}
+.phead{background:#fff;border-bottom:1px solid #e1dcea;padding:16px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end}
+.phead small{display:block;font-size:11px;color:#655f73} .phead strong{font-family:var(--f-head);font-weight:900;font-size:20px;line-height:1.1}
+.phead .on{font-size:11px;font-weight:600;color:#1f8a4c}
+.pbody{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#fff;border:1px solid #e1dcea}
+.prow.sleep{background:linear-gradient(120deg,#2a1f4a,#16122a);border-color:#2a1f4a;color:#fff}
+.prow.sleep .tx span{color:#bfb6d8}
+.av{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-family:var(--f-head);font-weight:900;color:#fff;font-size:15px}
+.tx{flex:1;min-width:0} .tx b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span{display:block;font-size:11px;color:#655f73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grip{color:#9a93a8;letter-spacing:-2px;font-size:15px;padding:0 2px}
+.chev{color:#9a93a8;font-size:16px}
+.pbtn{height:30px;padding:0 12px;border-radius:15px;background:#8a3fd6;color:#fff;font-weight:600;font-size:12px;display:inline-grid;place-items:center;white-space:nowrap}
+.pbtn.ghost{background:#efe4fb;color:#8a3fd6} .pbtn.block{height:38px;border-radius:12px;width:100%}
+.pbtn.danger{background:#fbe5e9;color:#c2324a}
+.sec{font-family:var(--f-head);font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#655f73;margin:6px 4px 0}
+.pc{background:#fff;border:1px solid #e1dcea;border-radius:16px;padding:12px;display:grid;gap:9px}
+.pc h4{margin:0;font-family:var(--f-head);font-weight:900;font-size:16px}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pr small{display:block;color:#655f73;font-size:11px;line-height:1.35}
+.sg{display:flex;padding:3px;border-radius:11px;background:#e1dcea;gap:3px}
+.sg span{flex:1;height:28px;border-radius:8px;font-size:12px;font-weight:600;color:#655f73;display:grid;place-items:center}
+.sg span.on{background:#fff;color:#1c1826;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ptog{width:40px;height:23px;border-radius:99px;background:#8a3fd6;position:relative;flex:none}
+.ptog::after{content:"";position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff}
+.ptog.off{background:#d6d1df}.ptog.off::after{right:auto;left:3px}
+.pick{display:flex;align-items:center;gap:9px;border:1px solid #e1dcea;border-radius:12px;padding:6px}
+.pick .av{width:36px;height:36px;border-radius:10px}
+.sub{font-size:11px;color:#655f73;text-align:center}
+.tabs{display:flex;border-top:1px solid #e1dcea;background:#fff}
+.tabs span{flex:1;text-align:center;padding:8px 0 12px;font-size:11px;font-weight:600;color:#655f73}
+.tabs span.on{color:#8a3fd6}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:62px;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(20,0,40,.25);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.sheet::before{content:"";width:36px;height:4px;border-radius:2px;background:#d6d1df;margin:0 auto 2px}
+.scrim{position:absolute;inset:0;background:rgba(20,10,30,.35)}
+.search{height:34px;border-radius:11px;background:#f2f0f6;display:flex;align-items:center;padding:0 10px;color:#655f73;font-size:12px}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid #d6d1df;flex:none}
+.chk.on{background:#8a3fd6;border-color:#8a3fd6;position:relative}
+.chk.on::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.prog{height:3px;border-radius:2px;background:#e1dcea;margin-top:4px} .prog i{display:block;height:100%;border-radius:2px;background:#8a3fd6}
+
+/* ---------- Plan ---------- */
+.plan{display:grid;gap:10px;counter-reset:p}
+.step{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.step::before{counter-increment:p;content:counter(p);width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--f-head);font-weight:900;display:grid;place-items:center}
+.q{display:grid;gap:10px}
+.q .card b{font-family:var(--f-head);font-weight:900}
+</style></head>
+<body><main class="doc">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="nobook" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6.5c2.5-1.3 5.5-1.3 8 .5 2.5-1.8 5.5-1.8 8-.5v12c-2.5-1.3-5.5-1.3-8 .5-2.5-1.8-5.5-1.8-8-.5zM12 7v12M3 3l18 18"/></symbol>
+</svg>
+
+<header class="head">
+  <div class="eyebrow">Cassetto · Konzept · baut auf dem Aufstehlicht auf</div>
+  <h1>Einschlafhörbuch</h1>
+  <p class="lead">Wer abends das Aufstehlicht startet, wählt gleich mit, ob dazu ein ruhiges Hörbuch läuft und wann es
+  leise ausgeht. Die Hörbücher kommen aus einer eigenen Liste, die die Eltern in der Eltern-App pflegen.</p>
+</header>
+
+<!-- 0 -->
+<section>
+  <div class="callout">
+    <b>Heute geht das nicht.</b> Im Rot gibt es keine Startseite und keine neue Wiedergabe: Jeder Start wird abgewiesen
+    (<code>wakelight.rs</code>, Logzeile <code>AUFSTEHLICHT Rot: … abgewiesen</code>). Nur eine Folge, die schon vor dem Rot
+    lief, spielt bis zur Auto-Pause oder zum Folgenende weiter. Sie lässt sich im Rot pausieren, aber nicht wieder starten,
+    und „Jetzt starten“ schließt die Einstellungen ohne Frage nach einer Geschichte.
+  </div>
+</section>
+
+<!-- 1 -->
+<section>
+  <h2><span class="n">01</span>Ein Abend mit Einschlafhörbuch</h2>
+  <p>Beispiel: Eltern drücken um 19:30 „Jetzt starten“, wählen „Mondbär“ und „Stopp nach 30 Min“. Aufstehzeit 07:00, 1 h Grün.</p>
+  <div class="tl">
+    <div class="tl-bar">
+      <div class="tl-day">Tag</div>
+      <div class="tl-book">Rot + Hörbuch</div>
+      <div class="tl-fade">leiser</div>
+      <div class="tl-red">Rot · noch schlafen</div>
+      <div class="tl-green">Grün</div>
+      <div class="tl-day">wie heute</div>
+    </div>
+    <div class="tl-ticks"><span>19:00</span><span>19:30 · Start</span><span></span><span>20:00 · Stopp</span><span>07:00</span><span>08:00</span></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--dev-acc)"></i>Hörbuch läuft</span><span><i style="background:color-mix(in srgb,var(--dev-acc) 40%,transparent)"></i>wird in 60 s leiser</span><span><i style="background:#3d0c14"></i>Rot-Licht</span></div>
+  <ul>
+    <li><b>Ein Knopf, ein Abend:</b> Rot und Hörbuch starten zusammen. Licht und Sperre bleiben wie heute; das Hörbuch ist die einzige Ausnahme von „keine Wiedergabe im Rot“.</li>
+    <li><b>Ende ohne Ruck:</b> In der letzten Minute wird es stufenweise leiser, dann Pause. Danach ist für diese Nacht Schluss.</li>
+    <li><b>Nächster Abend:</b> Das Hörbuch steht dort, wo es aufgehört hat, aber am Anfang dieses Kapitels. Wer eingeschlafen ist, hat den Rest nicht gehört.</li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="n">02</span>Am Gerät: starten</h2>
+  <p>Die Aufstehlicht-Seite bleibt, wie sie ist. „Jetzt starten“ schließt die Einstellungen nicht mehr sofort, sondern
+  öffnet eine Seite „Gute Nacht“. Dort wählen die Eltern das Hörbuch und den Stopp, dann kommt Rot.</p>
+  <div class="screens">
+    <div class="scr">
+      <div class="big">
+        <div class="rb l">‹</div><div class="t">Aufstehlicht</div><div class="rb r">✕</div>
+        <div class="tc" style="left:3.4%"><small>Wochentags · Mo–Fr</small><b>07:00</b><div class="pm"><span>−</span><span>+</span></div></div>
+        <div class="tc" style="right:3.4%"><small>Wochenende · Sa, So</small><b>08:00</b><div class="pm"><span>−</span><span>+</span></div></div>
+        <div class="wt" style="left:3.4%"><div><b>Aufstehlicht</b><small>An</small></div><div class="tog"></div></div>
+        <div class="wt" style="right:3.4%"><div><b>Heute aus</b><small>nur für morgen früh</small></div></div>
+        <div class="go"><svg width="42" height="42" style="width:4.4cqw;height:4.4cqw"><use href="#moon"/></svg><div><b>Jetzt starten …</b><small>Mondbär · Stopp nach 30 Min</small></div></div>
+        <div class="st">An · Rot ab Start<small>Vorlauf und Grün-Dauer in der Eltern-App · Aussehen im Lichtlabor</small></div>
+      </div>
+      <p><b>Aufstehlicht-Seite:</b> nur der Start-Knopf ändert sich. Titel mit „…“ (es folgt eine Wahl), darunter die zuletzt gewählte Kombination.</p>
+    </div>
+    <div class="scr">
+      <div class="big">
+        <div class="rb l">‹</div><div class="t">Gute Nacht</div><div class="rb r">✕</div>
+        <div class="shelf">
+          <div class="tile"><div class="cov none"><svg style="width:7cqw;height:7cqw;color:var(--dev-dim)"><use href="#nobook"/></svg></div><small>Ohne Hörbuch</small></div>
+          <div class="tile"><div class="cov c1 sel"><span class="ttl">Mondbär</span><div class="ck"><svg style="width:2.6cqw;height:2.6cqw"><use href="#check"/></svg></div><div class="bar"><i style="width:42%"></i></div></div><small>Weiter bei Kapitel 4</small></div>
+          <div class="tile"><div class="cov c2"><span class="ttl">Leise Waldgeschichten</span></div><small>38 Min</small></div>
+          <div class="tile"><div class="cov c3"><span class="ttl">Traumreise ans Meer</span></div><small>25 Min</small></div>
+          <div class="tile"><div class="cov c4"><span class="ttl">Sternenschiff</span></div><small>1 Std 10 Min</small></div>
+        </div>
+        <div class="chips"><small>Stopp nach</small>
+          <div><span>15</span><span class="on">30</span><span>45</span><span>60</span><span style="font-size:2.1cqw">Kapitel-<br>ende</span></div>
+        </div>
+        <div class="night-go"><svg style="width:4cqw;height:4cqw"><use href="#moon"/></svg>Rot starten</div>
+      </div>
+      <p><b>Gute Nacht:</b> Liste aus der Eltern-App, waagerecht wischbar. Vorausgewählt ist die Wahl vom letzten Abend. „Rot starten“ startet Licht und Hörbuch und schließt die Einstellungen.</p>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Element</th><th>Verhalten</th></tr>
+    <tr><td>„Ohne Hörbuch“</td><td>Gerät seit 2026-12: eigener Knopf „Ohne Hörbuch“ auf der Seite Aufstehlicht (startet sofort), „Mit Hörbuch …“ öffnet „Gute Nacht“ nur mit Hörbüchern. Ursprünglicher Entwurf: Immer ganz vorn. Ist die Liste leer, ist es die einzige Kachel, mit Hinweis „Einschlafhörbücher in der Eltern-App hinzufügen“; der Stopp ist dann ausgegraut.</td></tr>
+    <tr><td>Hörbuch-Kachel</td><td>Cover in Folgen-Kachelgröße (236 px). Darunter „Weiter bei Kapitel N“ oder die Dauer. Antippen wählt nur, spielt nichts an.</td></tr>
+    <tr><td>Stopp nach</td><td>15 · 30 · 45 · 60 Min · „Hörbuchende“ (spielt das gewählte Hörbuch ganz, immer von vorn; bis 2026-12 „Kapitelende“). Standard 30. Kein „nie“: Spätestens das Ende des Hörbuchs oder die Aufstehzeit stoppt.</td></tr>
+    <tr><td>Rot starten</td><td>Wie bisher „Jetzt starten“ (<code>wake_start</code>), plus Hörbuch an der gespeicherten Stelle in Lautstärkestufe 1. Eine laufende Folge wird vorher angehalten (Hörstand gespeichert). Merkt Hörbuch und Stopp für den nächsten Abend.</td></tr>
+    <tr><td>‹ Zurück</td><td>Zurück zur Aufstehlicht-Seite, nichts gestartet.</td></tr>
+  </table></div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="n">03</span>Am Gerät: im Rot</h2>
+  <p>Im Rot ändert sich nichts gegenüber heute, außer dass das Hörbuch läuft. Das Kind bedient nichts: kein Pause,
+  keine Lautstärke, kein Wechsel. Eingreifen können nur die Eltern über die Eltern-App (oder im Rot irgendwo 5 s halten: Morgen aus).</p>
+  <div class="screens">
+    <div class="scr">
+      <div class="big"><div class="night"></div></div>
+      <p><b>Licht:</b> wie heute (Standard roter Mond). Kein Hinweis auf das Hörbuch, damit nichts hell wird.</p>
+    </div>
+    <div class="scr">
+      <div class="big"><div class="night dim"></div>
+        <div class="hint"><b>Noch schlafen</b><span>Aufstehen ab 07:00</span></div>
+      </div>
+      <p><b>Antippen:</b> derselbe Hinweis wie heute, nach 10 s wieder Licht. Das Hörbuch läuft dabei ungestört weiter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="n">04</span>Regeln für den Stopp</h2>
+  <div class="tbl"><table>
+    <tr><th>Fall</th><th>Was passiert</th><th>Warum</th></tr>
+    <tr><td>Stopp-Zeit erreicht</td><td>60 s in 6 Stufen leiser (amixer im Audio-Thread), dann Pause, Lautstärke zurück auf die Stufe, Hörstand an den Anfang des Kapitels.</td><td>Kein harter Schnitt beim Einschlafen.</td></tr>
+    <tr><td>Eltern stoppen in der Eltern-App</td><td>„Hörbuch jetzt stoppen“: Ausblenden wie oben, für diese Nacht aus. Rot läuft weiter.</td><td>Einziger Eingriff während der Nacht.</td></tr>
+    <tr><td>Hörbuch zu Ende</td><td>Stopp wie oben, gilt als gehört. Kein nächstes Hörbuch.</td><td>Wie Folgenende heute.</td></tr>
+    <tr><td>Aufstehzeit (Übergang)</td><td>Läuft es noch, Stopp mit Ausblenden.</td><td>Bei „Hörbuchende“ mit langem Hörbuch bzw. sehr frühem Start denkbar.</td></tr>
+    <tr><td>„Start zurücknehmen“, „Heute aus“, Aufstehlicht aus</td><td>Hörbuch sofort pausiert (ohne Ausblenden).</td><td>Gehört zum Start.</td></tr>
+    <tr><td>Auto-Pause</td><td>Gilt für das Einschlafhörbuch nicht; der Stopp ersetzt sie.</td><td>Zwei Timer verwirren.</td></tr>
+    <tr><td>Neustart der App im Rot</td><td>Hörbuch bleibt pausiert, Stopp gilt als erreicht.</td><td>Nach einem Absturz nicht plötzlich laut.</td></tr>
+  </table></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="n">05</span>Eltern-App</h2>
+  <p>Die Liste der Einschlafhörbücher steht ganz oben im Tab „Figuren“ als eigene Zeile. Auf der Startseite des Geräts
+  erscheinen sie nicht: Sie sind fürs Bett, nicht für den Nachmittag.</p>
+  <div class="phones">
+    <div class="ph">
+      <div class="phone">
+        <div class="phead"><div><small>Cassetto</small><strong>Figuren</strong></div><span class="on">● verbunden</span></div>
+        <div class="pbody">
+          <div class="prow sleep"><div class="av" style="background:#3a2f66"><svg width="20" height="20"><use href="#moon"/></svg></div><div class="tx"><b>Einschlafhörbücher</b><span>4 Hörbücher · nur abends</span></div><span class="chev" style="color:#bfb6d8">›</span></div>
+          <div class="sec">Auf der Startseite</div>
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c5">B</div><div class="tx"><b>Bibi</b><span>230 Folgen · 41 gehört</span></div><span class="chev">›</span></div>
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c2">K</div><div class="tx"><b>Kokos</b><span>34 Folgen · 12 gehört</span></div><span class="chev">›</span></div>
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c3">P</div><div class="tx"><b>Pumuckel</b><span>88 Folgen · 3 gehört</span></div><span class="chev">›</span></div>
+        </div>
+        <div class="tabs"><span class="on">Figuren</span><span>Suchen</span><span>Gerät</span></div>
+      </div>
+      <p><b>Figuren:</b> eigene Zeile oben, dunkel abgesetzt, nicht verschiebbar.</p>
+    </div>
+    <div class="ph">
+      <div class="phone">
+        <div class="phead"><div><small>‹ Figuren</small><strong>Einschlafhörbücher</strong></div></div>
+        <div class="pbody">
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c1"></div><div class="tx"><b>Mondbär</b><span>8 Kapitel · 52 Min · Kapitel 4</span><div class="prog"><i style="width:42%"></i></div></div><span class="pill acc" style="font-size:10px">zuletzt</span></div>
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c2"></div><div class="tx"><b>Leise Waldgeschichten</b><span>12 Kapitel · 38 Min · aus „Kokos“</span></div></div>
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c3"></div><div class="tx"><b>Traumreise ans Meer</b><span>5 Kapitel · 25 Min · gehört</span></div></div>
+          <div class="prow"><span class="grip">⋮⋮</span><div class="av c4"></div><div class="tx"><b>Sternenschiff</b><span>14 Kapitel · 1 Std 10 Min</span></div></div>
+          <span class="pbtn block">+ Hörbuch hinzufügen</span>
+          <p class="sub">Reihenfolge = Reihenfolge am Gerät. Wischen nach links: entfernen (die Folge bleibt bei ihrer Figur).</p>
+        </div>
+        <div class="tabs"><span class="on">Figuren</span><span>Suchen</span><span>Gerät</span></div>
+      </div>
+      <p><b>Liste:</b> sortieren per Griff, entfernen per Wischen, Stand je Hörbuch.</p>
+    </div>
+    <div class="ph">
+      <div class="phone">
+        <div class="phead"><div><small>‹ Figuren</small><strong>Einschlafhörbücher</strong></div></div>
+        <div class="pbody"></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="pr"><b style="font-family:var(--f-head);font-size:16px">Hörbuch hinzufügen</b><span style="color:#655f73">✕</span></div>
+          <div class="sg"><span class="on">Spotify</span><span>Aus der Bibliothek</span></div>
+          <div class="search">🔍&nbsp; einschlafen</div>
+          <div class="prow"><div class="av c1"></div><div class="tx"><b>Mondbär – Gute-Nacht-Geschichten</b><span>Album · 8 Titel · 52 Min</span></div><span class="pill ok">drin</span></div>
+          <div class="prow"><div class="av c5"></div><div class="tx"><b>Schlaf gut, kleiner Fuchs</b><span>Album · 6 Titel · 41 Min</span></div><span class="pbtn">+</span></div>
+          <div class="prow"><div class="av c4"></div><div class="tx"><b>Sternenschiff</b><span>Hörbuch · 14 Kapitel</span></div><span class="pill ok">drin</span></div>
+          <div class="prow"><div class="av c2"></div><div class="tx"><b>Meditation für Kinder</b><span>Album · 10 Titel · 35 Min</span></div><span class="pbtn">+</span></div>
+          <p class="sub">„Aus der Bibliothek“: Figur wählen, dann Folgen anhaken.</p>
+        </div>
+      </div>
+      <p><b>Hinzufügen:</b> Spotify-Suche nach Alben und Hörbüchern, oder eine Folge einer vorhandenen Figur.</p>
+    </div>
+    <div class="ph">
+      <div class="phone">
+        <div class="phead"><div><small>Cassetto</small><strong>Gerät</strong></div><span class="on">● verbunden</span></div>
+        <div class="pbody">
+          <div class="pc">
+            <div class="pr"><h4>Aufstehlicht</h4><div class="ptog"></div></div>
+            <div class="pr"><div><b style="font-weight:600">An · Rot ab Start</b><small>Aufstehen Mo–Fr 07:00 · Sa, So 08:00</small></div></div>
+            <div class="sec" style="margin:0">Heute Abend</div>
+            <div class="pick"><div class="av c1"></div><div class="tx"><b>Mondbär</b><span>Weiter bei Kapitel 4</span></div><span class="chev">▾</span></div>
+            <div class="sg"><span>15</span><span class="on">30</span><span>45</span><span>60</span><span>Kapitel</span></div>
+            <span class="pbtn block">🌙 Jetzt starten</span>
+            <p class="sub">Rot bis 07:00, dann Grün · Hörbuch stoppt um 20:00</p>
+          </div>
+          <div class="pc">
+            <div class="sec" style="margin:0">Läuft gerade</div>
+            <div class="pick"><div class="av c1"></div><div class="tx"><b>Mondbär</b><span>Stopp um 20:00 · noch 23 Min</span></div></div>
+            <span class="pbtn block danger">Hörbuch jetzt stoppen</span>
+          </div>
+        </div>
+        </div>
+        <div class="tabs"><span>Figuren</span><span>Suchen</span><span class="on">Gerät</span></div>
+      </div>
+      <p><b>Gerät → Aufstehlicht:</b> derselbe Start wie am Gerät, vom Sofa aus. Der Ton beginnt sofort, das Rot, sobald die Einstellungen am Gerät zu sind. Läuft ein Hörbuch, zeigt eine zweite Karte Rest und „Jetzt stoppen“ (unten nur als Vorschau beider Zustände).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2><span class="n">06</span>Woher die Hörbücher kommen</h2>
+  <div class="two">
+    <div class="card"><h3>Neu von Spotify</h3>
+      <p>Import wie bei Figuren (Kapitel, Cover 236/262/480), aber in eine versteckte Figur <code>Einschlafen</code>
+      (<code>characters.kind = 'sleep'</code>). Sie steht nie auf der Startseite und nie in der Figurenliste. Kein Filter
+      „Lieder-Alben weglassen“: Einschlafmusik und Lesungen sind hier gewollt. Kein „Neue Folgen automatisch“.</p>
+    </div>
+    <div class="card"><h3>Aus der Bibliothek</h3>
+      <p>Verweis auf eine vorhandene Folge (z. B. eine ruhige Folge von „Kokos“). Die Folge bleibt bei ihrer Figur und
+      teilt den Hörstand mit ihr. Wird die Figur gelöscht, fällt der Eintrag mit weg (<code>ON DELETE CASCADE</code>).</p>
+    </div>
+  </div>
+  <div class="callout acc"><b>Spotify-Hörbücher</b> (<code>spotify:audiobook:</code>, Kapitel als <code>spotify:episode:</code>)
+  liefern Suche und Web-API getrennt von Alben. Ob Soloist sie spielt und ob sie im Markt DE ohne Hörbuch-Kontingent
+  laufen, ist am Gerät zu prüfen. Bis dahin nur Alben; die Suche zeigt Hörbücher erst, wenn das geklärt ist.</div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2><span class="n">07</span>Starten durch Aufstellen</h2>
+  <p>Tagsüber liegt der Cassetto mit dem Display nach oben. Abends stellen die Eltern ihn auf, Display nach vorn, damit das
+  Kind das Licht vom Bett aus sieht. Genau dieses Aufstellen startet die Nacht: dasselbe wie „Rot starten“, mit dem
+  Hörbuch und dem Stopp vom letzten Abend. Kein Weg in die Einstellungen mehr nötig.</p>
+  <svg viewBox="0 0 760 170" role="img" aria-label="Liegend: Display oben. Aufgestellt: Display nach vorn zum Bett." style="width:100%;max-width:760px;color:var(--fg)">
+    <g font-family="Inter, system-ui, sans-serif" font-size="14" fill="currentColor">
+      <!-- liegend -->
+      <rect x="40" y="100" width="190" height="36" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="2"/>
+      <rect x="52" y="94" width="166" height="7" rx="3" fill="var(--dev-acc)"/>
+      <line x1="135" y1="88" x2="135" y2="46" stroke="var(--dev-acc)" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="135" y="160" text-anchor="middle" font-weight="700">Tagsüber: liegend</text>
+      <text x="135" y="36" text-anchor="middle" fill="var(--muted)">Display nach oben</text>
+      <!-- Pfeil -->
+      <path d="M270 110 h90" stroke="var(--muted)" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+      <text x="315" y="96" text-anchor="middle" fill="var(--muted)">aufstellen</text>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <!-- aufgestellt -->
+      <rect x="420" y="40" width="36" height="96" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="2"/>
+      <rect x="455" y="52" width="7" height="72" rx="3" fill="var(--red)"/>
+      <line x1="470" y1="88" x2="600" y2="88" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="438" y="160" text-anchor="middle" font-weight="700">Abends: aufgestellt</text>
+      <text x="530" y="78" text-anchor="middle" fill="var(--muted)">Display nach vorn</text>
+      <!-- Bett -->
+      <rect x="610" y="96" width="120" height="26" rx="6" fill="var(--accent-soft)" stroke="currentColor" stroke-width="2"/>
+      <rect x="616" y="84" width="34" height="16" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="2"/>
+      <line x1="614" y1="122" x2="614" y2="136" stroke="currentColor" stroke-width="2"/><line x1="726" y1="122" x2="726" y2="136" stroke="currentColor" stroke-width="2"/>
+      <text x="670" y="160" text-anchor="middle" font-weight="700">Bett</text>
+    </g>
+  </svg>
+
+  <div class="callout"><b>Braucht Hardware.</b> Der Cassetto hat heute keinen Lagesensor (Pi 3B/3B+, Touchdisplay und WM8960-HAT
+  haben keinen). Nachrüsten: <b><a href="https://www.solde.red/333363.pdf">Soldered IIS2DULPX</a></b> (SOL-333363, 3,3 V, 8,60 €) an I2C-Bus 1
+  (GPIO 2/3, Adresse 0x18), am selben Bus wie der WM8960 (0x1a), fest im Gehäuse verklebt. Ein Kugel-Neigungsschalter
+  reicht nicht: Er meldet „gekippt“ auch beim Tragen und kennt kein „liegt ruhig“.</div>
+
+  <div class="tbl"><table>
+    <tr><th>Regel</th><th>Verhalten</th><th>Warum</th></tr>
+    <tr><td>Lage erkennen</td><td>Sensor mit 12,5 Hz im Low-Power-Modus. Nur frische Werte auswerten. Zeiten mit monotoner Uhr messen, bei Datenlücken die Ruheprüfung neu starten. „Aufgestellt“, wenn die Schwerkraft höchstens 25° von der gelernten Aufgestellt-Lage abweicht, „liegend“ ebenso zur Liegend-Lage; dazwischen bleibt die alte Lage (Hysterese).</td><td>Kein Flattern beim Hantieren.</td></tr>
+    <tr><td>Auslöser</td><td>Wechsel liegend → aufgestellt, danach <b>3 s ruhig</b> (Beschleunigung schwankt um höchstens 0,05 g). Nur der Wechsel zählt, nicht der Zustand.</td><td>Tragen, Schütteln, Umfallen lösen nichts aus. Wer den Cassetto schon aufgestellt hat, startet nicht beim Öffnen des Kipp-Fensters.</td></tr>
+    <tr><td>Was startet</td><td>Wie „Rot starten“: <code>wake_start</code> plus <code>PlaySleep</code> mit <code>sleep_episode</code> und <code>sleep_stop</code> vom letzten Mal (oder ohne Hörbuch, wenn zuletzt so gewählt). Alle Regeln aus 04 gelten.</td><td>Ein Ablauf, zwei Auslöser.</td></tr>
+    <tr><td>Kipp-Fenster</td><td>Nur ab „Aufstellen startet ab“ (Standard <b>18:00</b>, Eltern-App) <b>und</b> wenn <code>start_state()</code> <code>Ready</code> ist. Sonst nichts. In den 2 h vor dem Fenster zeigt das Gerät 5 s „Aufstellen startet ab 18:00“.</td><td>Starten geht heute schon 14 h vor der Aufstehzeit (<code>START_LEAD_MIN</code>); ein Kind, das den Cassetto nachmittags aufstellt, soll keine Nacht starten.</td></tr>
+    <tr><td>Schon gestartet</td><td>Rot läuft schon (Gerät, Eltern-App) → Aufstellen tut nichts.</td><td>Kein Doppelstart.</td></tr>
+    <tr><td>Einstellungen offen</td><td>Aufstellen tut nichts.</td><td>Wer auf „Gute Nacht“ wählt, startet mit dem Knopf.</td></tr>
+    <tr><td>Zurücklegen</td><td>Innerhalb von 10 s nach dem Start wieder liegend → wie „Start zurücknehmen“ (Hörbuch sofort pausiert). Später: nichts, auch morgens nicht.</td><td>Versehen lässt sich sofort rückgängig machen; ein umgestoßener Cassetto beendet die Nacht nicht.</td></tr>
+    <tr><td>Anderes Hörbuch heute</td><td>Vor dem Aufstellen in der Eltern-App unter „Heute Abend“ wählen (ohne zu starten) oder am Gerät „Jetzt starten …“.</td><td>Aufstellen nimmt immer die gemerkte Wahl.</td></tr>
+    <tr><td>Kein Sensor</td><td>Funktion unsichtbar: kein Schalter in der Eltern-App, Log <code>LAGE: kein Sensor an i2c-1/0x18</code>.</td><td>Cassettos ohne Umbau laufen wie bisher.</td></tr>
+  </table></div>
+
+  <div class="two">
+    <div class="card"><h3>Lage lernen</h3>
+      <p>Einmalig in der Eltern-App unter Gerät → Aufstehlicht: „Cassetto hinlegen“ → Weiter, „Cassetto aufstellen“ → Fertig.
+      Das Gerät speichert beide Schwerkraft-Richtungen. So ist egal, wie der Sensor eingeklebt ist und wie schräg der
+      Cassetto abends steht. Ohne gelernte Lage ist die Funktion aus.</p>
+    </div>
+    <div class="card"><h3>Eltern-App</h3>
+      <p>Auf der Karte Aufstehlicht: Schalter <b>„Starten durch Aufstellen“</b> (Standard an, sobald die Lage gelernt ist),
+      darunter „ab 18:00“ (− / + in 15-min-Schritten) und „Lage neu lernen“. In „Läuft gerade“ steht
+      „Gestartet durch Aufstellen um 19:32“.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2><span class="n">08</span>Technik</h2>
+  <div class="tbl"><table>
+    <tr><th>Teil</th><th>Änderung</th></tr>
+    <tr><td><code>cassetto-library</code> Schema 4</td><td><code>characters.kind TEXT NOT NULL DEFAULT 'figure'</code> (<code>'sleep'</code> für die versteckte Figur) · neue Tabelle <code>sleep_items(episode_id PK → episodes ON DELETE CASCADE, sort, added_at)</code>. Nur Ergänzungen; Schema 3 öffnet die Datei danach nur lesend wie bisher.</td></tr>
+    <tr><td>Einstellungen</td><td><code>sleep_episode</code> (zuletzt gewählt, leer = ohne) · <code>sleep_stop</code> (15/30/45/60, 0 = Hörbuchende; Standard 30) · <code>sleep_session</code> (laufende Nacht: Morgen-Datum, Episode, Stopp-Zeitpunkt, beendet ja/nein; damit Neustart und „für heute aus“ stimmen).</td></tr>
+    <tr><td><code>cassetto-player</code></td><td>Neuer Befehl <code>PlaySleep {episode, stop_at}</code>: startet am Anfang des gespeicherten Kapitels, Stufe 1, ohne Auto-Pause. Stopp-Uhr in Wandzeit, Ausblenden 60 s über <code>amixer</code>. Snapshot meldet <code>sleep: Option&lt;SleepState&gt;</code> (Titel, Cover, Rest, beendet).</td></tr>
+    <tr><td><code>cassetto-core</code> <code>wakelight.rs</code></td><td>Die Rot-Sperre (Zeile 302) lässt genau eins durch: <code>PlaySleep</code> aus „Rot starten“ bzw. <code>wake_start_current</code>. Alles am Gerät bleibt abgewiesen, auch Pause und Lautstärke. <code>wakelight.slint</code> bleibt unverändert. Das Rot nach Plan startet nie ein Hörbuch.</td></tr>
+    <tr><td><code>cassetto-core</code> UI</td><td>Neue Einstellungsseite „Gute Nacht“ (<code>settings.slint</code>, Seite 8), erreichbar nur über „Jetzt starten …“. Bleibt wie die anderen Seiten nach 3 min ohne Berührung nicht offen.</td></tr>
+    <tr><td><code>cassetto-web</code> API</td><td><code>GET /api/sleep</code> · <code>POST /api/sleep {episode_id}</code> · <code>POST /api/sleep/import {album_id, …}</code> (Job wie Import) · <code>PUT /api/sleep/order {ids}</code> · <code>DELETE /api/sleep/{episode_id}</code> (versteckte Figur: Folge samt Cover löschen) · <code>PUT /api/settings</code> um <code>sleep_*</code> und <code>wake_start_current</code> mit <code>sleep_episode</code>/<code>sleep_stop</code> · <code>POST /api/sleep/stop</code> (Hörbuch jetzt stoppen). Gerät bekommt <code>WebEvent::SleepChanged</code>.</td></tr>
+    <tr><td>Test-Ablauf</td><td><code>CASSETTO_DEMO=wakelight</code> erweitert: Start mit Hörbuch, Play/Pause und andere Folge im Rot abgewiesen, Rot nach Plan ohne Ton, Stopp mit Ausblenden (Zeitraffer), Stopp aus der Eltern-App, Neustart im Rot bleibt still. PNGs <code>wl-23</code> ff.</td></tr>
+    <tr><td>Migration 0009 (Hardware)</td><td><code>dtparam=i2c_arm=on</code> in <code>config.txt</code> (Neustart nur, wenn neu), <code>i2c-dev</code> in <code>/etc/modules-load.d/</code>, udev-Regel: <code>/dev/i2c-1</code> Gruppe <code>i2c</code>; <code>cassetto.service</code> bekommt <code>SupplementaryGroups=… i2c</code>. Wie 0003 kopiert, bleibt nach Rückfall bestehen.</td></tr>
+    <tr><td><code>cassetto-system</code> <code>tilt.rs</code></td><td>Thread liest den IIS2DULPX über <code>/dev/i2c-1</code> mit <code>I2C_RDWR</code> an <code>0x18</code>. Der erste Zugriff kann den Sensor mit NACK wecken. 30 ms warten, dann <code>WHO_AM_I</code> an <code>0x0f</code> lesen. Nur bei <code>0x47</code> konfigurieren. <a href="https://www.st.com/resource/en/datasheet/iis2dulpx.pdf">ST DS14580, Abschnitte 3.3.1 und 8</a>.
+      <br>Messung anhalten (CTRL5 = 0). <code>CTRL1 (0x10) = 0x10</code> für Adressfortschaltung, <code>CTRL3 (0x12) = 0x00</code> für Low Power, <code>CTRL4 (0x13) = 0x20</code> für BDU und <code>CTRL5 (0x14) = 0x58</code> für 12,5 Hz, 6 Hz Bandbreite, ±2 g.
+      <br>Wenn Bit 0 in <code>STATUS (0x25)</code> gesetzt ist, sechs Byte ab <code>0x28</code> in einer Transaktion lesen. X/Y/Z jeweils vorzeichenbehaftet, Low-Byte zuerst, 0,061 mg pro Zählschritt. Bei Timeout oder ungültiger Kennung keine Geste auslösen. Der Thread meldet nur die Ereignisse <code>Tilt::Upright</code> / <code>Tilt::Flat</code> nach den Regeln aus 07; die Erkennung ist eine reine Funktion mit Tests (Messreihen in, Ereignisse raus).</td></tr>
+    <tr><td><code>cassetto-core</code></td><td><code>Tilt::Upright</code> → dieselbe Funktion wie „Rot starten“, nach Prüfung von Kipp-Fenster, <code>start_state()</code> und offenen Einstellungen. Logzeile <code>LAGE: aufgestellt → Rot + Mondbär</code> bzw. <code>… ignoriert (zu früh)</code>.</td></tr>
+    <tr><td>Einstellungen (Aufstellen)</td><td><code>tilt_start</code> (an/aus) · <code>tilt_from</code> (Minuten, Standard 1080) · <code>tilt_flat</code>, <code>tilt_up</code> (gelernte Richtungen) · <code>sleep_session.by_tilt</code> (für die 10-s-Rücknahme). API: <code>PUT /api/settings</code> um <code>tilt_*</code>, <code>POST /api/tilt/learn {step: "flat"|"up"}</code>, <code>GET /api/settings</code> meldet <code>tilt_sensor</code> (da/nicht da).</td></tr>
+    <tr><td>Test ohne Hardware</td><td><code>CASSETTO_TILT=fake</code>: Lage per Tastatur (<code>L</code>/<code>A</code>) bzw. im Test-Ablauf per Skript. <code>CASSETTO_DEMO=wakelight</code> um Aufstellen erweitert (zu früh, im Fenster, Rücknahme nach 5 s, Umstoßen nach 1 h).</td></tr>
+  </table></div>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2><span class="n">09</span>Umsetzung</h2>
+  <div class="plan">
+    <div class="step"><div><b>PR 1 · Liste:</b> Schema 4, <code>/api/sleep</code>, Eltern-App (Zeile, Liste, Hinzufügen-Sheet). Gerät ändert sich noch nicht. <span class="muted">≈ 2,5 h + Review</span></div></div>
+    <div class="step"><div><b>PR 2 · Gerät:</b> Seite „Gute Nacht“, <code>PlaySleep</code> mit Stopp und Ausblenden, Ausnahme in der Rot-Sperre, Test-Ablauf. Startet parallel zu PR 1 im eigenen Worktree gegen dessen Schema-Commit. <span class="muted">≈ 3 h + Review</span></div></div>
+    <div class="step"><div><b>PR 3 · Start und Stopp aus der Eltern-App:</b> Karte „Heute Abend“, „Hörbuch jetzt stoppen“. <span class="muted">≈ 1,5 h + Review</span></div></div>
+    <div class="step"><div><b>PR 4 · Starten durch Aufstellen:</b> Migration 0009, <code>tilt.rs</code> mit Tests, Auslöser in <code>cassetto-core</code>, <code>tilt_*</code>-Einstellungen, Lage lernen und Schalter in der Eltern-App, <code>CASSETTO_TILT=fake</code>. Braucht PR 2 (Start mit Hörbuch); Erkennung und Migration können parallel dazu entstehen. <span class="muted">≈ 2,5 h + Review</span></div></div>
+  </div>
+  <p>Gesamt ≈ 7–9 h Wanduhr mit zwei Review-Runden je PR und drei Merges, mit PR 4 ≈ 10–12 h. Dazu kommt ein Handtest am Gerät von dir
+  (Abend mit echtem Spotify, ≈ 45 min inkl. Stopp nach 15 min), für PR 4 vorher der Einbau des Sensors (≈ 30–45 min Löten
+  und Kleben) und ein Test der Lage am Gerät (≈ 15 min).</p>
+</section>
+
+<!-- 10 -->
+<section class="q">
+  <h2><span class="n">10</span>Entschieden · offen</h2>
+  <div class="tbl"><table>
+    <tr><th>Frage</th><th>Stand</th></tr>
+    <tr><td>Hörbuch beim Rot nach Plan</td><td><span class="pill ok">entschieden</span> Nein, nur bei „Jetzt starten“ (Gerät oder Eltern-App).</td></tr>
+    <tr><td>Bedienung durch das Kind im Rot</td><td><span class="pill ok">entschieden</span> Keine. Stoppen nur über die Eltern-App.</td></tr>
+    <tr><td>Auch tagsüber auf der Startseite</td><td><span class="pill ok">entschieden</span> Nein, nur auf „Gute Nacht“.</td></tr>
+    <tr><td>Spotify-Hörbücher (<code>spotify:audiobook:</code>)</td><td><span class="pill warn">offen</span> Am Gerät prüfen, ob Soloist sie spielt; bis dahin nur Alben.</td></tr>
+    <tr><td>Geste für den Start ohne Einstellungen</td><td><span class="pill ok">entschieden</span> Aufstellen (Display von oben nach vorn), so wie die Eltern den Cassetto abends ohnehin hinstellen.</td></tr>
+    <tr><td>Sensor-Anschluss</td><td><span class="pill warn">offen</span> Am Gerät die durchgehende Stiftleiste, 3,3 V und Pull-ups prüfen. Den <a href="hardware-umbau.html#test">Kennungs- und Lagetest</a> ausführen. Ein gebundener WM8960 kann auf <code>0x1a</code> als <code>UU</code> erscheinen.</td></tr>
+  </table></div>
+</section>
+
+</main></body></html>

@@ -1,0 +1,72 @@
+# Cassetto: Spotify Soloist – der Cassetto als Spotify-Connect-Lautsprecher „Cassetto“.
+# Liegt in /opt/cassetto/current/system/ und ist nach /etc/systemd/system/
+# verlinkt (Migration 0008). cassetto.service zieht ihn per Wants= mit hoch,
+# cassetto-soloist.path startet ihn, sobald der Schlüssel abgelegt wird.
+# Startet nur mit Soloist-Schlüssel (/etc/cassetto/soloist-key, root:root 600);
+# der Dienst bekommt ihn als Credential, ohne die Datei selbst lesen zu dürfen.
+#
+# Migration 0008 legt dazu cassetto-soloist.service.d/50-cassetto-uid.conf an: Sie
+# kennt die UID von soloist (System-Units lösen %U nicht nach User= auf),
+# ordnet nach user@<uid>.service (PipeWire) und sperrt Bus und Steuer-Socket
+# des Benutzer-Managers (/run/user/<uid>/systemd, …/bus): Sonst könnte Soloist
+# über `systemd-run --user` Prozesse außerhalb dieses Sandkastens starten.
+[Unit]
+Description=Cassetto: Spotify Soloist (Spotify Connect)
+Wants=network-online.target
+After=network-online.target sound.target systemd-user-sessions.service
+ConditionFileNotEmpty=/etc/cassetto/soloist-key
+# Nie aufgeben, aber mit wachsender Pause (RestartSteps unten)
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Eigener Benutzer (Migration 0008): Soloist ist eine fremde Programmdatei mit
+# Netzwerkdienst (Spotify Connect/Zeroconf im Heimnetz). Er sieht weder die
+# Bibliothek der App noch die Geheimnisse unter /etc/cassetto.
+User=soloist
+Group=soloist
+LoadCredential=soloist-key:/etc/cassetto/soloist-key
+ExecStart=/opt/cassetto/current/system/cassetto-soloist.sh
+Environment=HOME=/var/lib/cassetto/soloist
+# Kein Internet, falscher/widerrufener Schlüssel, Build abgelaufen ohne
+# Ersatz: Neustart nach 10 s, dann in 8 Schritten wachsend bis 30 min
+# (systemd ≥ 254; Trixie hat 257). `systemctl restart` setzt das zurück.
+Restart=always
+RestartSec=10
+RestartSteps=8
+RestartMaxDelaySec=30min
+TimeoutStopSec=10
+
+# ---- Sandkasten
+# Ton nur über den PipeWire-Socket (/run/user/<uid>/pipewire-0): Soloist
+# braucht keine Geräte. Die Gruppe audio (/dev/snd) brauchen nur die
+# PipeWire-Benutzerdienste von soloist (user@<uid>.service), nicht dieser
+# Dienst.
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+# Alles nur lesbar außer den vier Ordnern von soloist
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cassetto/soloist/bin /var/lib/cassetto/soloist/data /var/lib/cassetto/soloist/cache /var/lib/cassetto/soloist/state
+# nicht ProtectHome=: das versteckte auch /run/user (PipeWire-Socket)
+InaccessiblePaths=-/home -/root
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+LockPersonality=yes
+# AF_UNIX: PipeWire; AF_INET/6: Spotify, Zeroconf; AF_NETLINK: Netzwerk-Schnittstellen
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# Unerwarteter Systemaufruf: Fehler statt Absturz
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

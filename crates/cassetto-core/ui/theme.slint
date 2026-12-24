@@ -1,0 +1,51 @@
+// Maße aus docs/prototyp.html, Farben passend zum Logo (Gerätebildschirm,
+// immer dunkel). Koralle bleibt dem Logo vorbehalten: Rot heißt am Gerät
+// „liegen bleiben“.
+
+export global Theme {
+    out property <color> bg: #130d18;
+    out property <color> raised: #231a2b;
+    out property <color> elev: #32263c;
+    out property <color> fg: #fff8ea;
+    out property <color> dim: #b3a6ae;
+    out property <color> accent: #ffc247;
+    out property <color> accent-down: #e6a92f;  // gedrückt
+    out property <color> on-accent: #2b1140;    // Text und Symbole auf Gelb
+    out property <color> vol-off: #54465c;
+    // Logo (docs/logo)
+    out property <color> logo-coral: #ff6f61;
+    out property <color> logo-cream: #fff3dc;
+    out property <color> logo-ink: #2b1140;
+
+    // Sofortige Rückmeldung beim Drücken (Prototyp: .press:active scale(.94), 80 ms)
+    out property <float> press-scale: 0.94;
+    out property <duration> press-duration: 80ms;
+
+    // Raster
+    out property <length> edge: 44px;          // Rand links/rechts, Topbar-Padding
+    out property <length> topbar-h: 116px;
+    out property <length> figure-tile: 262px;
+    out property <length> figure-gap: 28px;
+    out property <length> figure-radius: 44px;
+    // Wenige Figuren (bis 6, main.rs `HOME_LARGE_MAX`): eine Reihe großer
+    // Kacheln. Größe muss zu covers.rs `figure_px` passen (Bild in Kachelgröße).
+    out property <length> figure-tile-large: 420px;
+    out property <length> figure-gap-large: 40px;
+    out property <length> episode-tile: 236px;
+    out property <length> episode-gap: 20px;
+    out property <length> episode-radius: 28px;
+    out property <length> jump-h: 96px;
+    // Große Weiterhören-Kachel (2 × 2 Folgen-Kacheln) und Player-Cover: gleich
+    // groß an derselben Stelle, damit das Cover beim Öffnen des Players nicht
+    // springt. Muss zu covers.rs `CoverKind::display` passen.
+    out property <length> cover-large: 2 * self.episode-tile + self.episode-gap;
+    out property <length> cover-large-radius: 36px;
+    out property <length> round-button: 92px;
+    // Obere Knöpfe (Zurück, Lautstärke, Pills, Schließen) auf allen Ebenen an
+    // derselben Stelle: senkrecht mittig in der Topbar wie auf Start- und
+    // Folgen-Ebene, waagerecht am Rand `edge`.
+    out property <length> top-y: (self.topbar-h - self.round-button) / 2;
+    // Versteckter Zugang zu den Einstellungen: Fläche um das Logo oben links
+    // (vom Bildschirmrand bis hinter das Logo, ganze Topbar-Höhe)
+    out property <length> logo-hold: 468px;
+}

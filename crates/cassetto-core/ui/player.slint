@@ -1,0 +1,405 @@
+// Ebene 3: Player (Prototyp „Ebene 3“): Cover, Figur · Folge, Titel, Kapitel,
+// Fortschrittsleiste mit Kapitelmarken (Tippen springt), Zeiten,
+// Kapitel zurück / Play-Pause / Kapitel vor, oben Auto-Pause-Pill und Lautstärke.
+
+import { Theme } from "theme.slint";
+import { NowPlaying, PlayerInfo } from "types.slint";
+import { Press, RoundButton, VolumeButton, Icon, CoverArt } from "components.slint";
+
+export component PlayerView inherits Rectangle {
+    in property <NowPlaying> now-playing;
+    in property <PlayerInfo> info;
+    // Beginn der Kapitel 2..n als Anteil der Folge (0..1)
+    in property <[float]> chapter-ticks;
+    in-out property <bool> playing;
+    in-out property <int> volume;
+    // Display-Schlaf: Laufschrift steht (nichts zeichnen, was niemand sieht)
+    in property <bool> asleep;
+
+    callback back();
+    callback play-pause();
+    callback prev-chapter();
+    callback next-chapter();
+    callback seek(float);
+
+    // Cover bündig mit dem Zurück-Knopf (Theme.edge) wie die Weiterhören-Kachel
+    // auf der Folgen-Ebene; Spalte rechts davon mit 84 px Abstand
+    property <length> cover-x: Theme.edge;
+    // senkrecht wie die Kachel im Raster der Folgen-Ebene (figure.slint
+    // `flick.top`: mittig zwischen Topbar und Sprungleiste)
+    property <length> cover-y: Theme.topbar-h + (root.height - Theme.topbar-h - Theme.jump-h - Theme.cover-large) / 2;
+    property <length> col-x: root.cover-x + Theme.cover-large + 84px;
+    property <length> col-w: root.width - root.col-x - 80px;
+    property <bool> loading: root.info.phase == 1;
+
+    // --- Titel als Laufschrift ---
+    // Passt der Titel nicht in die Spalte, fährt er 1 s nach dem Erscheinen
+    // (neuer Titel oder Player geöffnet) mit 60 px/s nach links (bei sehr
+    // langen Titeln schneller: höchstens 10 s Fahrt), bis sein Ende sichtbar
+    // ist, wartet 2 s, springt zurück an den Anfang, wartet 1 s und beginnt
+    // von vorn. Nach 3 Durchgängen bleibt er am Anfang stehen, bis der Titel
+    // wechselt oder der Player wieder geöffnet wird. Im Display-Schlaf steht
+    // er; nach dem Wecken beginnt er von vorn, wenn er unterbrochen wurde oder
+    // der Titel im Schlaf wechselte.
+    // Neu gezeichnet wird nur während der Fahrt: Nur in Phase 2 hängt etwas an
+    // animation-tick(). Die Pausen zählen zwei Timer, die selbst nichts zeichnen.
+    property <string> title: root.now-playing.title;
+    property <length> title-overflow: max(0px, title-text.preferred-width - title-box.width);
+    property <length> marquee-speed: max(60px, root.title-overflow / 10); // je Sekunde
+    // erst ab mehr als 1 px Überstand (Rundung der Textbreite)
+    property <bool> marquee-needed: root.title-overflow > 1px;
+    // im Schlaf zurückgestellt: nach dem Wecken von vorn
+    property <bool> marquee-pending;
+    property <int> marquee-phase; // 0 steht, 1 Pause am Anfang, 2 fährt, 3 Pause am Ende
+    property <int> marquee-cycles;
+    property <duration> marquee-start;
+    property <duration> marquee-duration: max(1ms, root.title-overflow / root.marquee-speed * 1s);
+    property <float> marquee-p: root.marquee-phase == 2 ? clamp((animation-tick() - root.marquee-start) / root.marquee-duration, 0, 1) : 0;
+    property <length> marquee-x: root.marquee-phase == 2
+        ? -root.title-overflow * root.marquee-p
+        : root.marquee-phase == 3 ? -root.title-overflow : 0px;
+
+    function marquee-restart() {
+        root.marquee-cycles = 0;
+        if root.asleep {
+            root.marquee-pending = root.visible && root.marquee-needed;
+            root.marquee-phase = 0;
+        } else {
+            root.marquee-pending = false;
+            root.marquee-phase = root.visible && root.marquee-needed ? 1 : 0;
+        }
+    }
+
+    changed title => {
+        root.marquee-restart();
+    }
+    // Player geöffnet: von vorn; verlassen: anhalten (kein Takt im Hintergrund)
+    changed visible => {
+        root.marquee-restart();
+    }
+    changed asleep => {
+        if root.asleep {
+            if root.marquee-phase != 0 {
+                root.marquee-pending = true;
+            }
+            root.marquee-phase = 0;
+        } else if root.marquee-pending {
+            root.marquee-restart();
+        }
+    }
+    changed marquee-p => {
+        if root.marquee-phase == 2 && root.marquee-p >= 1 {
+            root.marquee-phase = 3;
+        }
+    }
+
+    // Pause am Anfang. Startzeit einen Frame (16 ms) vor jetzt, damit schon
+    // der erste Schritt etwas bewegt (siehe figure.slint `jump-to`).
+    Timer {
+        interval: 1s;
+        running: root.marquee-phase == 1;
+        triggered => {
+            if root.marquee-needed && !root.asleep {
+                root.marquee-start = animation-tick() - 16ms;
+                root.marquee-phase = 2;
+            } else {
+                // im Schlaf gefeuert: nach dem Aufwachen neu starten
+                if root.asleep && root.marquee-needed {
+                    root.marquee-pending = true;
+                }
+                root.marquee-phase = 0;
+            }
+        }
+    }
+    // Pause am Ende, dann zurück an den Anfang
+    Timer {
+        interval: 2s;
+        running: root.marquee-phase == 3;
+        triggered => {
+            root.marquee-cycles += 1;
+            root.marquee-phase = root.marquee-cycles >= 3 ? 0 : 1;
+        }
+    }
+
+    RoundButton {
+        x: Theme.edge;
+        y: Theme.top-y;
+        clicked => {
+            root.back();
+        }
+        Icon {
+            kind: "back";
+        }
+    }
+
+    // Auto-Pause-Pill und Lautstärke oben rechts (Abstand 20 px), Höhe wie
+    // auf den anderen Ebenen (Theme.top-y)
+    vol := VolumeButton {
+        x: root.width - Theme.edge - self.width;
+        y: Theme.top-y;
+        level <=> root.volume;
+    }
+
+    // ohne Text („Unbegrenzt“) keine Pill
+    if root.info.ap-text != "": Rectangle {
+        width: ap-row.preferred-width;
+        height: Theme.round-button;
+        x: vol.x - 20px - self.width;
+        y: Theme.top-y;
+        border-radius: 46px;
+        background: Theme.raised;
+        ap-row := HorizontalLayout {
+            padding-left: 22px;
+            padding-right: 28px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Icon {
+                    kind: "moon";
+                    tint: #ffd36b;
+                    width: 34px;
+                    height: 34px;
+                }
+            }
+            Text {
+                text: root.info.ap-text;
+                font-size: 26px;
+                font-weight: 900;
+                color: Theme.dim;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    // Cover mit Schatten, Größe und Lage wie die Weiterhören-Kachel
+    Rectangle {
+        x: root.cover-x;
+        y: root.cover-y;
+        width: Theme.cover-large;
+        height: Theme.cover-large;
+        border-radius: Theme.cover-large-radius;
+        background: root.now-playing.c2;
+        drop-shadow-offset-y: 30px;
+        drop-shadow-blur: 60px;
+        drop-shadow-color: #000000b3;
+
+        CoverArt {
+            radius: Theme.cover-large-radius;
+            c1: root.now-playing.c1;
+            c2: root.now-playing.c2;
+            hx: root.now-playing.hx;
+            hy: root.now-playing.hy;
+            source: root.now-playing.cover;
+            has-source: root.now-playing.has-cover;
+
+            // nicht über einem echten Albencover (zeigt die Nummer selbst)
+            // wie auf der Weiterhören-Kachel (figure.slint `ResumeCard`)
+            if !(root.now-playing.has-cover && root.now-playing.real-cover): Text {
+                x: 28px;
+                y: -8px;
+                text: root.now-playing.num;
+                font-size: 120px;
+                font-weight: 900;
+                color: #fffffff2;
+            }
+        }
+    }
+
+    VerticalLayout {
+        x: root.col-x;
+        y: 150px;
+        width: root.col-w;
+        height: 260px;
+        alignment: start;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 14px;
+            alignment: start;
+            // Bild der Figur (Ecken in Rust eingebacken, main.rs
+            // `PLAYER_THUMB`), sonst Farbfläche mit Kürzel
+            if root.now-playing.has-photo: Image {
+                width: 56px;
+                height: 56px;
+                source: root.now-playing.photo;
+            }
+            if !root.now-playing.has-photo: Rectangle {
+                width: 56px;
+                height: 56px;
+                border-radius: 16px;
+                background: @linear-gradient(160deg, root.now-playing.c1 0%, root.now-playing.c2 100%);
+                Text {
+                    text: root.now-playing.mono.character-count > 2 ? "?" : root.now-playing.mono;
+                    font-size: 22px;
+                    font-weight: 900;
+                    color: Theme.fg;
+                }
+            }
+            Text {
+                text: "\{root.now-playing.figure-name} · Folge \{root.now-playing.num}";
+                font-size: 26px;
+                font-weight: 900;
+                color: Theme.dim;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        // Titel einzeilig als Laufschrift (siehe oben). Rechteckiger Clip:
+        // nur Scissor, kein Zwischenbild wie bei runden Clips. Feste Höhe wie
+        // früher die Mindesthöhe: Der Hinweis darunter bleibt, wo er war.
+        title-box := Rectangle {
+            height: 112px;
+            clip: true;
+            title-text := Text {
+                x: root.marquee-x;
+                y: 0;
+                width: self.preferred-width;
+                height: self.preferred-height;
+                text: root.title;
+                font-size: 52px;
+                font-weight: 900;
+                color: Theme.fg;
+                wrap: no-wrap;
+            }
+        }
+
+        // Hinweise wie „Spotify nicht verbunden – wähle …“ dürfen zwei Zeilen haben
+        Text {
+            text: root.info.chapter-text;
+            font-size: 24px;
+            font-weight: 800;
+            color: root.info.phase == 6 ? #ffd36b : Theme.dim;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+    }
+
+    // Fortschrittsleiste: Tippen springt an die Stelle
+    bar := Rectangle {
+        x: root.col-x;
+        y: 418px;
+        width: root.col-w;
+        height: 56px;
+
+        Rectangle {
+            y: 20px;
+            height: 16px;
+            border-radius: 8px;
+            background: Theme.elev;
+        }
+        // Füllung ohne clip: eigenes Rectangle mit runden Enden
+        Rectangle {
+            x: 0;
+            y: 20px;
+            width: max(16px, parent.width * clamp(root.info.progress, 0, 1));
+            height: 16px;
+            border-radius: 8px;
+            background: Theme.fg;
+            visible: root.info.progress > 0;
+        }
+        for t in root.chapter-ticks: Rectangle {
+            x: parent.width * t - 1.5px;
+            y: 20px;
+            width: 3px;
+            height: 16px;
+            background: Theme.bg;
+        }
+
+        TouchArea {
+            clicked => {
+                root.seek(clamp(self.pressed-x / self.width, 0, 1));
+            }
+        }
+    }
+
+    HorizontalLayout {
+        x: root.col-x;
+        y: 474px;
+        width: root.col-w;
+        Text {
+            text: root.info.pos-text;
+            font-size: 22px;
+            font-weight: 800;
+            color: Theme.dim;
+        }
+        Text {
+            horizontal-stretch: 1;
+            horizontal-alignment: right;
+            text: root.info.rest-text;
+            font-size: 22px;
+            font-weight: 800;
+            color: Theme.dim;
+        }
+    }
+
+    // Kapitel zurück · Play/Pause · Kapitel vor
+    HorizontalLayout {
+        x: root.col-x;
+        y: 530px;
+        width: root.col-w;
+        height: 164px;
+        alignment: center;
+        spacing: 44px;
+
+        VerticalLayout {
+            alignment: center;
+            RoundButton {
+                width: 112px;
+                height: 112px;
+                clicked => {
+                    root.prev-chapter();
+                }
+                Icon {
+                    kind: "prev";
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 50px;
+                    height: 50px;
+                }
+            }
+        }
+
+        Press {
+            width: 164px;
+            height: 164px;
+            border-radius: 82px;
+            background: Theme.accent;
+            opacity: root.loading ? 0.75 : 1.0;
+            drop-shadow-offset-y: 12px;
+            drop-shadow-blur: 30px;
+            drop-shadow-color: #ffc24766;
+            clicked => {
+                // sofort sichtbar, der Player bestätigt danach
+                root.playing = !root.playing;
+                root.play-pause();
+            }
+            Icon {
+                kind: root.playing ? "pause" : "play";
+                tint: Theme.on-accent;
+                x: (parent.width - self.width) / 2 + (root.playing ? 0px : 4px);
+                y: (parent.height - self.height) / 2;
+                width: 76px;
+                height: 76px;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            RoundButton {
+                width: 112px;
+                height: 112px;
+                clicked => {
+                    root.next-chapter();
+                }
+                Icon {
+                    kind: "next";
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 50px;
+                    height: 50px;
+                }
+            }
+        }
+    }
+}

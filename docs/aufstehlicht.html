@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cassetto Aufstehlicht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@800;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Gleiche Sprache wie docs/konzept.html */
+:root{
+  --bg:#f6f4f9; --surface:#ffffff; --fg:#1c1826; --muted:#625c70; --line:#e2dcea; --accent:#8a3fd6; --accent-soft:#f0e6fb;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --warn:#a85a00; --warn-soft:#fbefdc; --bad:#b4233a; --bad-soft:#fbe4e8;
+  --f-head:"Nunito", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-text:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Gerätefarben: immer dunkel, unabhängig vom Thema */
+  --red:#ff2d2d; --green:#22e36b; --dev:#0f0e12; --dev-raised:#1d1b22; --dev-dim:#a3a0ac; --dev-acc:#bd65fc;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131118; --surface:#1d1a23; --fg:#eeeaf4; --muted:#a59eb1; --line:#2f2a39; --accent:#c48cff; --accent-soft:#2b2238;
+  --ok:#55c98a; --ok-soft:#173225; --warn:#f0a94a; --warn-soft:#3a2a12; --bad:#ff7b8f; --bad-soft:#3b1a21; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131118; --surface:#1d1a23; --fg:#eeeaf4; --muted:#a59eb1; --line:#2f2a39; --accent:#c48cff; --accent-soft:#2b2238;
+  --ok:#55c98a; --ok-soft:#173225; --warn:#f0a94a; --warn-soft:#3a2a12; --bad:#ff7b8f; --bad-soft:#3b1a21; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 72px}
+.doc{max-width:900px;margin:0 auto;display:grid;gap:48px}
+section{display:grid;gap:14px;min-width:0}
+h1,h2,h3{font-family:var(--f-head);font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:clamp(22px,3.2vw,27px);display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;font-weight:500;color:var(--accent)}
+h3{font-size:17px;font-weight:800}
+p{margin:0;max-width:72ch}
+ul,ol{margin:0;padding-left:20px;max-width:72ch;display:grid;gap:4px}
+code{font-family:var(--f-mono);font-size:.86em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--fg)}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-head);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:17px;color:var(--muted)}
+.head{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.callout{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 16px;max-width:none}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- Zeitleiste ---------- */
+.tl{display:grid;gap:8px}
+.tl-bar{display:grid;grid-template-columns:7fr 5fr 2fr 4fr;height:56px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.tl-bar>div{display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:900;font-size:14px;color:#fff;text-align:center;padding:0 6px}
+.tl-off{background:#17151c;color:var(--dev-dim)!important}
+.tl-red{background:linear-gradient(to top,#5a0f12,#2a0708)}
+.tl-green{background:linear-gradient(to top,#0f6b34,#08331a)}
+.tl-day{background:var(--surface);color:var(--muted)!important}
+.tl-ticks{display:grid;grid-template-columns:7fr 5fr 2fr 4fr;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.tl-ticks span{border-left:1px solid var(--line);padding-left:6px}
+
+/* ---------- Mini-Geräte ---------- */
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.form{display:grid;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dev{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;border:5px solid #26232c;overflow:hidden}
+.dev .l{position:absolute;inset:0}
+.r{--c:var(--red)} .g{--c:var(--green)}
+.f-flaeche .l{background:color-mix(in srgb,var(--c) 38%,#000)}
+.f-rahmen .l{box-shadow:inset 0 0 0 4px var(--c),inset 0 0 22px 6px color-mix(in srgb,var(--c) 70%,transparent)}
+.f-streifen .l{background:linear-gradient(to top,var(--c) 0,var(--c) 15%,transparent 24%)}
+.f-verlauf .l{background:linear-gradient(to top,var(--c) 0%,color-mix(in srgb,var(--c) 35%,transparent) 25%,transparent 58%)}
+.f-punkt .l{background:radial-gradient(circle at 50% 52%,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 14%,transparent 34%)}
+.f-symbol .l{display:grid;place-items:center}
+.f-symbol svg{width:44%;height:auto;filter:drop-shadow(0 0 10px var(--c))}
+.form h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.form p{font-size:13.5px;color:var(--muted)}
+
+/* ---------- Schichten des LCD ---------- */
+.lcd{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.layers{display:grid;gap:6px}
+.layer{border-radius:10px;padding:10px 12px;font-size:13.5px;border:1px solid var(--line);background:var(--surface)}
+.layer b{font-family:var(--f-head);font-weight:900}
+.layer.bl{background:linear-gradient(90deg,#fff6d6,#fff);color:#3a2f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .layer.bl{background:linear-gradient(90deg,#4a3f12,#2a2510);color:#fff1c4}}
+:root[data-theme="dark"] .layer.bl{background:linear-gradient(90deg,#4a3f12,#2a2510);color:#fff1c4}
+.arrow{font-family:var(--f-mono);color:var(--muted);text-align:center}
+@media (max-width:640px){.lcd{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+
+/* ---------- Zustandsdiagramm ---------- */
+.sm{overflow-x:auto}
+.sm svg{min-width:640px;width:100%;height:auto;display:block}
+.sm text{font-family:var(--f-text);font-size:12.5px;fill:var(--fg)}
+.sm .t{font-family:var(--f-head);font-weight:900;font-size:15px}
+.sm .s{fill:var(--muted);font-size:11.5px}
+.sm .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.sm .box.red{stroke:var(--red);stroke-width:2.5}
+.sm .box.green{stroke:var(--green);stroke-width:2.5}
+.sm .box.use{stroke:var(--accent);stroke-width:2;stroke-dasharray:5 4}
+.sm .e{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.sm #ah path{fill:var(--muted)}
+
+/* ---------- Gerät groß (Mockup 1280×720 skaliert) ---------- */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.scr{display:grid;gap:8px}
+.big{position:relative;aspect-ratio:16/9;background:var(--dev);border-radius:14px;border:6px solid #26232c;overflow:hidden;color:#fff;font-family:var(--f-head);container-type:inline-size}
+.big .t{position:absolute;left:4%;top:5.5%;font-size:5cqw;font-weight:900}
+.big .x{position:absolute;right:3.5%;top:4%;width:8cqw;height:8cqw;border-radius:50%;background:var(--dev-raised);display:grid;place-items:center;font-size:3.6cqw;color:var(--dev-dim)}
+.big .bk{position:absolute;left:3.5%;top:4%;width:8cqw;height:8cqw;border-radius:50%;background:var(--dev-raised);display:grid;place-items:center;font-size:3.6cqw}
+.clock{position:absolute;left:4%;top:28%;width:52%;height:52%;background:var(--dev-raised);border-radius:3cqw;display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;justify-items:center;padding:0 3cqw}
+.clock .d{font-size:13cqw;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clock .c{font-size:11cqw;font-weight:900;color:var(--dev-dim)}
+.pm{display:grid;gap:1.4cqw}
+.pm span{width:6.4cqw;height:6.4cqw;border-radius:50%;background:#2a2731;display:grid;place-items:center;font-size:4cqw;font-weight:900}
+.side{position:absolute;right:4%;top:28%;width:34%;display:grid;gap:2cqw}
+.row{background:var(--dev-raised);border-radius:2cqw;padding:1.6cqw 2.2cqw;font-size:2.6cqw;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:1cqw}
+.row small{color:var(--dev-dim);font-size:2.1cqw}
+.tog{width:7cqw;height:3.8cqw;border-radius:99px;background:var(--dev-acc);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:.5cqw;top:.5cqw;width:2.8cqw;height:2.8cqw;border-radius:50%;background:#fff}
+.night{position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--red) 45%,#000) 0%,transparent 55%),#000}
+.night .msg{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2cqw;text-align:center}
+.night .msg b{font-size:5.2cqw;font-weight:900;color:#ffd9d9}
+.night .msg span{font-size:2.8cqw;color:#c99;font-weight:800}
+.night .msg svg{width:13cqw;height:13cqw}
+.lab{position:absolute;inset:0;background:linear-gradient(to top,var(--green) 0%,color-mix(in srgb,var(--green) 30%,transparent) 22%,transparent 50%),#000}
+.lab .panel{position:absolute;left:6%;right:6%;top:15%;bottom:16%;background:rgba(15,14,18,.92);border-radius:2.6cqw;padding:2cqw 2.4cqw;display:grid;gap:1.3cqw;align-content:start}
+.lab .ln{display:grid;grid-template-columns:15cqw 1fr;align-items:center;font-size:2cqw;font-weight:800;color:var(--dev-dim)}
+.lab .ch{display:flex;gap:1cqw;flex-wrap:wrap}
+.lab .ch i{font-style:normal;background:#2a2731;color:#fff;border-radius:99px;padding:.5cqw 1.4cqw;font-size:1.8cqw}
+.lab .ch i.on{background:var(--dev-acc)}
+.lab .ch i.sw{width:3.4cqw;height:3.4cqw;padding:0;border-radius:50%}
+.lab .slots{position:absolute;left:30%;top:3.5%;display:flex;gap:1.4cqw}
+.lab .slots span{background:var(--dev-raised);border-radius:99px;padding:1cqw 2.2cqw;font-size:2.3cqw;font-weight:900;display:flex;gap:1cqw;align-items:center}
+.lab .slots span.on{outline:.4cqw solid var(--dev-acc)}
+.lab .slots em{width:2cqw;height:2cqw;border-radius:50%;display:inline-block}
+.lab .btns{position:absolute;left:6%;right:6%;bottom:3.5%;display:flex;gap:1.6cqw;align-items:center}
+.lab .btns b{background:var(--dev-acc);border-radius:99px;padding:1.1cqw 3cqw;font-size:2.4cqw}
+.lab .btns b.sec{background:var(--dev-raised)}
+.lab .btns small{font-size:1.7cqw;color:#ddd;font-weight:800}
+
+/* ---------- Handy (Eltern-App) ---------- */
+.phone-wrap{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:22px;align-items:start}
+@media (max-width:720px){.phone-wrap{grid-template-columns:1fr}}
+.phone{border:8px solid #26232c;border-radius:34px;background:#f2f0f6;color:#1c1826;padding:18px 14px 22px;display:grid;gap:10px;font-family:var(--f-text);font-size:13.5px;max-width:340px}
+.phone h4{margin:2px 4px 4px;font-family:var(--f-head);font-weight:900;font-size:21px}
+.pc{background:#fff;border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pr b{font-weight:600}
+.pr small{display:block;color:#655f73;font-size:12px;line-height:1.35}
+.ptime{font-family:var(--f-head);font-weight:900;font-size:30px;letter-spacing:.01em}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg span{border:1px solid #e1dcea;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;color:#655f73}
+.seg span.on{background:#8a3fd6;border-color:#8a3fd6;color:#fff}
+.ptog{width:42px;height:24px;border-radius:99px;background:#8a3fd6;position:relative;flex:none}
+.ptog::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.ptog.off{background:#d6d1df}.ptog.off::after{right:auto;left:3px}
+.pbtn{border-radius:12px;background:#efe4fb;color:#8a3fd6;font-weight:600;text-align:center;padding:9px}
+.mini{display:flex;gap:6px}
+.mini .dev{flex:1;border-width:3px;border-radius:7px}
+.days{display:flex;gap:4px}
+.days span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#8a3fd6;color:#fff}
+.days span.we{background:#efe4fb;color:#8a3fd6}
+
+.plan{display:grid;gap:10px;counter-reset:p}
+.step{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.step::before{counter-increment:p;content:counter(p);width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--f-head);font-weight:900;display:grid;place-items:center}
+.step.now::before{background:var(--accent);color:#fff}
+.q{display:grid;gap:10px}
+.q .card b{font-family:var(--f-head);font-weight:900}
+</style></head>
+<body><main class="doc">
+
+<header class="head">
+  <div class="eyebrow">Cassetto · Konzept · Arbeitstitel</div>
+  <h1>Aufstehlicht</h1>
+  <p class="lead">Der Cassetto im Kinderzimmer zeigt nachts mit einem sanften Licht, ob es schon Zeit zum Aufstehen ist:
+  <b style="color:var(--bad)">rot</b> heißt „noch liegen bleiben“, <b style="color:var(--ok)">grün</b> heißt „du darfst aufstehen“.
+  Kein Wecker, der laut wird, sondern eine Ampel, die man vom Bett aus sieht.</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2><span class="n">01</span>Ein Abend, eine Nacht, ein Morgen</h2>
+  <p>Beispiel mit Aufstehzeit 07:00, Rot-Vorlauf 2,5 h und 1 h grün. Vorlauf und Grün-Dauer stellen die Eltern ein.</p>
+  <div class="tl">
+    <div class="tl-bar">
+      <div class="tl-off">wie heute: Display schläft (schwarz)</div>
+      <div class="tl-red">rot · noch liegen bleiben</div>
+      <div class="tl-green">grün</div>
+      <div class="tl-day">wie heute</div>
+    </div>
+    <div class="tl-ticks"><span>19:30</span><span>04:30 · Beginn Rot</span><span>07:00</span><span>08:00 · Grün aus</span></div>
+  </div>
+  <ul>
+    <li><b>Vor dem Rot</b> bleibt alles wie heute: Display-Schlaf nach 2 min, Bildschirm ganz aus. Wer um 2 Uhr aufwacht, sieht nichts und schläft weiter.</li>
+    <li><b>Rot</b> ist bewusst dunkel und warm. Es soll nur sagen: „Es ist noch Nacht.“</li>
+    <li><b>Grün</b> ist etwas heller und freundlich, aber kein Licht zum Wachwerden. Nach der Grün-Dauer geht es wieder aus.</li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="n">02</span>Zustände</h2>
+  <div class="sm"><svg viewBox="0 0 900 270" role="img" aria-label="Zustandsdiagramm: Aus, Rot, Grün, Benutzt">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z"/></marker></defs>
+    <rect class="box" x="10" y="40" width="180" height="74" rx="14"/>
+    <text class="t" x="26" y="70">Aus</text><text class="s" x="26" y="92">schwarz, Display schläft</text>
+    <rect class="box red" x="300" y="40" width="180" height="74" rx="14"/>
+    <text class="t" x="316" y="70">Rot</text><text class="s" x="316" y="92">„noch liegen bleiben“</text>
+    <rect class="box green" x="590" y="40" width="180" height="74" rx="14"/>
+    <text class="t" x="606" y="70">Grün</text><text class="s" x="606" y="92">„du darfst aufstehen“</text>
+    <path class="e" d="M190,77 H296"/><text class="s" x="196" y="30">Aufstehzeit − Vorlauf</text>
+    <path class="e" d="M480,77 H586"/><text class="s" x="500" y="30">Aufstehzeit</text>
+    <path class="e" d="M770,77 C840,77 850,130 850,176"/><text class="s" x="790" y="30">+ Grün-Dauer</text>
+    <rect class="box use" x="300" y="180" width="470" height="74" rx="14"/>
+    <text class="t" x="316" y="210">Benutzt</text><text class="s" x="316" y="232">Kind tippt: normale Oberfläche (hell), nach 2 min zurück ins Licht</text>
+    <rect class="box" x="790" y="180" width="100" height="74" rx="14"/>
+    <text class="t" x="806" y="210">Aus</text><text class="s" x="806" y="232">tagsüber</text>
+    <path class="e" d="M380,114 V176"/><path class="e" d="M400,176 V118"/>
+    <path class="e" d="M670,114 V176"/><path class="e" d="M690,176 V118"/>
+    <text class="s" x="410" y="152">Berührung ↓ · 2 min Ruhe ↑</text>
+  </svg></div>
+  <p>Das Licht ersetzt nur den schwarzen Schlafbildschirm. Läuft ein Hörspiel, bleibt alles wie heute; schläft das Display danach ein, kommt das Licht statt Schwarz.</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="n">03</span>Was das Display kann – und was nicht</h2>
+  <div class="lcd">
+    <div class="layers">
+      <div class="layer"><b>Pixel (LCD)</b> lassen Licht durch oder sperren es. Pro Pixel steuerbar: Farbe und Stärke.</div>
+      <div class="layer bl"><b>Hintergrundbeleuchtung</b> leuchtet hinter der <i>ganzen</i> Fläche. Nur als Ganzes steuerbar: 32 Stufen (0–31, heute 15).</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <b>Folge:</b> „Nur unten ein grüner Streifen“ geht, aber Schwarz ist nie ganz schwarz – bei Beleuchtung 15 glimmt der ganze Bildschirm grau.
+      Nachts muss deshalb die <b>Beleuchtung weit runter</b> (vermutlich 1–3 von 31) und die Pixel tragen die Farbe.
+    </div>
+  </div>
+  <ul>
+    <li><b>Rot nachts</b> stört den Schlaf am wenigsten (wenig Blauanteil). Weiß und Blau nachts vermeiden.</li>
+    <li><b>Kleine, helle Fläche oder große, dunkle Fläche?</b> Das ist die eigentliche Testfrage – genau dafür gibt es das Lichtlabor.</li>
+    <li><b>Blickwinkel:</b> LCDs verlieren schräg von der Seite Kontrast. Vom Bett aus testen, nicht davor.</li>
+    <li>Gemessen am Gerät: <code>/sys/class/backlight/panel_backlight@1</code>, <code>max_brightness = 31</code>, App darf schreiben (Migration 0004).</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="n">04</span>Sechs Formen zum Ausprobieren</h2>
+  <p>Jeweils links „zu früh“, rechts „aufstehen“. Die Mockups zeigen die Idee; wie hell es im dunklen Zimmer wirkt, zeigt nur das Gerät.</p>
+  <div class="forms">
+    <div class="form f-verlauf"><h3>Verlauf <span class="pill acc">Favorit</span></h3>
+      <div class="pair"><div class="dev r"><div class="l"></div></div><div class="dev g"><div class="l"></div></div></div>
+      <p>Leuchtet von unten weich nach oben aus. Wirkt wie ein Sonnenaufgang, gut aus der Ferne erkennbar.</p></div>
+    <div class="form f-rahmen"><h3>Rahmen</h3>
+      <div class="pair"><div class="dev r"><div class="l"></div></div><div class="dev g"><div class="l"></div></div></div>
+      <p>Wenig Licht, klare Kontur. Aus der Ferne evtl. zu dünn.</p></div>
+    <div class="form f-streifen"><h3>Streifen</h3>
+      <div class="pair"><div class="dev r"><div class="l"></div></div><div class="dev g"><div class="l"></div></div></div>
+      <p>Harte Kante unten wie eine Leiste. Eindeutig, aber technischer.</p></div>
+    <div class="form f-punkt"><h3>Leuchtpunkt</h3>
+      <div class="pair"><div class="dev r"><div class="l"></div></div><div class="dev g"><div class="l"></div></div></div>
+      <p>Wie ein Nachtlicht in der Mitte. Am wenigsten Licht im Raum.</p></div>
+    <div class="form f-flaeche"><h3>Fläche</h3>
+      <div class="pair"><div class="dev r"><div class="l"></div></div><div class="dev g"><div class="l"></div></div></div>
+      <p>Ganzer Bildschirm gedämpft. Am deutlichsten, aber auch am meisten Licht.</p></div>
+    <div class="form f-symbol"><h3>Mond / Sonne</h3>
+      <div class="pair">
+        <div class="dev r"><div class="l"><svg viewBox="0 0 100 100"><path d="M62 12a40 40 0 1 0 26 66A34 34 0 0 1 62 12z" fill="var(--c)"/></svg></div></div>
+        <div class="dev g"><div class="l"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="var(--c)"/><g stroke="var(--c)" stroke-width="7" stroke-linecap="round"><path d="M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8"/></g></svg></div></div>
+      </div>
+      <p>Für Kinder ohne Farbbegriff am verständlichsten: Mond = schlafen, Sonne = aufstehen.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Stellschraube</th><th>Im Lichtlabor</th><th>Warum testen</th></tr></thead>
+    <tbody>
+      <tr><td><b>Form</b></td><td>Fläche, Rahmen, Streifen, Verlauf, Punkt, Mond/Sonne</td><td>Erkennbarkeit vs. Licht im Raum</td></tr>
+      <tr><td><b>Farbe</b></td><td>Grün, Mint, Gelbgrün, Gelb, Orange, Rot, Rosa, Lila</td><td>Rot vs. Orange nachts; welches Grün „grün“ wirkt</td></tr>
+      <tr><td><b>Farbstärke</b></td><td>Schieberegler 1–100 % mit −/+</td><td>Pixel dunkler = weniger Licht bei gleicher Beleuchtung</td></tr>
+      <tr><td><b>Größe</b></td><td>Klein · Mittel · Groß</td><td>Rahmenbreite, Streifenhöhe, Reichweite des Verlaufs</td></tr>
+      <tr><td><b>Beleuchtung</b></td><td>Schieberegler 1–31 mit −/+</td><td>Wie stark Schwarz mitglimmt</td></tr>
+      <tr><td><b>Effekt</b></td><td>Ruhig · Atmen (6 s)</td><td>Fällt Atmen auf oder stört es?</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="n">05</span>Am Gerät</h2>
+  <p>Einstellen geht wie heute über den versteckten Zugang (Logo „cassetto“ 3 s halten) – das Kind kann die Zeit nicht selbst verstellen.</p>
+  <div class="screens">
+    <div class="scr">
+      <div class="big">
+        <div class="bk">‹</div><div class="t" style="left:15%">Aufstehlicht</div><div class="x">✕</div>
+        <div class="clock">
+          <div class="pm"><span>+</span><span>−</span></div>
+          <div class="d">07</div><div class="c">:</div><div class="d">00</div>
+          <div class="pm"><span>+</span><span>−</span></div>
+        </div>
+        <div class="side">
+          <div class="row">An <span class="tog"></span></div>
+          <div class="row"><span>Rot vorher<br><small>einstellbar in der Eltern-App</small></span>2,5 h</div>
+          <div class="row"><span>Wochenende<br><small>Sa + So</small></span>08:00</div>
+        </div>
+      </div>
+      <p class="muted" style="font-size:13.5px">Einstellung am Gerät: Aufstehzeit in 5-min-Schritten, an/aus. Alles Weitere in der Eltern-App.</p>
+    </div>
+    <div class="scr">
+      <div class="big"><div class="night"><div class="msg">
+        <svg viewBox="0 0 100 100"><path d="M62 12a40 40 0 1 0 26 66A34 34 0 0 1 62 12z" fill="#ff8a8a"/></svg>
+        <b>Noch schlafen</b><span>Aufstehen ab 07:00</span>
+      </div></div></div>
+      <p class="muted" style="font-size:13.5px">Kind tippt während Rot: dunkler Hinweis statt der hellen Startseite, nach 10 s wieder das Licht. Eine Startseite gibt es im Rot nicht (Entscheidung „Rot sperrt“).</p>
+    </div>
+    <div class="scr">
+      <div class="big"><div class="lab">
+        <div class="bk">‹</div><div class="x">✕</div>
+        <div class="slots"><span><em style="background:var(--red)"></em>Zu früh</span><span class="on"><em style="background:var(--green)"></em>Aufstehen</span></div>
+        <div class="panel">
+          <div class="ln">Form<div class="ch"><i>Fläche</i><i>Rahmen</i><i>Streifen</i><i class="on">Verlauf</i><i>Punkt</i><i>Mond/Sonne</i></div></div>
+          <div class="ln">Farbe<div class="ch"><i class="sw on" style="background:#22e36b"></i><i class="sw" style="background:#2fe0b0"></i><i class="sw" style="background:#a6e22e"></i><i class="sw" style="background:#ffc93c"></i><i class="sw" style="background:#ff8a1f"></i><i class="sw" style="background:#ff2d2d"></i><i class="sw" style="background:#ff5c8a"></i><i class="sw" style="background:#bd65fc"></i></div></div>
+          <div class="ln">Farbstärke<div class="ch"><i>10</i><i>25</i><i>40</i><i>60</i><i class="on">80</i><i>100 %</i></div></div>
+          <div class="ln">Größe<div class="ch"><i>Klein</i><i class="on">Mittel</i><i>Groß</i></div></div>
+          <div class="ln">Beleuchtung<div class="ch"><i>1</i><i>2</i><i>3</i><i class="on">5</i><i>8</i><i>12</i><i>15</i><i>31</i></div></div>
+          <div class="ln">Effekt<div class="ch"><i class="on">Ruhig</i><i>Atmen</i></div></div>
+        </div>
+        <div class="btns"><b>Vorschau</b><b class="sec">Ablauf</b><small>Aufstehen: Verlauf · Grün · 80 % · Mittel · 5/31</small></div>
+      </div></div>
+      <p class="muted" style="font-size:13.5px">Lichtlabor (Demo, auf dem Gerät): neue Kachel in den Einstellungen. Beleuchtung und Farbstärke inzwischen als Schieberegler mit −/+.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2><span class="n">06</span>In der Eltern-App</h2>
+  <div class="phone-wrap">
+    <div class="phone">
+      <h4>Aufstehlicht</h4>
+      <div class="pc">
+        <div class="pr"><b>Aufstehlicht</b><span class="ptog"></span></div>
+      </div>
+      <div class="pc">
+        <div class="pr"><span><b>Aufstehen ab</b><small>Mo – Fr</small></span><span class="ptime">07:00</span></div>
+        <div class="days"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span class="we">Sa</span><span class="we">So</span></div>
+        <div class="pr"><span><b>Wochenende anders</b><small>Sa, So</small></span><span class="ptime" style="font-size:22px">08:00</span></div>
+      </div>
+      <div class="pc">
+        <div class="pr"><span><b>Rot vorher</b><small>So lange vor der Aufstehzeit zeigt der Cassetto „noch liegen bleiben“</small></span></div>
+        <div class="seg"><span>Aus</span><span>30 min</span><span>1 h</span><span>1,5 h</span><span>2 h</span><span class="on">2,5 h</span><span>3 h</span></div>
+        <div class="pr"><span><b>Grün bleibt an</b></span></div>
+        <div class="seg"><span>15 min</span><span>30 min</span><span class="on">1 h</span><span>2 h</span></div>
+      </div>
+      <div class="pc">
+        <div class="pr"><span><b>Aussehen</b><small>Verlauf · aus dem Lichtlabor</small></span></div>
+        <div class="mini"><div class="dev r f-verlauf"><div class="l"></div></div><div class="dev g f-verlauf"><div class="l"></div></div></div>
+        <div class="pr"><b>Helligkeit</b><div class="seg"><span>dunkler</span><span class="on">normal</span><span>heller</span></div></div>
+        <div class="pbtn">10 s am Cassetto zeigen</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Was die Eltern-App bekommt</h3>
+      <ul>
+        <li>Neuer Bereich „Aufstehlicht“ neben den bestehenden Einstellungen (Auto-Pause, Weiterhören).</li>
+        <li><b>Aufstehzeit</b> mit Uhrzeit-Feld des Handys; optional eigene Zeit fürs Wochenende.</li>
+        <li><b>Rot vorher</b>: Aus, 30 min … 3 h, Standard 2,5 h.</li>
+        <li><b>Grün bleibt an</b>: 15 min … 2 h, Standard 1 h.</li>
+        <li><b>Aussehen</b>: das Ergebnis aus dem Lichtlabor fest eingebaut; nur eine Helligkeit in drei Stufen (wie die Lautstärke).</li>
+        <li><b>„10 s am Cassetto zeigen“</b>: spielt Rot → Grün am Gerät ab, damit man es abends mit dem Kind einmal erklären kann.</li>
+      </ul>
+      <p class="muted">Gerät und Eltern-App schreiben dieselben Werte; die App übernimmt Änderungen sofort (wie heute bei der Auto-Pause).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2><span class="n">07</span>Technik</h2>
+  <div class="callout"><b>Uhrzeit ohne Echtzeituhr.</b> Der Pi 3B hat keine Uhr mit Batterie (<code>RTC time: n/a</code>, kein <code>fake-hwclock</code>). Nach einem Stromausfall kennt er die Zeit erst, wenn das WLAN wieder da ist.
+  Regel: <b>Licht nur bei synchronisierter Uhrzeit.</b> Ohne Zeit lieber gar kein Licht als ein falsches Grün um 3 Uhr. Optional <code>fake-hwclock</code> per Migration als Notnagel.</div>
+  <div class="tbl"><table>
+    <thead><tr><th>Thema</th><th>Lösung</th></tr></thead>
+    <tbody>
+      <tr><td><b>Einstellungen</b></td><td>Tabelle <code>settings</code>: <code>wake_enabled</code> (aus), <code>wake_time</code> („07:00“), <code>wake_weekend_time</code> („08:00“), <code>wake_red_minutes</code> (150), <code>wake_green_minutes</code> (60), <code>wake_skip</code> (Datum des ausgesetzten Morgens). Aussehen und Helligkeit aus <code>wake_look</code> (Lichtlabor) statt <code>wake_level</code>. Keine Schemaänderung.</td></tr>
+      <tr><td><b>Zeitlogik</b></td><td><code>cassetto-library/src/wake.rs</code>: <code>wake_state(lokale Zeit, Einstellungen) → Aus | Rot | Übergang(0..1) | Grün</code>; der Wochentag des Morgens entscheidet. Lokale Zeit über <code>localtime_r</code> (Systemzeitzone, Umstellung macht das System). Tests: über Mitternacht, Fr-Abend/Sa-Morgen, Vorlauf 0, „Heute aus“, Unsinnswerte.</td></tr>
+      <tr><td><b>Display-Schlaf</b></td><td><code>wakelight.rs</code>: Rot zeigt das Licht sofort (auch wach), Grün statt Schwarz beim Einschlafen; Takt 15 s, im Übergang 1 s. Ende im Licht → Display-Schlaf wie heute.</td></tr>
+      <tr><td><b>Beleuchtung zurück</b></td><td>Gemeinsam mit dem Lichtlabor (<code>dimmer.rs</code>): Original-Stufe in <code>backlight-restore</code> merken, nach Absturz beim Start zurück.</td></tr>
+      <tr><td><b>Last</b></td><td>Ruhiges Licht = ein Bild, dann keine Neuzeichnung. „Atmen“ nur, solange das Licht sichtbar ist (20 Schritte/s wie im Lichtlabor); CPU auf dem Pi noch zu messen (Log „im Licht N Frames gezeichnet“).</td></tr>
+      <tr><td><b>Eltern-App</b></td><td><code>GET/PUT /api/settings</code> mit <code>wake_*</code> und <code>wake_status</code>, Karte „Aufstehlicht“ unter „Gerät“; <code>POST /api/wake/preview</code> für „10 s am Cassetto zeigen“.</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2><span class="n">08</span>Lichtlabor testen</h2>
+  <div class="plan">
+    <div class="step"><div><b>Öffnen:</b> Logo „cassetto“ 3 s halten → Kachel „Lichtlabor“. Beleuchtung und Farbstärke per Schieberegler, −/+ für einzelne Stufen. Bildschirm schläft dort nicht ein.</div></div>
+    <div class="step"><div><b>Abends im dunklen Zimmer, vom Bett aus:</b> erst „Zu früh“ einstellen (Startwert: Verlauf, Rot, 40 %, Beleuchtung 2), dann „Aufstehen“ (Verlauf, Grün, 70 %, Beleuchtung 5).</div></div>
+    <div class="step"><div><b>„Vorschau“</b> blendet die Bedienung aus – nur das Licht ist zu sehen. Antippen holt die Bedienung zurück.</div></div>
+    <div class="step"><div><b>„Ablauf“</b> zeigt 8 s „Zu früh“, blendet 3 s über und bleibt auf „Aufstehen“. So prüft man, ob der Wechsel vom Bett aus auffällt.</div></div>
+    <div class="step"><div><b>Zurückmelden:</b> die Zusammenfassungszeile unten abfotografieren – oder einfach sagen „passt“; jede Änderung steht als <code>LICHTLABOR …</code> im Log des Geräts.</div></div>
+  </div>
+  <p class="muted">Verlassen setzt die Beleuchtung auf den alten Wert zurück, auch nach einem Absturz.</p>
+</section>
+
+<!-- 8b -->
+<section>
+  <h2><span class="n">08b</span>Gewähltes Aussehen</h2>
+  <p>Am 04.12.2026 am Gerät im Lichtlabor ausgewählt. Das Lichtlabor bleibt als Einstellung am Gerät: Es legt das Aussehen fest, gespeichert unter <code>wake_look</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Zustand</th><th>Form</th><th>Farbe</th><th>Stärke</th><th>Größe</th><th>Beleuchtung</th><th>Effekt</th></tr></thead>
+    <tbody>
+      <tr><td><b>Zu früh</b></td><td>Mond</td><td><span class="pill bad">Rot</span></td><td>66 %</td><td>Groß</td><td>7/31</td><td>Ruhig</td></tr>
+      <tr><td><b>Aufstehen</b></td><td>Verlauf</td><td><span class="pill ok">Grün</span></td><td>73 %</td><td>Mittel</td><td>10/31</td><td>Atmen</td></tr>
+    </tbody></table></div>
+  <p class="muted">„Atmen“ bei Grün heißt: während der Grün-Dauer (Standard 1 h) laufend neu zeichnen. Beim Bau des Aufstehlichts die CPU-Last auf dem Pi messen und die Bildrate notfalls drosseln.</p>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2><span class="n">09</span>Entscheidungen</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Frage</th><th>Entschieden</th><th>Folge für den Bau</th></tr></thead>
+    <tbody>
+      <tr><td><b>Tippen während Rot</b></td><td>Dunkler Hinweis „Noch schlafen“</td><td>Erstes Tippen zeigt Mond + „Aufstehen ab 07:00“, kein heller Bildschirm</td></tr>
+      <tr><td><b>Hörspiele vor Grün</b></td><td>Rot sperrt</td><td>Während Rot keine Startseite und keine Wiedergabe; läuft beim Beginn von Rot schon etwas, läuft es bis zur Auto-Pause zu Ende (noch zu bestätigen)</td></tr>
+      <tr><td><b>Wochenende</b></td><td>Eigene Aufstehzeit für Sa/So</td><td>Zweites Zeitfeld <code>wake_weekend_time</code></td></tr>
+      <tr><td><b>Übergang</b></td><td>Sanft</td><td>Rot → Grün über einige Minuten überblenden (Farbe und Beleuchtung schrittweise)</td></tr>
+      <tr><td><b>Name</b></td><td>Aufstehlicht</td><td>So in Gerät und Eltern-App</td></tr>
+    </tbody></table></div>
+  <div class="callout"><b>Sperre braucht einen Ausweg für Eltern:</b> Im Rot irgendwo 5 s halten setzt den Morgen aus (unsichtbar), und die Eltern-App kann das Aufstehlicht für heute ausschalten.</div>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2><span class="n">10</span>Fahrplan</h2>
+  <div class="plan">
+    <div class="step"><div><b>Lichtlabor auf dem Gerät</b> – erledigt.</div></div>
+    <div class="step"><div><b>Aussehen festlegen</b> – erledigt (Abschnitt 08b); Lichtlabor bleibt als Einstellung.</div></div>
+    <div class="step"><div><b>Aufstehlicht bauen</b> – gebaut: Zeitlogik mit Tests, Rot-Sperre mit Hinweis und Ausweg (im Rot irgendwo 5 s halten: Morgen aus), Grün statt Schlafbildschirm, Kachel „Aufstehlicht“ am Gerät, Karte in der Eltern-App mit „Heute aus“ und Vorschau; Test-Ablauf <code>CASSETTO_DEMO=wakelight</code>.</div></div>
+    <div class="step now"><div><b>Am Gerät prüfen</b> – eine Nacht im Kinderzimmer, CPU-Last bei „Atmen“ messen.</div></div>
+    <div class="step"><div><b>Release</b> über den normalen Update-Weg; Lichtlabor bleibt als Diagnose-Seite oder fliegt raus.</div></div>
+  </div>
+</section>
+
+</main></body></html>

@@ -1,0 +1,63 @@
+[package]
+name = "cassetto-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Cassetto: Oberfläche und Programmlogik für den Kinder-Lautsprecher"
+
+[features]
+# Nur für den Rückfall-Test auf dem Gerät: Die App beendet sich vor dem ersten
+# Frame mit Fehler. Release-Builds (CI) bauen nie mit diesem Feature.
+test-crash = []
+# Nur für den Test auf dem Gerät: Die App läuft normal, stürzt aber 20 s nach
+# dem ersten Frame ab (Probestart muss trotz „gesund“ zurückfallen).
+test-crash-late = []
+
+[dependencies]
+cassetto-catalog = { path = "../cassetto-catalog" }
+cassetto-common = { path = "../cassetto-common" }
+cassetto-library = { path = "../cassetto-library" }
+cassetto-web = { path = "../cassetto-web" }
+cassetto-player = { path = "../cassetto-player" }
+cassetto-system = { path = "../cassetto-system" }
+dirs = "7.0.0"
+env_logger = "0.11.12"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+log = "0.4.35"
+# QR-Code für den Einrichtungs-Hotspot (Handy-Kamera verbindet direkt), reines Rust
+qrcode = { version = "0.14.1", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+toml = { version = "1.2.2", default-features = false, features = ["parse", "serde"] }
+
+# --- Slint je Plattform -------------------------------------------------------
+#
+# Slint steht bewusst nur in den beiden target-spezifischen Tabellen. Stünde es
+# zusätzlich in [dependencies], würden Cargo die Features vereinigen und auf dem
+# Pi auch winit/Software-Renderer mitbauen.
+#
+# Mac (und alles außer Linux): Standard-Features, also winit-Fenster + femtovg
+# (OpenGL). Damit läuft der Spike als normales Fenster.
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+slint = "1.19.0"
+
+# Linux = Raspberry Pi 3B (aarch64-unknown-linux-gnu), ohne Desktop:
+# - backend-linuxkms-noseat: zeichnet direkt per KMS/DRM aufs Display, ohne
+#   libseat (Cassetto läuft als einziger Dienst mit Zugriff auf /dev/dri und
+#   /dev/input; kein Login-Manager).
+# - renderer-femtovg: OpenGL ES über den VideoCore-Grafikchip (vc4/v3d).
+# - compat-1-18 ist Pflicht (sonst compile_error!). compat-1-2 lassen wir weg,
+#   weil es libseat + libinput erzwingen würde.
+# Cross-Build vom Mac: scripts/pi-build.sh (siehe docs/entwicklung.md, „Auf dem Pi“).
+[target.'cfg(target_os = "linux")'.dependencies]
+# mallopt (feste mmap-Schwelle, siehe main.rs `fixed_mmap_threshold`)
+libc = "0.2.191"
+slint = { version = "1.19.0", default-features = false, features = [
+    "std",
+    "compat-1-18",
+    "backend-linuxkms-noseat",
+    "renderer-femtovg",
+] }
+
+[build-dependencies]
+slint-build = "1.19.0"

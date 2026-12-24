@@ -1,0 +1,56 @@
+# Prüfungen bei jedem Push und Pull Request: Format, Clippy, Tests, Shell-Skripte.
+#
+# Alle Actions sind auf einen Commit gepinnt (Kommentar: Version). Neue Version:
+#   gh api repos/<owner>/<repo>/git/ref/tags/<tag>   (type "tag": annotiert →
+#   gh api repos/<owner>/<repo>/git/tags/<sha> → .object.sha)
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: Linux (fmt, clippy, test)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Pakete für Slint linuxkms + femtovg
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
+            libinput-dev libudev-dev libgbm-dev libdrm-dev libxkbcommon-dev \
+            libfontconfig-dev libfreetype-dev libegl-dev libgles-dev shellcheck
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (Branch, Stand 2026-11-23)
+        with:
+          toolchain: stable # nötig, weil per SHA gepinnt
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2 (v2.9.3)
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: clippy (Test-Builds)
+        run: cargo clippy -p cassetto-updater -p cassetto-core --all-targets --features cassetto-updater/test-keys,cassetto-updater/test-broken-version,cassetto-core/test-crash,cassetto-core/test-crash-late -- -D warnings
+      - run: cargo test --workspace
+      - run: shellcheck scripts/*.sh migrations/*.sh system/*.sh
+
+  macos:
+    name: macOS (test)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (Branch, Stand 2026-11-23)
+        with:
+          toolchain: stable # nötig, weil per SHA gepinnt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2 (v2.9.3)
+      - run: cargo test --workspace
