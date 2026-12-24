@@ -1,9 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cassetto Einschlafhörbuch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@800;900&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Gleiche Sprache wie docs/konzept.html und docs/aufstehlicht.html */
 :root{
@@ -68,7 +65,7 @@ tr:last-child td{border-bottom:0}
 .legend i{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
 
 /* ---------- Gerät (Mockup 1280×720 skaliert, 1 cqw = 12,8 px) ---------- */
-.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px}
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:22px}
 .screens.one{grid-template-columns:1fr}
 .scr{display:grid;gap:8px;align-content:start}
 .scr p{font-size:14px;color:var(--muted)}
