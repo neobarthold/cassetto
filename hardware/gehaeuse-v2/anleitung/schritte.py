@@ -1,6 +1,6 @@
 """Inhalt der Bauanleitung für Gehäuse B. `anleitung_buendeln.py` macht daraus die Seite.
 
-alt(id, …)  übernimmt eine Seite aus docs/bauanleitung/index.html, `tausch` ersetzt Text darin.
+alt(id, …)  übernimmt eine Seite aus grundlage.html, `tausch` ersetzt Text darin.
 neu(id, …)  ist eine eigene Seite. Bilder kommen aus bilder.json oder sind hier gezeichnet.
 
 `bilder` gehört Punkt für Punkt zu den Aufgaben: (Zeichnung, Bildtext), eine Zahl für das Bild
@@ -23,7 +23,7 @@ def neu(id, gruppe, titel, art="", bild="", text="", werkzeug=(), teile=(), punk
     return dict(locals(), quelle="neu")
 
 
-def alt(id, gruppe, von=None, titel=None, art=None, bild=None, teile=None, punkte=None, hinweis=None, warnung=None, tausch=(), dazu=(), bilder=()):
+def alt(id, gruppe, von=None, titel=None, art=None, bild=None, teile=None, punkte=None, hinweis=None, warnung=None, tausch=(), dazu=(), bilder=(), werkzeug=None):
     return dict(locals(), quelle="alt")
 
 
@@ -61,7 +61,7 @@ def nummer(x, y, text):
     )
 
 
-ERSTE = (Path(__file__).resolve().parents[3] / "docs" / "bauanleitung" / "index.html").read_text(encoding="utf-8")
+ERSTE = (Path(__file__).resolve().parent / "grundlage.html").read_text(encoding="utf-8")
 ZAEHLER = itertools.count(1)
 
 
@@ -576,7 +576,7 @@ CHIP = altbild(
     *[(f'<text x="459" y="{y}" {FONT_ALT}>{a}</text>', f'<text x="459" y="{y}" {FONT_ALT}>{b}</text>')
       for y, a, b in ((167, "offen", "GND"), (210, "GND", "offen"), (296, "offen", "GND"), (339, "GND", "offen"))],
 )
-LAUT = altbild("laut", ('<text x="129" y="163"', '<text x="112" y="163"'), ('<text x="519" y="163"', '<text x="536" y="163"'), (">RP</text>", ">R?</text>"), (">RN</text>", ">RP</text>"), (">R?</text>", ">RN</text>"))
+LAUT = altbild("laut", ('<text x="129" y="163"', '<text x="112" y="163"'), ('<text x="519" y="163"', '<text x="536" y="163"'))
 OHNE_PI = re.sub(r"<text[^>]*>(?:DISPLAY|USB / LAN →)</text>", "", altbild("dsi"))
 zeile = lambda i, rechts=False: (388, 54 + 43 * i, 160, 42) if rechts else (84, 54 + 43 * i, 170, 42)
 
@@ -771,6 +771,46 @@ BEGRIFFE = [
     (r"Lautsprecher|Kapseln?", "03", True), (r"Display", "02", True), (r"Pi(?: 3)?", "01", True),
 ]
 
+# Abweichungen der Teilekarten gegenüber grundlage.html: entfallene Nummern, Gruppe und Textstellen
+TEILE_OHNE = ("05", "06", "07")
+UMBAU = "Elektronik"
+TEILE_TEXT = {
+    "03": [("Im Set: zwei Lautsprecherboxen, 100 × 45 × 21 mm", "Die Lautsprecherboxen aus dem Set (100 × 45 × 21 mm) passen nicht an die Tonringe, siehe Offene Punkte")],
+    "09": [("nur 2 nutzen", "22 nutzen, in Stücken zu 3, 16 und 3")],
+}
+ORDNUNG = ["Grundgerät", "Druckteile", "Gehäuse", "Akku", "Elektronik", "Optional"]
+
+
+def preise(summen, gesamt):
+    """Filter der Teileliste mit ihrem Preis."""
+    return [
+        ("Alle", f"{gesamt} + Druck, Schrauben, Sonderteile"), ("Grundgerät", summen["Grundgerät"]), ("Druckteile", "13 Teile + Teststück"),
+        ("Gehäuse", summen["Gehäuse"] + " + Druck, Schrauben"), ("Akku", summen["Akku"] + " + Sonderteile"), ("Elektronik", summen["Elektronik"]),
+        ("Optional", "Extras nach Bedarf"),
+    ]
+
+
+# ---------------------------------------------------------------- Rahmen der Seite
+
+START_LINKS = [
+    ("#offen", "Offene Punkte"), ("#teile", "Teile prüfen"), ("#werkzeug", "Werkzeug prüfen"), ("#sicherheit", "Zuerst lesen: Sicherheit"),
+    ("../bauanleitung/index.html", "Originalgehäuse ohne Akku"),
+]
+TAUSCH_SEITE = [
+    ("<title>Cassetto · Bauanleitung</title>", "<title>Cassetto · Bauanleitung mit Akku</title>"),
+    ('<a class="long" href="#budget">Strombudget</a>', '<a class="long" href="#strom">Stromweg</a>'),
+    ("const store='cassetto.aufbau.original.v2';", "const store='cassetto.aufbau.akku.v1';"),
+    ('<a href="../hardware-umbau.html">Zum Hardwareplan</a></noscript>', '<a href="../gehaeuse-b.html">Zum Gehäuse</a></noscript>'),
+]
+ENDE = (
+    "Die Häkchen liegen nur in diesem Browser. Gehäuse B nach Mello von Emiel Janson, CC BY-NC-SA. "
+    "Zeichnungen aus dem CAD-Modell berechnet, Elektronik vereinfacht. Entwurf vom 21.12.2026."
+    '<a href="../gehaeuse-b.html">Modell und Druckdaten ↗</a><a href="../bauanleitung/index.html">Originalgehäuse '
+    'ohne Akku ↗</a><a href="../hardware-umbau.html">Hardwareplan und Quellen ↗</a>'
+)
+# Vorläufige Seiten zählen am Ende wie offene Pflichtpunkte.
+PFLICHT = "['Pflicht','Stopp','Vorläufig'].includes(p.dataset.kind)"
+
 # ---------------------------------------------------------------- Teileliste als Seitenleiste
 
 STIL = """
@@ -918,7 +958,8 @@ OFFEN = [
         ("probe", "Teststück D00 fertig prüfen", "Die Form passt beim ersten Testdruck. Noch offen: Grundfläche messen, Mutter einschmelzen, Glasauflage prüfen, D05 bis D08 drucken und anprobieren.", "probe"),
         ("hebel", "Schalterhebel der Akkuplatine messen", "Entscheidet über Deckel D02 und Schaltschieber D11. Gerechnet ist mit 3 mm Breite, 2,4 mm Dicke, 6,6 mm Länge und 3 mm Weg.", "druck"),
         ("streifen", "LED-Streifen messen", "Entscheidet über Lichtsockel D10. Gerechnet ist mit höchstens 12 mm Breite, 4 mm Höhe und 144 LEDs je Meter.", "licht"),
-        ("platine", "Lagesensor und Lautsprecher messen", "Entscheidet über Schale D01 und Tonring D09. Gerechnet ist mit einer Platine von 22 × 22 mm, 16,5 mm Lochabstand und Lautsprechern von Ø 40 × 20 mm.", "druck"),
+        ("ton", "Lautsprecher festlegen", "Entscheidet über Schale D01 und Tonring D09. Beide rechnen mit zwei runden Lautsprechern Ø 40 × 20 mm. Im Set des Audio-HAT liegen aber zwei flache Boxen, 100 × 45 × 21 mm, und die passen nicht. Entweder zwei runde mit 8 Ω dazukaufen oder die Halterung für eine Box ändern.", "ton"),
+        ("platine", "Lagesensor messen", "Entscheidet über Schale D01. Gerechnet ist mit einer Platine von 22 × 22 mm und 16,5 mm Lochabstand.", "druck"),
     ]),
     ("Vor dem Magnetkabel", "danach lassen sich die Schutzschaltungen auslegen", [
         ("nachweis", "Nachweis für 3 A anfragen", "Beim Händler für beide Winkelstecker, vor der Bestellung. Die Schutzschaltung noch nicht bestellen.", "teile"),
@@ -941,7 +982,12 @@ SEITEN = [
         text="Das Gerät ist noch nicht fertig erprobt. Diese Punkte fehlen, Stand 24.12.2026. Messwerte und Fotos sind im Projekt willkommen.",
         punkte=OFFEN,
     ),
-    neu("teile", V, "Teileübersicht"),
+    neu(
+        "teile", V, "Teileübersicht",
+        hinweis="Preise je Zeile für ganze Packungen: Grundgerät, Elektronik und Optional vom 25.12.2026, Akku und Gehäuse vom 21.12.2026. Versand und Werkzeug kommen hinzu. "
+                "Hast du das erste Gerät schon gebaut, kannst du Pi, Display, Audio-HAT, Speicherkarte und Elektronik weiterverwenden.",
+        warnung="Schutzschaltung noch nicht bestellen, ihre Auslegung folgt nach der Messung. Für beide Winkelstecker vor der Bestellung einen Nachweis für 3 A verlangen.",
+    ),
     neu(
         "werkzeug", V, "Werkzeugübersicht",
         hinweis="Die Zahlen führen zu den Seiten, auf denen du das Werkzeug brauchst. Auf jeder Seite steht unter dem Bild, was du bereitlegst. Verbrauchsmaterial wie Kleber und Schrumpfschlauch findest du in der Teileübersicht.",
@@ -1266,7 +1312,7 @@ SEITEN = [
             "Jeden Ring mit 2 × M2,5 × 8 festschrauben.",
             "Prüfen: Die Membran bewegt sich frei, Ring und Kapsel klappern nicht.",
         ],
-        hinweis="Links und rechts gelten von vorn auf das stehende Gerät gesehen. Jetzt steht es kopfüber: Der linke Lautsprecher sitzt im Bild rechts. Das Modell nimmt Kapseln mit Ø 40 × 20 mm an. Echte Lautsprecher vor dem Druck der Ringe messen.",
+        hinweis="Links und rechts gelten von vorn auf das stehende Gerät gesehen. Jetzt steht es kopfüber: Der linke Lautsprecher sitzt im Bild rechts. Das Modell nimmt Kapseln mit Ø 40 × 20 mm an. Die flachen Boxen aus dem HAT-Set passen hier nicht, siehe Seite „Offene Punkte“.",
         bilder=[
             (szene("ton_1"), "Adern anlöten, solange die Kapseln noch draußen sind."),
             (szene("ton_1"), "Der Streifen verhindert, dass etwas klappert."),
@@ -1439,7 +1485,7 @@ SEITEN = [
     alt("spotify", S),
     alt(
         "pair", S,
-        tausch=[("RTC benötigen noch Softwareunterstützung.", "RTC benötigen noch Softwareunterstützung.<br>„Herunterfahren“ gibt es ab Version 0.12.0. Ist die App nicht erreichbar, per SSH <code>sudo poweroff</code> eingeben und 30 s warten.")],
+        tausch=[("Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.", "Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.<br>„Herunterfahren“ gibt es ab Version 0.12.0. Ist die App nicht erreichbar, per SSH <code>sudo poweroff</code> eingeben und 30 s warten.")],
         dazu=["Ausschalten üben: am Handy „Gerät“ öffnen und ganz unten zweimal auf „Herunterfahren“ tippen. Warten, bis „Jetzt darf der Strom weg“ erscheint. Schalter der Akkuplatine auf OFF, danach zum Weiterarbeiten wieder auf ON."],
         bilder=[            (szene("ruecken"), "Cassetto und Handy müssen im selben WLAN sein."),
             0,

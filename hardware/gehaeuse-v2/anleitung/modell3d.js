@@ -37,6 +37,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
   scene.add(floor);
 
   // ---------------------------------------------------------------- Teile
+  const AKKU = !!data.usv;                         // sonst das Originalgehäuse
   const {body, W, D, H, inward, cloth, glow, view, LEDS, ledSpot, eyes, halo} = window.cassettoTeile(data, shine);
   const stand = new T.Group();
   scene.add(stand);
@@ -46,7 +47,11 @@ window.cassettoModell = (host, data, screens, openPart) => {
   // Richtung in Körperkoordinaten: minus Z geht durch die Bodenöffnung hinaus. Von, bis: Abschnitt auf dem Regler.
   // Die vierte Angabe ist ein Zwischenhalt bei 28 %: Dann sind nur Kabel und Deckel ab.
   const along = (n, y = 0) => [0, inward.y * n + y, inward.z * n];
-  const MOVES = {
+  const MOVES = !AKKU ? {
+    // Das Display ist der Deckel, sein ganzer Stapel hebt sich nach oben ab.
+    hat: [along(-84), .28, .9, along(-84)], pi: [along(-122), .28, .9, along(-84)], glas: [along(-162), .28, .9, along(-84)],
+    ton: [[0, -74, 0], .28, .9], kontakt: [[0, 52, 0], .28, .9],
+  } : {
     deckelschraube: [[0, 0, -226], .3, .8, [0, 0, -128]], padboden: [[0, 0, -210], .3, .8, [0, 0, -112]], deckel: [[0, 0, -198], .3, .8, [0, 0, -104]], schalter: [[0, 0, -176], .3, .8, [0, 0, -86]],
     schlittenschraube: [[0, 150, -96], .32, .8], schlitten: [[0, 128, -96], .32, .8], pmma: [[0, 102, -96], .32, .8], zelle: [[0, 74, -96], .32, .8], ups: [[0, 40, -96], .32, .8], winkel: [[0, 40, -122], .3, .8],
     adapter: [along(172, -8), .36, .86], hat: [along(150, -8), .4, .88], pi: [along(126, -8), .44, .92], rahmenschraube: [along(114, -4), .48, .96], rahmen: [along(102, -4), .48, .96], auflage: [along(90, -2), .52, 1], glas: [along(80, -2), .52, 1],
@@ -84,7 +89,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
   // ---------------------------------------------------------------- Posen
   const turn = (x, z) => new T.Quaternion().setFromEuler(new T.Euler(x * rad, 0, z * rad, 'ZYX'));
   const POSES = {
-    tag: {turn: turn(0, 0), yaw: 30, pitch: 27, open: [40, -34], spread: [36, 14], flip: false, cable: 'kabel'},
+    tag: {turn: turn(0, 0), yaw: 30, pitch: 27, open: AKKU ? [40, -34] : [34, 30], spread: AKKU ? [36, 14] : [44, 12], flip: false, cable: 'kabel'},
     nacht: {turn: turn(-90, 180), yaw: -26, pitch: 13, open: [-128, 20], spread: [-58, 20], flip: true, cable: 'kabel2'},
     kopf: {turn: turn(180, 0), yaw: -34, pitch: 38, open: [-34, 31], spread: [-34, 24], flip: false, cable: ''},
   };
@@ -94,11 +99,11 @@ window.cassettoModell = (host, data, screens, openPart) => {
   const quiet = matchMedia('(prefers-reduced-motion:reduce)');
 
   // Kleinste Höhe über dem Tisch bei dieser Drehung, mit Lichtsockel und Standfüßen
-  const PAD = 1.9;
+  const PAD = AKKU ? 1.9 : 0, BASE = data.base || 0;
   function rise(q) {
     const p = vec();
     let low = 0;
-    for (let i = 0; i < 8; i++) low = Math.min(low, p.set((i & 1 ? 1 : -1) * W / 2, i & 2 ? D / 2 + data.base + PAD : -D / 2, i & 4 ? H / 2 : -H / 2 - PAD).applyQuaternion(q).z);
+    for (let i = 0; i < 8; i++) low = Math.min(low, p.set((i & 1 ? 1 : -1) * W / 2, i & 2 ? D / 2 + BASE + PAD : -D / 2, i & 4 ? H / 2 : -H / 2 - PAD).applyQuaternion(q).z);
     return -low;
   }
   function visible(kind, amount, which = pose) {
@@ -191,8 +196,8 @@ window.cassettoModell = (host, data, screens, openPart) => {
   });
   // Die Scheibe leuchtet dort am hellsten, wo eine LED dahinter sitzt.
   const pane = items.find(o => o.userData.kind === 'scheibe');
-  pane.material = new T.MeshStandardMaterial({color: 0xf4efe4, roughness: .7, envMapIntensity: .5});
-  pane.material.onBeforeCompile = sh => {
+  if (AKKU) pane.material = new T.MeshStandardMaterial({color: 0xf4efe4, roughness: .7, envMapIntensity: .5});
+  if (AKKU) pane.material.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, shine3);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoom = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRoom; uniform vec3 uLed[${LEDS}]; uniform vec3 uPos[${LEDS}];`)
@@ -203,8 +208,8 @@ window.cassettoModell = (host, data, screens, openPart) => {
   // Steht der Cassetto auf dem Sockel, wirft der Tisch den Schein zurück an die Gehäusekanten.
   const shellMesh = items.find(o => o.userData.number === 'D01'), back = {value: 0};
   const uSpot = {value: ledSpot.map(v => Math.abs(v.x) > 58 ? vec(v.x + Math.sign(v.x) * 26, D + data.base + PAD, v.z) : vec(v.x, D + data.base + PAD, v.z + 22))};
-  shellMesh.material = shellMesh.material.clone();
-  shellMesh.material.onBeforeCompile = sh => {
+  if (AKKU) shellMesh.material = shellMesh.material.clone();
+  if (AKKU) shellMesh.material.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, shine3, {uSpot, uBack: back});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom; varying vec3 vSide;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoom = position; vSide = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -230,6 +235,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
     return [0, 0, 0];
   }
   function lightUp(t) {
+    if (!AKKU) return false;
     // Der Raum wird dunkel, sobald das Licht an ist.
     const aimed = effect === 'aus' ? 0 : 1, gap = Math.min(60, t - before || 16);
     before = t;
@@ -273,17 +279,18 @@ window.cassettoModell = (host, data, screens, openPart) => {
 
   const labels = $('.m3d-labels'), lines = labels.querySelector('svg');
   // Nummern am Rand, eine je Teil, mit Linie zum Teil. Im Vollbild stehen die Namen dabei.
-  const TAGS = ['D01', 'D02', 'D11', '02', 'D03', '01', '03', '15', '28', '29', 'D04', 'D09', 'D10', 'D12', '09', '08', '23', '24', '30', 'D05', 'D06', '06', '27', 'D07', 'D08'];
+  const nameOf = o => o.userData.tag || o.userData.number;
+  const TAGS = !AKKU ? ['05', '02', '01', '03', 'ton', '06'] : ['D01', 'D02', 'D11', '02', 'D03', '01', '03', '15', '28', '29', 'D04', 'D09', 'D10', 'D12', '09', '08', '23', '24', '30', 'D05', 'D06', '06', '27', 'D07', 'D08'];
   const tags = TAGS.map(number => {
-    const o = items.find(i => i.userData.number === number && i.userData.kind !== 'leitung'), a = document.createElement('a');
+    const o = items.find(i => nameOf(i) === number && i.userData.kind !== 'leitung'), a = document.createElement('a');
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     a.href = '#teile';
     a.innerHTML = '<b></b><span></span>';
-    a.firstChild.textContent = number;
+    a.firstChild.textContent = o.userData.number;
     a.lastChild.textContent = o.userData.title;
-    a.title = a.ariaLabel = number + ' · ' + o.userData.title;
+    a.title = a.ariaLabel = o.userData.number + ' · ' + o.userData.title;
     const on = lit => () => { light(lit ? o : null); line.classList.toggle('on', lit); };
-    a.onclick = e => { e.preventDefault(); openPart(number); };
+    a.onclick = e => { e.preventDefault(); openPart(o.userData.number); };
     a.onmouseenter = a.onfocus = on(true);
     a.onmouseleave = a.onblur = on(false);
     dot.setAttribute('r', 2.6);
@@ -298,7 +305,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
     const flat = TAGS.concat('').map((_, i) => new T.MeshBasicMaterial({color: new T.Color().setRGB((i + 1) * 8 / 255, 0, 0), side: T.DoubleSide, toneMapped: false}));
     for (const o of items) {
       if (['pmma', 'leitung', 'kabel', 'kabel2'].includes(o.userData.kind)) continue;
-      const copy = o.clone(), i = TAGS.indexOf(o.userData.number);
+      const copy = o.clone(), i = TAGS.indexOf(nameOf(o));
       copy.traverse(m => { if (m.isMesh) m.material = flat[i < 0 ? TAGS.length : i]; });
       copy.matrixAutoUpdate = false;
       mapScene.add(copy);
@@ -380,7 +387,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
       o.visible = visible(u.kind, now.k);
       o.position.copy(moved(u.kind, now.k, u.rest.clone()));
     }
-    cloth.visible = now.k < .35;
+    if (cloth) cloth.visible = now.k < .35;
     const dir = vec(Math.cos(now.pitch) * Math.sin(now.yaw), -Math.cos(now.pitch) * Math.cos(now.yaw), Math.sin(now.pitch));
     camera.position.copy(now.center).addScaledVector(dir, now.dist / zoom);
     camera.lookAt(now.center);
@@ -560,6 +567,6 @@ window.cassettoModell = (host, data, screens, openPart) => {
   setSpread(0, 0);
   setPose('tag');
   setLight('aus');
-  host.querySelector('[data-farbe=rot]').setAttribute('aria-pressed', 'true');
+  if (AKKU) host.querySelector('[data-farbe=rot]').setAttribute('aria-pressed', 'true');
   return {redraw, setPose, setSpread, show};
 };

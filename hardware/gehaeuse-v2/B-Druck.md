@@ -18,7 +18,7 @@ python3 -I b_druck.py --vents --out /tmp/cassetto-b-luft
 python3 -I b_pruefen.py /tmp/cassetto-b-luft
 # Nur aus dem Repository, nach Änderungen der Ansicht oder der Druckdaten
 python3 -I seite_b_buendeln.py
-# Bauanleitung: Zeichnungen aus dem Modell, danach die Seite aus anleitung/schritte.py
+# Bauanleitungen: Zeichnungen aus dem Modell, danach beide Seiten, mit akku oder original nur eine
 python3 -I b_zeichnen.py
 python3 -I anleitung_buendeln.py
 ```
@@ -35,6 +35,16 @@ python3 -I anleitung_buendeln.py
 ```
 
 `--filme` übernimmt die Wege aus `B-druck/montage.json`. Ändert sich die Form der Teile, vorher `b_montage.py` ohne Zusatz laufen lassen, das schreibt beide Dateien. Beschriftungen und Bohrtiefen stehen fest im Drehbuch und müssen dann von Hand geprüft werden. Ohne WebGL, beim Drucken und über den Knopf „Zeichnung“ erscheinen die Zeichnungen aus `b_zeichnen.py`.
+
+### Anleitung für das Originalgehäuse
+
+Beide Anleitungen entstehen aus demselben Skript. Gemeinsame Seiten, Stil und Teilekarten stehen in `anleitung/grundlage.html`. Was nur zum Originalgehäuse gehört, liegt in `anleitung/original`: Seiten in `schritte.py`, Werkzeug in `werkzeug.py`, Filme in `film3d-schritte.js`. `modell.js` ist das Netz der Schale aus Emiels STEP-Datei, `netz.py` schreibt es neu. Die Ersatzbilder in `bilder` sind Aufnahmen aus den Filmen. Nach Änderungen am Film so neu aufnehmen, dafür braucht es Chrome und `playwright-core`:
+
+```sh
+python3 -I anleitung_buendeln.py original
+node anleitung/original/standbilder.cjs <Ordner von playwright-core>
+python3 -I anleitung_buendeln.py original
+```
 
 ## Passungen und Verbindungsmittel
 

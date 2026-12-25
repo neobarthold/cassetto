@@ -195,8 +195,8 @@ window.cassettoFilme = (P, g) => {
       dazu(x, f) { if (x > .15) f.kreis(g.hat(8.4, 52.5, 6), INNEN, 3.4); if (x > .3) f.kreis(g.hat(56.6, 52.5, 6), INNEN, 3.4); },
       marken: [{t: 'zwei Reihen mit je 20 Stiften frei', an: g.hat(32.5, 53, 7), zu: [0, .28], ab: .3}]},
     {s: 6, da: s5 + ' hat', blick: vorn({von: [-.4, -.7, -1.2], mit: [0, 62, 38], r: 84}),
-      dazu(x, f) { [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]].forEach(([a, b], i) => { if (x > .15 + i * .12) f.kreis(g.hat(a, b, 1), INNEN, 4); }); f.setze('hat', f.drehen(g.hat(32, 52, -8), [1, 0, 0], Math.sin(Math.min(x, .5) * 50) * .012 * (x < .5 ? 1 : 0))); },
-      marken: [{t: 'darf nicht wackeln', an: g.hat(61.5, 3.5, 1), zu: [.02, -.28], ab: .3}]},
+      dazu(x, f) { [[3.5, 29.5], [61.5, 29.5], [3.5, 52.5], [61.5, 52.5]].forEach(([a, b], i) => { if (x > .15 + i * .12) f.kreis(g.hat(a, b, 1), INNEN, 4); }); f.setze('hat', f.drehen(g.hat(32, 52, -8), [1, 0, 0], Math.sin(Math.min(x, .5) * 50) * .012 * (x < .5 ? 1 : 0))); },
+      marken: [{t: 'darf nicht wackeln', an: g.hat(61.5, 29.5, 1), zu: [.02, -.28], ab: .3}]},
   ],
   platinen: [
     {s: 5, neu: 'lage', blick: {von: [-.12, -.12, -1], oben: [0, 1, 0], mit: g.mitte('lage'), r: 19},

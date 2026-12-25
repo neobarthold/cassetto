@@ -1,20 +1,34 @@
-"""Erzeugt docs/bauanleitung-akku/index.html aus schritte.py, bilder.json, dem CAD-Modell und der ersten Anleitung."""
+"""Erzeugt beide Bauanleitungen. Ohne Angabe baut das Skript beide, sonst `akku` oder `original`.
+
+akku      docs/bauanleitung-akku/index.html aus anleitung/schritte.py, bilder.json und B-druck
+original  docs/bauanleitung/index.html aus anleitung/original
+Gemeinsame Seiten, Stil und Teilekarten stehen in anleitung/grundlage.html.
+"""
 
 import base64
 import importlib.util
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
+if len(sys.argv) < 2:
+    for name in ("akku", "original"):
+        subprocess.run([sys.executable, "-I", __file__, name], check=True)
+    sys.exit()
+AKKU = {"akku": True, "original": False}[sys.argv[1]]
+
 here = Path(__file__).resolve().parent
+own = here / "anleitung" / ("" if AKKU else "original")      # was nur zu dieser Anleitung gehört
 docs = here.parents[1] / "docs"
-target = docs / "bauanleitung-akku" / "index.html"
-old = (docs / "bauanleitung" / "index.html").read_text(encoding="utf-8")
-scenes = json.loads((here / "anleitung" / "bilder.json").read_text(encoding="utf-8"))
+target = docs / ("bauanleitung-akku" if AKKU else "bauanleitung") / "index.html"
+old = (here / "anleitung" / "grundlage.html").read_text(encoding="utf-8")
+scenes = json.loads((here / "anleitung" / "bilder.json").read_text(encoding="utf-8")) if AKKU else {}
 
 
 def module(name):
-    spec = importlib.util.spec_from_file_location(name, here / "anleitung" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, own / f"{name}.py")
     loaded = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(loaded)
     return loaded
@@ -98,7 +112,7 @@ def order(page):
 # Drehbuch der Filme: je Seite so viele Abschnitte wie Aufgaben
 FILME = {
     slug: len(re.findall(r"^    \{s: ", body, re.M))
-    for slug, body in re.findall(r"^  (\w+): \[\n(.*?)^  \],", (here / "anleitung/film3d-schritte.js").read_text(encoding="utf-8"), re.S | re.M)
+    for slug, body in re.findall(r"^  (\w+): \[\n(.*?)^  \],", (own / "film3d-schritte.js").read_text(encoding="utf-8"), re.S | re.M)
 }
 
 
@@ -152,17 +166,17 @@ def card(number, cat, symbol, name, note, amount, price, link):
 
 names, cards, sums = {}, {}, {}
 for number, html in part_of.items():
-    if number in ("05", "06", "07"):
+    if number in src.TEILE_OHNE:
         continue
-    html = html.replace('data-cat="Umbau"', 'data-cat="Elektronik"').replace("· Umbau<", "· Elektronik<")
-    if number == "09":
-        assert "nur 2 nutzen" in html
-        html = html.replace("nur 2 nutzen", "22 nutzen, in Stücken zu 3, 16 und 3")
+    html = html.replace('data-cat="Umbau"', f'data-cat="{src.UMBAU}"').replace("· Umbau<", f"· {src.UMBAU}<")
+    for before, after in src.TEILE_TEXT.get(number, ()):
+        assert html.count(before) == 1, (number, before)
+        html = html.replace(before, after)
     cards[number] = html
     names[number] = re.search(r'aria-label="(.*?) vorhanden"', html).group(1)
     cat = re.search(r'data-cat="([^"]+)"', html).group(1)
-    price = float(re.search(r"<small>([\d,]+) €", html).group(1).replace(",", "."))
-    sums[cat] = sums.get(cat, 0) + price
+    price = re.search(r"<small>([\d,]+) €", html)  # ohne Preis: nach Aufwand
+    sums[cat] = sums.get(cat, 0) + (float(price.group(1).replace(",", ".")) if price else 0)
 for row in src.TEILE_NEU:
     cards[row[0]] = card(*row)
     names[row[0]] = row[3]
@@ -172,8 +186,8 @@ for number, file, name, note, amount in src.DRUCKTEILE:
     names[number] = f"{name} · {file}.3mf"
 short = {**src.KURZ, **{row[0]: row[2] for row in src.DRUCKTEILE}}
 assert set(short) == set(names) == set(cards), set(short) ^ set(names)
-assert abs(sums["Elektronik"] - 72.89) < 0.005, sums
-ORDER = ["Grundgerät", "Druckteile", "Gehäuse", "Akku", "Elektronik", "Optional"]
+assert abs(sums[src.UMBAU] - 72.89) < 0.005, sums
+ORDER = src.ORDNUNG
 cards = sorted(
     cards.items(),
     key=lambda c: (ORDER.index(re.search(r'data-cat="([^"]+)"', c[1]).group(1)), c[0]),
@@ -330,23 +344,24 @@ def viewer():
         '<button type="button" class="sign m3d-out" aria-label="Herauszoomen">−</button><button type="button" class="sign m3d-in" aria-label="Hineinzoomen">+</button>'
         '<button type="button" class="sign m3d-reset" aria-label="Ansicht zurücksetzen">↺</button><button type="button" class="m3d-full">Vollbild</button></div>'
         '<div class="m3d-info" aria-live="polite"></div><div class="m3d-wait">Das Modell wird aufgebaut …</div></div><div class="m3d-controls">'
-        '<div class="m3d-row"><b>Lage</b>' + group("Lage wählen", "pose", [("tag", "Am Tag"), ("nacht", "Zum Einschlafen"), ("kopf", "Auf dem Kopf")]) + "</div>"
-        '<div class="m3d-row"><b>Aufbau</b><div class="mix">' + group("Aufbau wählen", "k", [("0", "Fertig"), ("28", "Deckel ab"), ("100", "Explosion")])
+        + ('<div class="m3d-row"><b>Lage</b>' + group("Lage wählen", "pose", [("tag", "Am Tag"), ("nacht", "Zum Einschlafen"), ("kopf", "Auf dem Kopf")]) + "</div>" if AKKU else "")
+        + '<div class="m3d-row"><b>Aufbau</b><div class="mix">' + group("Aufbau wählen", "k", [("0", "Fertig"), ("28", "Deckel ab" if AKKU else "Display ab"), ("100", "Explosion")])
         + '<input class="m3d-k" type="range" min="0" max="100" value="0" aria-label="Wie weit das Modell zerlegt ist"></div></div>'
-        '<div class="m3d-row"><b>Licht</b><div class="mix">' + group("Lichteffekt wählen", "licht", LICHTER)
+        + ('<div class="m3d-row"><b>Licht</b><div class="mix">' + group("Lichteffekt wählen", "licht", LICHTER)
         + '<div class="m3d-colors" role="group" aria-label="Lichtfarbe wählen">' + "".join(
-            f'<button type="button" data-farbe="{k}" aria-pressed="false" aria-label="{v}" title="{v}" style="background:{c}"></button>' for k, v, c in FARBEN) + "</div></div></div>"
-        f'<div class="m3d-row top"><b>Display</b><div class="m3d-screens" role="group" aria-label="Bild auf dem Display">{screens}</div></div></div></div>'
+            f'<button type="button" data-farbe="{k}" aria-pressed="false" aria-label="{v}" title="{v}" style="background:{c}"></button>' for k, v, c in FARBEN) + "</div></div></div>" if AKKU else "")
+        + f'<div class="m3d-row top"><b>Display</b><div class="m3d-screens" role="group" aria-label="Bild auf dem Display">{screens}</div></div></div></div>'
     )
 
 
 def bundle():
     """Daten des 3D-Modells als ruhende Skripte, die Seite startet sie beim ersten Klick."""
-    model = (here / "B-druck" / "modell.js").read_text(encoding="utf-8")
+    model = (here / "B-druck" / "modell.js" if AKKU else own / "modell.js").read_text(encoding="utf-8")
     head, body = model.split("window.cassettoDruck=", 1)
     data = json.loads(body.rstrip().rstrip(";"))
-    points = json.loads((here / "B-druck" / "punkte.json").read_text(encoding="utf-8"))
-    data = {k: data[k] for k in ("size", "front", "glass", "usv", "base", "leds")} | {"punkte": points, "meshes": [m for m in data["meshes"] if m[2] != "schnitt"]}
+    if AKKU:
+        points = json.loads((here / "B-druck" / "punkte.json").read_text(encoding="utf-8"))
+        data = {k: data[k] for k in ("size", "front", "glass", "usv", "base", "leds")} | {"punkte": points, "meshes": [m for m in data["meshes"] if m[2] != "schnitt"]}
     shots = [
         {"id": k, "bild": "" if k == "aus" else "data:image/webp;base64," + base64.b64encode((here / "anleitung/bildschirme" / f"{k}.webp").read_bytes()).decode()}
         for k, _ in SCHIRME
@@ -357,7 +372,7 @@ def bundle():
         "teile": (here / "anleitung/modell3d-teile.js").read_text(encoding="utf-8"),
         "ansicht": (here / "anleitung/modell3d.js").read_text(encoding="utf-8"),
         "film": (here / "anleitung/film3d.js").read_text(encoding="utf-8"),
-        "schritte": (here / "anleitung/film3d-schritte.js").read_text(encoding="utf-8"),
+        "schritte": (own / "film3d-schritte.js").read_text(encoding="utf-8"),
         "schirme": json.dumps(shots, separators=(",", ":")),
     }
     assert not any("</script" in v.lower() or "<!--" in v for v in out.values())
@@ -396,30 +411,30 @@ def shell(page, num, title, kind, tools, body, cover=False):
     )
 
 
-def fresh(page, num):
-    slug, title = page["id"], page["titel"]
-    tools = "".join(
+def signs(names):
+    """Symbole oben rechts auf der Seite."""
+    return "".join(
         f'<span class="tool"><svg viewBox="0 0 72 52" aria-hidden="true"><g stroke-width="2.1">'
         f"{icons[w]}</g></svg><em>{w}</em></span>"
-        for w in page["werkzeug"]
+        for w in names
     )
+
+
+def fresh(page, num):
+    slug, title = page["id"], page["titel"]
+    tools = signs(page["werkzeug"])
     if slug == "teile":
         total = sum(v for k, v in sums.items() if k != "Optional")
-        rows = [("Alle", f"{euro(total)} + Druck, Schrauben, Sonderteile")]
-        sums["Druckteile"] = 0
-        rows += [(k, {"Optional": "Extras nach Bedarf", "Gehäuse": euro(sums[k]) + " + Druck, Schrauben",
-                      "Druckteile": "13 Teile + Teststück", "Akku": euro(sums[k]) + " + Sonderteile"}.get(k, euro(sums[k]))) for k in ORDER]
+        sums.setdefault("Druckteile", 0)
+        rows = src.preise({k: euro(v) for k, v in sums.items()}, euro(total))
+        assert [k for k, _ in rows] == ["Alle", *ORDER]
         buttons = "".join(
             f'<button class="filter" data-cat="{k}" data-price="{v}">{k}</button>' for k, v in rows
         )
         body = (
             f'<div id="partlist" data-title="Teile"><div class="group" role="group" aria-label="Teile filtern">{buttons}<span class="price" '
             f'id="subtotal"></span></div><div class="parts">{chr(10).join(c for _, c in cards)}</div>'
-            '<div class="note"><p>Preise je Zeile für ganze Packungen: Grundgerät, Elektronik und Optional vom '
-            "13.12.2026, Akku und Gehäuse vom 21.12.2026. Versand und Werkzeug kommen hinzu. Hast du das erste "
-            "Gerät schon gebaut, kannst du Pi, Display, Audio-HAT, Speicherkarte und Elektronik weiterverwenden."
-            '</p></div><div class="note warning"><p>Schutzschaltung noch nicht bestellen, ihre Auslegung folgt nach der Messung. Für beide Winkelstecker '
-            "vor der Bestellung einen Nachweis für 3 A verlangen.</p></div></div>"
+            f"{notes(page)}</div>"
         )
         return shell(page, num, title, page["art"], tools, body)
     if slug == "offen":
@@ -431,11 +446,10 @@ def fresh(page, num):
             "<figure>",
             '<figure><div class="m3d-switch" role="group" aria-label="Darstellung"><button type="button" data-view="zeichnung" aria-pressed="true">Zeichnung</button>'
             '<button type="button" data-view="modell" aria-pressed="false">3D-Modell</button></div>', 1)
+        links = "".join(f'<a href="{goal}">{text} ↗</a>' for goal, text in src.START_LINKS)
         body = (
             f'<div class="layout">{cover}<div class="actions"><h2 class="hero">Cassetto'
-            f'</h2><p class="lead">{page["text"]}</p>{notes(page, True)}<div class="coverlinks">'
-            '<a href="#offen">Offene Punkte ↗</a><a href="#teile">Teile prüfen ↗</a><a href="#werkzeug">Werkzeug prüfen ↗</a><a href="#sicherheit">Zuerst lesen: Sicherheit ↗</a>'
-            '<a href="../bauanleitung/index.html">Originalgehäuse ohne Akku ↗</a></div></div></div>'
+            f'</h2><p class="lead">{page["text"]}</p>{notes(page, True)}<div class="coverlinks">{links}</div></div></div>'
         )
         return shell(page, num, title, "", tools, body, True)
     below = partlinks(page["teile"]) + toollinks(slug)
@@ -455,7 +469,7 @@ def carried(page, num):
         html = html.replace(before, after)
     title = page["titel"] or re.search(r'data-title="([^"]+)"', html).group(1)
     kind = page["art"] if page["art"] is not None else re.search(r'data-kind="([^"]*)"', html).group(1)
-    tools = one(r'<div class="tools">(.*?)</div></div><div class="layout">', html)
+    tools = signs(page["werkzeug"]) if page["werkzeug"] else one(r'<div class="tools">(.*?)</div></div><div class="layout">', html)
     body = html[html.index('<div class="layout">') : html.rindex("</article>")]
     listed = page["teile"] or re.findall(r'data-part="(\d+)"', html)
     body = re.sub(r'<figcaption class="numbers">.*?</figcaption>', "", body, flags=re.S)
@@ -496,8 +510,8 @@ def swap(before, after):
     page = page.replace(before, after)
 
 
-swap("<title>Cassetto · Bauanleitung</title>", "<title>Cassetto · Bauanleitung mit Akku</title>")
-swap('<a class="long" href="#budget">Strombudget</a>', '<a class="long" href="#strom">Stromweg</a>')
+for before, after in src.TAUSCH_SEITE:
+    swap(before, after)
 swap(
     '<a href="#teile">Teile</a>',
     '<a href="#teile" data-list="partlist" aria-haspopup="dialog">Teile</a><a href="#werkzeug" data-list="toollist" aria-haspopup="dialog">Werkzeug</a>',
@@ -521,25 +535,17 @@ swap("return [...p.querySelectorAll('input')]", "return [...p.querySelectorAll('
 swap("<script>'use strict';", bundle() + "<script>'use strict';")
 swap("if(dialog.open||e.altKey", "if(dialog.open||drawer.open||e.altKey")
 swap("document.querySelectorAll('.part').forEach", "document.querySelectorAll('#partlist .part').forEach")
-swap("const store='cassetto.aufbau.original.v2';", "const store='cassetto.aufbau.akku.v1';")
-swap(
-    '<a href="../hardware-umbau.html">Zum Hardwareplan</a></noscript>',
-    '<a href="../gehaeuse-b.html">Zum Gehäuse</a></noscript>',
-)
 page = re.sub(
     r'<div class="end">.*?</div></dialog>',
-    '<div class="end">Die Häkchen liegen nur in diesem Browser. Gehäuse B nach Mello von Emiel Janson, CC BY-NC-SA. '
-    "Zeichnungen aus dem CAD-Modell berechnet, Elektronik vereinfacht. Entwurf vom 21.12.2026."
-    '<a href="../gehaeuse-b.html">Modell und Druckdaten ↗</a><a href="../bauanleitung/index.html">Originalgehäuse '
-    'ohne Akku ↗</a><a href="../hardware-umbau.html">Hardwareplan und Quellen ↗</a></div></dialog>',
+    lambda m: f'<div class="end">{src.ENDE}</div></dialog>',
     page,
     flags=re.S,
 )
-# Vorläufige Seiten zählen am Ende wie offene Pflichtpunkte.
-swap("['Pflicht','Stopp'].includes(p.dataset.kind)", "['Pflicht','Stopp','Vorläufig'].includes(p.dataset.kind)")
+# Welche Seiten am Ende als offene Pflichtpunkte zählen.
+swap("['Pflicht','Stopp'].includes(p.dataset.kind)", src.PFLICHT)
 # Die alten Gehäusezeichnungen werden nicht mehr gebraucht.
-for name in ("grille-row", "perforation", "shell-open", "glass", "shell-closed", "shell"):
-    if f'href="#{name}"' not in page[page.index("</defs>") :]:
+for name in ("shell-open", "shell-closed", "shell", "glass", "perforation", "grille-row"):
+    if f'href="#{name}"' not in page:
         start = page.index(f'<g id="{name}">')
         depth, pos = 0, start
         for m in re.finditer(r"<g\b|</g>", page[start:]):
@@ -555,7 +561,7 @@ ids = re.findall(r' id="([^"]+)"', page)
 assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
 for ref in re.findall(r'href="#([^"]+)"', page) + ["teil-" + n for n in re.findall(r'data-part="(\w+)"', page)]:
     assert ref in ids, ref
-assert "{{" not in page and "shell-" not in page.replace("shell-session", "")
+assert "{{" not in page and (not AKKU or "shell-" not in page.replace("shell-session", ""))
 target.parent.mkdir(exist_ok=True)
 target.write_text(page, encoding="utf-8")
 print(len(pages), "Seiten →", target, target.stat().st_size, "Bytes")
