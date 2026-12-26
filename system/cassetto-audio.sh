@@ -7,6 +7,11 @@
 # wenn alles andere stimmt. Pegel wie in der alten Mello: Playback (digital)
 # 100 % = 0 dB, Speaker 94 % (mittlere Lautstärkestufe). Lautstärke regelt
 # später die App über 'Speaker'.
+#
+# Mono: Im Originalgehäuse hängt nur eine Box an einem Kanal, sonst fehlte alles,
+# was im Hörspiel auf der anderen Seite liegt. Der WM8960 mischt digital und senkt
+# dabei selbst um 6 dB ab, es übersteuert also nichts (Datenblatt, „DAC output
+# phase and mono mixing“). Bluetooth bleibt stereo.
 set -u
 CARD=wm8960soundcard
 
@@ -31,6 +36,7 @@ mix 'Right Output Mixer PCM' on
 mix 'Playback' 255
 mix 'Speaker' 94%
 mix 'Speaker Playback ZC' on
+mix 'DAC Mono Mix' Mono
 
 alsactl store "$CARD" 2>/dev/null || true
 echo "cassetto-audio: Lautsprecher eingestellt (Speaker $(amixer -c "$CARD" sget Speaker | grep -o '\[[-0-9.]*dB\]' | head -1))"

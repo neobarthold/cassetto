@@ -18,7 +18,7 @@ GRUPPEN = {
     "Hilfsmittel": "Schützen, ablegen und markieren.",
     "Computer": "Einrichten, testen und bedienen.",
 }
-PI = ("sd", "installation", "spotify", "mono", "leistung", "fehler")
+PI = ("sd", "installation", "spotify", "tonprobe", "leistung", "fehler")
 LOETEN = ("adapter", "j1", "sensor", "chip", "zweig", "licht", "loeten")
 TESTS = ("bus", "lage", "klima", "rtc", "ledtest", "gesamt", "lichtapp")
 
