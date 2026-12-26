@@ -1,7 +1,8 @@
-"""Erzeugt beide Bauanleitungen. Ohne Angabe baut das Skript beide, sonst `akku` oder `original`.
+"""Erzeugt die Bauanleitungen. Ohne Angabe baut das Skript alle, sonst `akku`, `original` oder `nachtlicht`.
 
-akku      docs/bauanleitung-akku/index.html aus anleitung/schritte.py, bilder.json und B-druck
-original  docs/bauanleitung/index.html aus anleitung/original
+akku        docs/bauanleitung-akku/index.html aus anleitung/schritte.py, bilder.json und B-druck
+original    docs/bauanleitung/index.html aus anleitung/original
+nachtlicht  docs/bauanleitung-nachtlicht/index.html aus ../nachtlicht/anleitung und ../nachtlicht/druck
 Gemeinsame Seiten, Stil und Teilekarten stehen in anleitung/grundlage.html.
 """
 
@@ -14,15 +15,18 @@ import sys
 from pathlib import Path
 
 if len(sys.argv) < 2:
-    for name in ("akku", "original"):
+    for name in ("akku", "original", "nachtlicht"):
         subprocess.run([sys.executable, "-I", __file__, name], check=True)
     sys.exit()
-AKKU = {"akku": True, "original": False}[sys.argv[1]]
+ZIEL = sys.argv[1]
+assert ZIEL in ("akku", "original", "nachtlicht"), ZIEL
+AKKU, LAMPE = ZIEL == "akku", ZIEL == "nachtlicht"
 
 here = Path(__file__).resolve().parent
-own = here / "anleitung" / ("" if AKKU else "original")      # was nur zu dieser Anleitung gehört
+# was nur zu dieser Anleitung gehört
+own = here.parent / "nachtlicht" / "anleitung" if LAMPE else here / "anleitung" / ("" if AKKU else "original")
 docs = here.parents[1] / "docs"
-target = docs / ("bauanleitung-akku" if AKKU else "bauanleitung") / "index.html"
+target = docs / {"akku": "bauanleitung-akku", "original": "bauanleitung", "nachtlicht": "bauanleitung-nachtlicht"}[ZIEL] / "index.html"
 old = (here / "anleitung" / "grundlage.html").read_text(encoding="utf-8")
 scenes = json.loads((here / "anleitung" / "bilder.json").read_text(encoding="utf-8")) if AKKU else {}
 
@@ -35,6 +39,8 @@ def module(name):
 
 
 src, gear = module("schritte"), module("werkzeug")
+if LAMPE:
+    scenes = src.SZENEN
 
 
 def one(pattern, text, flags=re.S):
@@ -186,7 +192,7 @@ for number, file, name, note, amount in src.DRUCKTEILE:
     names[number] = f"{name} · {file}.3mf"
 short = {**src.KURZ, **{row[0]: row[2] for row in src.DRUCKTEILE}}
 assert set(short) == set(names) == set(cards), set(short) ^ set(names)
-assert abs(sums[src.UMBAU] - 72.89) < 0.005, sums
+assert LAMPE or abs(sums[src.UMBAU] - 72.89) < 0.005, sums
 ORDER = src.ORDNUNG
 cards = sorted(
     cards.items(),
@@ -331,6 +337,8 @@ FARBEN = [
 
 def viewer():
     """Umschalter und Bedienung des 3D-Modells auf der Titelseite."""
+    if LAMPE:
+        return src.BETRACHTER
     group = lambda label, key, rows: f'<div class="set" role="group" aria-label="{label}">' + "".join(
         f'<button type="button" data-{key}="{k}" aria-pressed="false">{v}</button>' for k, v in rows) + "</div>"
     screens = "".join(
@@ -356,6 +364,15 @@ def viewer():
 
 def bundle():
     """Daten des 3D-Modells als ruhende Skripte, die Seite startet sie beim ersten Klick."""
+    if LAMPE:
+        return parked({
+            "netze": (own.parent / "druck" / "modell.js").read_text(encoding="utf-8") + "window.cassettoDruck={punkte:{wege:{}}};",
+            "teile": (own / "netze.js").read_text(encoding="utf-8"),
+            "ansicht": (own / "modell3d.js").read_text(encoding="utf-8"),
+            "film": src.lampenfilm((here / "anleitung/film3d.js").read_text(encoding="utf-8")),
+            "zimmer": (own / "zimmer.js").read_text(encoding="utf-8"),
+            "schirme": "[]",
+        })
     model = (here / "B-druck" / "modell.js" if AKKU else own / "modell.js").read_text(encoding="utf-8")
     head, body = model.split("window.cassettoDruck=", 1)
     data = json.loads(body.rstrip().rstrip(";"))
@@ -366,15 +383,22 @@ def bundle():
         {"id": k, "bild": "" if k == "aus" else "data:image/webp;base64," + base64.b64encode((here / "anleitung/bildschirme" / f"{k}.webp").read_bytes()).decode()}
         for k, _ in SCHIRME
     ]
-    out = {
-        "three": "/* " + (here / "three/LICENSE").read_text() + " */\n" + (here / "three/three-0.160.1.min.js").read_text(encoding="utf-8"),
+    return parked({
         "netze": head + "window.cassettoDruck=" + json.dumps(data, separators=(",", ":")) + ";",
         "teile": (here / "anleitung/modell3d-teile.js").read_text(encoding="utf-8"),
         "ansicht": (here / "anleitung/modell3d.js").read_text(encoding="utf-8"),
         "film": (here / "anleitung/film3d.js").read_text(encoding="utf-8"),
-        "schritte": (own / "film3d-schritte.js").read_text(encoding="utf-8"),
         "schirme": json.dumps(shots, separators=(",", ":")),
-    }
+    })
+
+
+def parked(own_scripts):
+    """Three.js und das Drehbuch der Filme braucht jede Anleitung, der Rest kommt von ihr selbst."""
+    out = {"three": "/* " + (here / "three/LICENSE").read_text() + " */\n" + (here / "three/three-0.160.1.min.js").read_text(encoding="utf-8")}
+    for key, text in own_scripts.items():
+        if key == "schirme":
+            out["schritte"] = (own / "film3d-schritte.js").read_text(encoding="utf-8")
+        out[key] = text
     assert not any("</script" in v.lower() or "<!--" in v for v in out.values())
     return '<dialog id="m3d-gross" aria-label="3D-Modell im Vollbild"></dialog>' + "".join(
         f'<script type="{"application/json" if k == "schirme" else "text/plain"}" id="m3d-{k}">{v}</script>\n' for k, v in out.items())
@@ -441,6 +465,8 @@ def fresh(page, num):
         return shell(page, num, title, "", tools, todo(page))
     if slug == "werkzeug":
         return shell(page, num, title, page["art"], tools, toollist() + notes(page))
+    if LAMPE and slug in src.EIGENE:
+        return shell(page, num, title, page["art"], tools, src.EIGENE[slug] + notes(page))
     if slug == "start":
         cover = figure(page["bild"], title, viewer()).replace(
             "<figure>",
@@ -448,7 +474,7 @@ def fresh(page, num):
             '<button type="button" data-view="modell" aria-pressed="false">3D-Modell</button></div>', 1)
         links = "".join(f'<a href="{goal}">{text} ↗</a>' for goal, text in src.START_LINKS)
         body = (
-            f'<div class="layout">{cover}<div class="actions"><h2 class="hero">Cassetto'
+            f'<div class="layout">{cover}<div class="actions"><h2 class="hero">{"Nachtlicht" if LAMPE else "Cassetto"}'
             f'</h2><p class="lead">{page["text"]}</p>{notes(page, True)}<div class="coverlinks">{links}</div></div></div>'
         )
         return shell(page, num, title, "", tools, body, True)
@@ -527,10 +553,10 @@ swap(
     '<button id="drawer-close" aria-label="Liste schließen">×</button></div><div id="drawer-list"></div></dialog>\n'
     '<dialog id="contents"',
 )
-swap("</style></head>", src.STIL + (here / "anleitung/modell3d.css").read_text(encoding="utf-8") + (here / "anleitung/film3d.css").read_text(encoding="utf-8") + "</style></head>")
+swap("</style></head>", src.STIL + (here / "anleitung/modell3d.css").read_text(encoding="utf-8") + (here / "anleitung/film3d.css").read_text(encoding="utf-8") + (src.STIL_EIGEN if LAMPE else "") + "</style></head>")
 block = page[page.index("document.querySelectorAll('[data-part]')") : page.index("show(location.hash.slice(1)||state.last,false);")]
 assert block.count("addEventListener") == 1 and len(block) < 900
-swap(block, src.SKRIPT + (here / "anleitung/modell3d-seite.js").read_text(encoding="utf-8") + (here / "anleitung/film3d-seite.js").read_text(encoding="utf-8"))
+swap(block, src.SKRIPT + (here / "anleitung/modell3d-seite.js").read_text(encoding="utf-8") + (here / "anleitung/film3d-seite.js").read_text(encoding="utf-8") + (src.SKRIPT_EIGEN if LAMPE else ""))
 swap("return [...p.querySelectorAll('input')]", "return [...p.querySelectorAll('input[type=checkbox]')]")
 swap("<script>'use strict';", bundle() + "<script>'use strict';")
 swap("if(dialog.open||e.altKey", "if(dialog.open||drawer.open||e.altKey")

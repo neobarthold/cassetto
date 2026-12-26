@@ -1,0 +1,226 @@
+{
+ "durchdringungen_mm3": 0,
+ "abstand_zur_haube_mm": {
+  "traeger": 0.14,
+  "boden": 0.1,
+  "netzteil": 5.06,
+  "led-links": 12.35,
+  "led-rechts": 16.85,
+  "led-oben": 11.03,
+  "led-unten": 13.14,
+  "led-vorn": 6.28,
+  "led-vorn-oben": 1.14,
+  "usb-stecker": 2.52,
+  "funkplatine": 4.96,
+  "treiber": 3.96,
+  "sicherung": 12.58,
+  "fuehler": 23.7,
+  "kabel": 1.32,
+  "kondensator": 4.41,
+  "schraube-0": 5.21,
+  "schraube-1": 5.29,
+  "schraube-2": 3.26,
+  "schraube-3": 3.26
+ },
+ "anschlaege_mm3": {
+  "ziehen_0.4": 31.2,
+  "druecken_0.4": 4.5,
+  "zurueckdrehen_3_grad": 3.2,
+  "weiterdrehen_3_grad": 17.1,
+  "falsch_aufgesetzt_120": 85.8,
+  "falsch_aufgesetzt_240": 56.9
+ },
+ "spiel_verriegelt": {
+  "ziehen_mm": [
+   0.1,
+   0.12
+  ],
+  "druecken_mm": [
+   0.2,
+   0.22
+  ],
+  "zurueckdrehen_grad": [
+   0.54,
+   0.56
+  ],
+  "weiterdrehen_grad": [
+   0.2,
+   0.22
+  ],
+  "seitlich_groesstes_mm": [
+   0.3,
+   0.32
+  ]
+ },
+ "netzteil_mm3": {
+  "ziehen_0.5": 189.2,
+  "druecken_0.5": 58.6
+ },
+ "material_anteil": {
+  "mutter_0": 1.0,
+  "mutter_1": 1.0,
+  "mutter_2": 1.0,
+  "mutter_3": 1.0,
+  "mutter_4": 1.0,
+  "senkung_0": 1.0,
+  "senkung_1": 0.9998,
+  "senkung_2": 0.9998,
+  "senkung_3": 0.9998,
+  "riegel": 1.0
+ },
+ "steckdose": {
+  "luft_zum_rahmen_mm": 0.6,
+  "wippe_richtig_mm3": 0.0,
+  "wippe_verkehrt_herum_mm3": 120.9,
+  "platz_unter_der_wippe_mm": 4.5
+ },
+ "gewicht_geschaetzt_g": {
+  "traeger": 32.8,
+  "boden": 6.5,
+  "haube": 46.4,
+  "netzteil": 86,
+  "elektronik_und_schrauben": 30,
+  "zusammen": 201.7
+ },
+ "moment_geschaetzt_nm": {
+  "anlage_an_der_flaeche": 0.073,
+  "anlage_in_der_mulde": 0.108
+ },
+ "aussen_mm": {
+  "breite": 96.0,
+  "ueber_steckachse": 39.0,
+  "unter_steckachse": 57.0,
+  "tiefe": 78.0
+ },
+ "kleben_mm": {
+  "streifen_5": [
+   28.25,
+   40.25
+  ],
+  "streifen_6": [
+   -0.55,
+   11.45
+  ]
+ },
+ "druckteile": {
+  "00-probe-fuss": {
+   "masse": [
+    73.4,
+    73.13,
+    8.5
+   ],
+   "volumen_cm3": 10.13,
+   "dreiecke": 10580
+  },
+  "00-probe-haube": {
+   "masse": [
+    89.78,
+    89.78,
+    10.8
+   ],
+   "volumen_cm3": 6.06,
+   "dreiecke": 7268
+  },
+  "00-probe-kuppe": {
+   "masse": [
+    74.94,
+    74.94,
+    18.0
+   ],
+   "volumen_cm3": 8.16,
+   "dreiecke": 13212
+  },
+  "00-attrappe": {
+   "masse": [
+    28.0,
+    48.0,
+    59.4
+   ],
+   "volumen_cm3": 76.56,
+   "dreiecke": 892
+  },
+  "01-traeger": {
+   "masse": [
+    73.4,
+    73.13,
+    58.0
+   ],
+   "volumen_cm3": 25.84,
+   "dreiecke": 11160
+  },
+  "02-boden": {
+   "masse": [
+    66.26,
+    66.6,
+    2.5
+   ],
+   "volumen_cm3": 5.11,
+   "dreiecke": 13516
+  },
+  "03-haube-kugel": {
+   "masse": [
+    96.0,
+    96.0,
+    75.8
+   ],
+   "volumen_cm3": 36.53,
+   "dreiecke": 34230
+  }
+ },
+ "werte": {
+  "netzteil": {
+   "breite": 28.0,
+   "hoehe": 48.0,
+   "laenge": 55.0,
+   "ecke": 2.0,
+   "platte_b": 31.2,
+   "platte_h": 30.45,
+   "platte_t": 4.4,
+   "hals_b": 36.0,
+   "hals_h": 14.5,
+   "hals_t": 17.6,
+   "stift_y": 9.0,
+   "usb_y": 10.0
+  },
+  "umgebung": {
+   "rahmen": 1.4,
+   "wippe": 43.5,
+   "wippe_t": 2.5,
+   "stecker_b": 18.0,
+   "stecker_h": 9.0,
+   "stecker_t": 11.0,
+   "kabel_d": 5.0
+  },
+  "kugel": {
+   "radius": 48.0,
+   "mitte_z": 30.0,
+   "wand": 1.6,
+   "hinten": 2.2
+  },
+  "masse": {
+   "spiel": 0.35,
+   "huelse": 1.9,
+   "boden_z": 2.0,
+   "flansch": 3.0,
+   "flansch_r": 36.7,
+   "boden_r": 33.3,
+   "schaum": 1.5,
+   "steg": 1.6,
+   "nase_r": 33.7,
+   "tief_r": 28.0,
+   "nase_w": 8.0,
+   "luft_w": 1.0,
+   "dreh": 28.0,
+   "schloss_w": 270.0,
+   "schloss_r": 32.7,
+   "stift_l": 6.0,
+   "einsatz": 4.0,
+   "einsatz_t": 6.9,
+   "band_z": 26.0,
+   "band_unten": 38.0,
+   "band_b": 12.4,
+   "band_t": 0.4,
+   "funk_luft": 2.5
+  }
+ }
+}

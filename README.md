@@ -30,6 +30,15 @@ Alles auf einen Blick: **[neobarthold.github.io/cassetto](https://neobarthold.gi
 > [!CAUTION]
 > **Das Gehäuse mit Akku bitte noch nicht nachbauen.** Die Schutzschaltungen für den Ladeweg sind nicht ausgelegt, der Ladeeingang ist nicht gemessen, und es gibt noch kein fertiges Gerät. Lithium-Zellen können bei Fehlern brennen. Nicht über den Magnetanschluss laden, nicht unbeaufsichtigt betreiben, nicht ins Kinderzimmer stellen.
 
+## Zubehör: Nachtlicht
+
+Eine leuchtende Kugel für die Steckdose, 3D-gedruckt, mit WLAN und Bluetooth. Sie soll Rot und Grün des Aufstehlichts mitmachen. **Entwurf, noch nie gedruckt oder gebaut.** Vorhanden sind Konstruktion, Bauanleitung und ein Testprogramm für die LEDs. Nachbauen geht bis zum Test mit 5 V auf dem Tisch. Die Verbindung zum Cassetto fehlt noch.
+
+[Ausprobieren](https://neobarthold.github.io/cassetto/docs/bauanleitung-nachtlicht/#ausprobieren) · [Bauanleitung](https://neobarthold.github.io/cassetto/docs/bauanleitung-nachtlicht/) · [Konzept](https://neobarthold.github.io/cassetto/docs/nachtlicht.html) · [Druckdaten](hardware/nachtlicht/README.md)
+
+> [!CAUTION]
+> **In die Steckdose nur mit einer Elektrofachkraft.** Das Netzteil darf in der geschlossenen Kugel laufen, die ganze Lampe hat aber noch niemand geprüft. Bis dahin nicht über Nacht und nicht im Kinderzimmer.
+
 ## Software einrichten
 
 Du brauchst einen Raspberry Pi 3B mit Raspberry Pi OS Lite 64-bit (Trixie), Benutzer `cassetto` und SSH, das Raspberry Pi Touch Display 2 (5") und ein WM8960 Audio HAT.
@@ -58,8 +67,8 @@ Aufbau, Konfiguration, Tests, Updates und Releases beschreibt die [Entwicklerdok
 
 | Teil | Lizenz |
 |---|---|
-| Software | [GPL-3.0](LICENSE) |
-| Gehäuse, Druckdaten und Anleitungen: `hardware/`, `docs/bauanleitung*`, `docs/startseite/`, `docs/gehaeuse-*.html` | [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt), nach Mello von Emiel Janson |
+| Software, auch `firmware/` | [GPL-3.0](LICENSE) |
+| Gehäuse, Druckdaten und Anleitungen: `hardware/`, `docs/bauanleitung*`, `docs/startseite/`, `docs/gehaeuse-*.html`, `docs/nachtlicht.html` | [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt), nach Mello von Emiel Janson |
 | Wissen und Werte aus der Software von Emiel Janson | [MIT](LICENSES/MIT-mello-emieljanson.txt) |
 | `vendor/femtovg`, `hardware/gehaeuse-v2/three`, Schriften | eigene Lizenz im jeweiligen Ordner |
 

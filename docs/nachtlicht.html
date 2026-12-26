@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cassetto Nachtlicht</title>
+<style>
+/* Aufbau: oben Zimmer und Eltern-App nebeneinander, darunter ruhiger Lesetext mit maßstäblichen Zeichnungen.
+   Farben und Schriften wie crates/cassetto-web/assets/app.css, Schriften lokal. */
+@font-face{font-family:"Nunito";font-weight:700 900;font-display:swap;src:url(../crates/cassetto-web/assets/fonts/Nunito-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400 600;font-display:swap;src:url(../crates/cassetto-web/assets/fonts/Inter-latin.woff2) format("woff2")}
+:root{
+  --bg:#fbf4e6; --surface:#fffdf8; --fg:#2b1140; --muted:#6d5d6c; --line:#e6d8c0; --accent:#5a2482; --accent-soft:#fde3b4; --on-accent:#fff;
+  --ok:#1b7f45; --ok-soft:#e2f2e4; --warn:#8f4c00; --warn-soft:#fdeccb; --bad:#b32842; --bad-soft:#fbe5e9;
+  --rot:#e02a22; --auf-rot:#fff; --gruen:#1f9d57; --licht:#ffd27a; --druck:#5a2482; --metall:#8f8593; --putz:#ecdfca;
+  --f-head:"Nunito", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-text:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#130d18; --surface:#231a2b; --fg:#fff8ea; --muted:#b8a9b6; --line:#3d2f48; --accent:#ffc247; --accent-soft:#40301f; --on-accent:#2b1140;
+  --ok:#4cc27e; --ok-soft:#173225; --warn:#f3b35c; --warn-soft:#3a2a12; --bad:#ff7088; --bad-soft:#3a1d25;
+  --rot:#ff4a3d; --auf-rot:#1c0a2b; --gruen:#35c274; --licht:#8a6420; --druck:#ffc247; --metall:#8d8096; --putz:#322639; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#130d18; --surface:#231a2b; --fg:#fff8ea; --muted:#b8a9b6; --line:#3d2f48; --accent:#ffc247; --accent-soft:#40301f; --on-accent:#2b1140;
+  --ok:#4cc27e; --ok-soft:#173225; --warn:#f3b35c; --warn-soft:#3a2a12; --bad:#ff7088; --bad-soft:#3a1d25;
+  --rot:#ff4a3d; --auf-rot:#1c0a2b; --gruen:#35c274; --licht:#8a6420; --druck:#ffc247; --metall:#8d8096; --putz:#322639; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--f-text);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 80px}
+.doc{max-width:1040px;margin:0 auto;display:grid;gap:56px}
+.doc>*{min-width:0}
+section{display:grid;gap:16px;scroll-margin-top:20px}
+h1,h2,h3{font-family:var(--f-head);font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)} h2{font-size:clamp(23px,3.4vw,30px)} h3{font-size:18px}
+p{margin:0;max-width:68ch} ul,ol{margin:0;padding-left:20px;max-width:68ch;display:grid;gap:6px}
+a{color:var(--accent);text-underline-offset:3px} code{font:500 .86em ui-monospace,"SF Mono",Menlo,monospace}
+button,input{font:inherit;color:inherit} button{cursor:pointer}
+:is(button,input,a,canvas):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lead{font-size:18px;color:var(--muted)} .muted{color:var(--muted)} small,.klein{font-size:13.5px;color:var(--muted)}
+.gehe{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-weight:600;max-width:none} .los{background:var(--accent);color:var(--on-accent);text-decoration:none;border-radius:12px;padding:12px 20px}
+p.note{display:block;max-width:none}
+.note{background:var(--warn-soft);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
+.note.bad{background:var(--bad-soft)} .note.ok{background:var(--ok-soft)} .note p{max-width:78ch}
+.tbl{overflow-x:auto;border-block:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:14.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)} tr:last-child>*{border-bottom:0}
+thead th{font-size:13px;font-weight:600;color:var(--muted)} tbody th{font-weight:600;width:23%} .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:640px){.tbl:not(.breit) table{min-width:0}.tbl:not(.breit) :is(table,tbody,tr,th,td){display:block;width:auto}.tbl:not(.breit) thead{display:none}.tbl:not(.breit) tr{padding:11px 0;border-bottom:1px solid var(--line)}.tbl:not(.breit) tr:last-child{border:0}.tbl:not(.breit) :is(th,td){padding:1px 0;border:0;text-align:left;white-space:normal} td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px} .zwei>*{display:grid;gap:8px;align-content:start;min-width:0}
+
+/* Bühne */
+.probe{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:20px;align-items:stretch}
+.links{display:grid;gap:12px;grid-template-rows:auto 1fr auto;min-width:0}
+#buehne{position:relative;min-height:440px;border-radius:20px;overflow:hidden;background:#1b1320}
+#buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab} #buehne canvas:active{cursor:grabbing}
+#buehne .aus{display:none;position:absolute;inset:0;place-items:center;padding:24px;color:#fff8ea;text-align:center} #buehne.ohne .aus{display:grid} #buehne.ohne canvas{display:none}
+.wahl{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .wahl>span{font-size:13.5px;color:var(--muted);flex:0 0 100%}
+.wahl button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;min-height:38px}
+.wahl button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.zeit button::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--p);box-shadow:0 0 0 1.5px color-mix(in srgb,currentColor 35%,transparent)}
+.phone{background:var(--bg);border:8px solid #221729;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.phead{background:var(--surface);border-bottom:1px solid var(--line);padding:16px 16px 10px} .phead b{display:block;font:900 22px/1.1 var(--f-head)} .phead small{font-size:12px}
+.pbody{padding:12px;display:grid;gap:10px;align-content:start}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:11px;font-size:14px}
+.zeile{display:flex;justify-content:space-between;align-items:center;gap:10px} .zeile span:last-child{color:var(--muted);font-size:13px;text-align:right}
+.da{color:var(--ok)!important;font-weight:600}
+.tog{width:42px;height:25px;border-radius:99px;background:var(--ok);position:relative;flex:none;border:0;padding:0} .tog[aria-checked="false"]{background:var(--metall)} .tog[aria-checked="false"]::after{right:auto;left:3px} .tog::after{content:"";position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:12px;background:var(--line)}
+.seg button,.seg span{flex:1 0 auto;border:0;background:none;border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:600;color:var(--muted);text-align:center} .seg .on{background:var(--surface);color:var(--fg)}
+.sw{display:flex;gap:9px} .sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);background:var(--c);box-shadow:0 0 0 1px var(--line);padding:0} .sw .on{box-shadow:0 0 0 2.5px var(--accent)}
+.regler{display:grid;grid-template-columns:78px 1fr 42px;align-items:center;gap:8px;font-size:13px} .regler input{width:100%;accent-color:var(--accent)} .regler output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:860px){.probe{grid-template-columns:minmax(0,1fr)}#buehne{min-height:380px}.phone{max-width:360px;width:100%;margin:0 auto}}
+
+/* Zeichnungen */
+.scroll{overflow-x:auto} .draw{display:block;width:100%;height:auto} .scroll .draw{min-width:620px}
+.draw text{font-family:var(--f-text);fill:var(--fg);font-size:4.6px} .draw .dm{font-weight:600;font-size:4.4px} .draw .dm2{fill:var(--muted);font-size:4.1px} .front .dm{font-size:5.6px} .front .dm2{font-size:5.3px}
+.wall{fill:var(--putz)} .frame{fill:var(--surface);stroke:var(--metall);stroke-width:.35} .edge{stroke:var(--metall);stroke-width:.4;fill:none} .rocker,.sock{fill:var(--surface);stroke:var(--metall);stroke-width:.45} .void{fill:var(--putz);stroke:var(--metall);stroke-width:.35}
+.glow{fill:var(--licht);fill-opacity:.45} .shell{fill:var(--druck)} .shellline{fill:none;stroke:var(--druck);stroke-width:1.6} .base{fill:var(--druck);fill-opacity:.62} .bod{fill:var(--ok)} .psu{fill:#33303a;stroke:#6b6472;stroke-width:.3} .pin,.usb{fill:var(--metall)} .usbv{fill:#17151b}
+.pcb{fill:var(--ok)} .chip{fill:#33303a} .led{fill:#ffb546;stroke:var(--fg);stroke-width:.25} .ld{fill:none;stroke:var(--fg);stroke-width:.3} .ldp{fill:var(--fg)}
+.dim{fill:none;stroke:var(--fg);stroke-width:.4} .hl{fill:none;stroke:var(--metall);stroke-width:.3} .tick{fill:none;stroke:var(--fg);stroke-width:1.2} .air{fill:none;stroke:var(--rot);stroke-width:.9} .pf{fill:var(--rot)} .lim{stroke:var(--rot);stroke-width:.6;stroke-dasharray:2.4 1.6} .hid{fill:none;stroke:var(--fg);stroke-width:.35;stroke-dasharray:1.6 1.2} .pt{stroke:var(--fg);stroke-width:4;stroke-linecap:round}
+.wege text,.nacht text{font-size:14px} .wege .t{font:900 17px var(--f-head)} .wege .s,.nacht .s{fill:var(--muted);font-size:13px} .wege .kasten{fill:var(--surface);stroke:var(--line);stroke-width:1.5} .wege .w{stroke:var(--accent);stroke-width:3;fill:none} .wege .b{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round;fill:none} .wege .pk{fill:var(--accent)}
+.nacht .leer{fill:var(--line)} .nacht .r{fill:var(--rot)} .nacht .g{fill:var(--gruen)} .nacht .ue{fill:#ffc247} .nacht .n{fill:#e9a24c} .nacht .wl{fill:var(--accent)} .nacht .auf{fill:var(--auf-rot);font-weight:600} .nacht .dun{fill:#1c0a2b;font-weight:600} .nacht .auf2{fill:var(--on-accent);font-weight:600} .nacht .ax{stroke:var(--line);stroke-width:1}
+</style></head>
+<body><div class="doc">
+
+<header style="display:grid;gap:12px">
+  <h1>Cassetto Nachtlicht: der Entwurf</h1>
+  <p class="lead">Eine kleine Lampe für die Steckdose im Kinderzimmer. Sie soll rot leuchten, solange noch Schlafenszeit ist, morgens grün werden und am Abend ein ganz normales Nachtlicht sein. Farbe, Bewegung und Helligkeit stellen die Eltern in der Eltern-App ein.</p>
+  <p class="note bad"><b>Entwurf, noch nicht gebaut.</b> Nichts davon ist gedruckt, gelötet oder gemessen. Rot und Grün des Cassetto kann die Lampe noch nicht mitmachen, die Software dafür fehlt. Nachbauen geht bis zum Test mit 5 V auf dem Tisch. In die Steckdose kommt sie nur mit einer Elektrofachkraft.</p>
+  <p class="gehe"><a class="los" href="bauanleitung-nachtlicht/index.html">Bauanleitung öffnen</a> <a href="bauanleitung-nachtlicht/index.html#ausprobieren">In 3D ausprobieren</a> <a href="../index.html">Zur Startseite</a></p>
+  <p class="klein">Stand 26. Dezember 2026. Zahlen auf dieser Seite sind Herstellerangaben oder gerechnet, keine ist gemessen.</p>
+</header>
+
+<section id="ansehen">
+  <h2>So könnte es aussehen</h2>
+  <div class="probe">
+    <div class="links">
+      <div class="wahl zeit" role="group" aria-label="Tageszeit">
+        <button data-zeit="tag" style="--p:#fff">Tag</button><button data-zeit="eigen" style="--p:#ffac5a">Abend</button><button data-zeit="rot" style="--p:#ff2d1f">Zu früh</button><button data-zeit="uebergang" style="--p:linear-gradient(90deg,#ff2d1f 50%,#22c765 50%)">Übergang</button><button data-zeit="gruen" style="--p:#22c765">Aufstehen</button>
+      </div>
+      <div id="buehne"><canvas tabindex="0" aria-label="Lampe im Kinderzimmer. Ziehen oder Pfeiltasten drehen den Blick."></canvas><p class="aus">Die 3D-Ansicht braucht WebGL. Alle Maße stehen weiter unten in den Zeichnungen.</p></div>
+      <p class="klein" id="form-text" style="min-height:3.2em"></p>
+    </div>
+    <div class="phone" aria-label="Entwurf der Eltern-App">
+      <div class="phead"><small>Eltern-App</small><b>Gerät</b></div>
+      <div class="pbody"><div class="pcard">
+        <div class="zeile"><b>Nachtlicht Kinderzimmer</b><span class="da">Verbunden</span></div>
+        <div class="zeile"><span>Gerade</span><span id="app-stand"></span></div>
+      </div><div class="pcard">
+        <div class="zeile"><b id="l-folgt">Folgt dem Aufstehlicht</b><button class="tog" role="switch" aria-checked="true" aria-labelledby="l-folgt" data-schalter="folgt"></button></div>
+        <div class="zeile"><b id="l-rot">Rot in der Nacht</b><button class="tog" role="switch" aria-checked="true" aria-labelledby="l-rot" data-schalter="nachtrot"></button></div>
+        <small>Rot bis zur Aufstehzeit, dann grün. Das geht dem eigenen Licht vor. Ohne Rot bleibt es dunkel, Grün kommt trotzdem.</small>
+      </div><div class="pcard">
+        <div class="zeile"><b id="l-eigen">Eigenes Licht</b><button class="tog" role="switch" aria-checked="true" aria-labelledby="l-eigen" data-schalter="eigen"></button></div>
+        <div class="seg" id="app-effekt" role="group" aria-label="Bewegung"><button data-v="ruhig">Ruhig</button><button data-v="puls">Puls</button><button data-v="wechsel">Wechsel</button><button data-v="lauf">Lauflicht</button><button data-v="regenbogen">Regenbogen</button></div>
+        <div class="sw" id="app-farben" role="group" aria-label="Farbe"><button data-c="#ffac5a" style="--c:#ffac5a" aria-label="Warmweiß"></button><button data-c="#ff7b00" style="--c:#ff7b00" aria-label="Orange"></button><button data-c="#ff5a8a" style="--c:#ff5a8a" aria-label="Rosa"></button><button data-c="#ba00ff" style="--c:#ba00ff" aria-label="Violett"></button><button data-c="#0000ff" style="--c:#0000ff" aria-label="Blau"></button></div>
+        <label class="regler">Helligkeit<input id="app-hell" type="range" min="5" max="100" value="40"><output></output></label>
+        <label class="regler">Durchgang<input id="app-tempo" type="range" min="2" max="30" value="6"><output></output></label>
+        <div class="zeile"><span>Zeit</span><span>18:30 bis Rot beginnt</span></div>
+      </div></div>
+    </div>
+  </div>
+  <p class="klein">Das ist ein Bild, keine Messung. Die Helligkeit ist für den Bildschirm angehoben, und der Übergang läuft im Zeitraffer. Eine ganze Nacht mit Router-Ausfall und „Heute aus“ kannst du <a href="bauanleitung-nachtlicht/index.html#ausprobieren">in der Bauanleitung</a> durchspielen.</p>
+  <div class="wahl" role="group" aria-label="Hauben"><span>Kugel, und was später auf denselben Fuß passen könnte</span>
+    <button data-form="kugel" data-text="Kugel: die erste Lampe. 96 mm groß, ohne Kanten.">Kugel</button>
+    <button data-form="mond" data-text="Vollmond: dieselbe Kugel, innen unterschiedlich dick. Die Krater erscheinen erst, wenn sie leuchtet. „Tag“ zeigt die Lampe ausgeschaltet.">Vollmond</button>
+    <button data-form="sterne" data-text="Sterne: Die Wand ist innen dick, nur die Sterne sind dünn und strahlen heller.">Sterne</button>
+    <button data-form="fuchs" data-text="Fuchs im Licht: außen eine glatte Kugel, das Gesicht zeigt sich nur leuchtend.">Fuchs im Licht</button>
+  </div>
+</section>
+
+<section id="kurz">
+  <h2>Die wichtigsten Entscheidungen</h2>
+  <div class="tbl"><table><tbody>
+    <tr><th>230 V</th><td>Nur in einem fertigen Steckernetzteil, das nie geöffnet wird. Im gedruckten Teil gibt es ausschließlich 5 V. Die Prüfzeichen gelten für das Netzteil allein, nicht für die Lampe.</td></tr>
+    <tr><th>Form</th><td>Eine Kugel mit 96 mm Durchmesser. Sie steht 78 mm vor der Steckdose.</td></tr>
+    <tr><th>Haube</th><td>Lässt sich mit einem Riegel auf der Rückseite und einer kurzen Drehung tauschen, aber nur ausgesteckt. Andere Hauben kommen vielleicht später und nur auf demselben Fuß.</td></tr>
+    <tr><th>Technik</th><td>Ein kleiner Funkchip (ESP32-C6) mit WLAN und Bluetooth und 25 LEDs vom Typ SK9822, wie im Sockel des neuen Gehäuses.</td></tr>
+    <tr><th>Verbindung</th><td>WLAN im Alltag. Bluetooth zum Einrichten und als Ersatzweg, wenn das WLAN ausfällt.</td></tr>
+    <tr><th>Selbstständig</th><td>Die Lampe kennt den Plan für die nächsten 48 Stunden und führt ihn mit eigener Uhr aus, solange sie Strom hat. Rot und Grün kommen auch dann, wenn nachts das WLAN aus ist.</td></tr>
+    <tr><th>Rot in der Nacht</th><td>Leuchtet bis zur Aufstehzeit durch, mit 10 % Helligkeit. In der App abschaltbar, Grün bleibt davon unberührt.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="aufbau">
+  <h2>Aufbau</h2>
+  <p>Drei gedruckte Teile und vier Schrauben. Das Netzteil steckt von hinten im Träger, der Boden hält es dort fest. Die Haube kommt von vorn darüber und wird mit einem Gewindestift verriegelt. Zum Drehen und Auseinanderziehen gibt es ein <a href="bauanleitung-nachtlicht/index.html#start">3D-Modell</a>.</p>
+  <h3>Schnitt von der Seite</h3>
+  <div class="scroll"><svg class="draw" viewBox="0 0 240 164" role="img" aria-label="Schnitt durch die Lampe von der Seite, aus dem CAD-Modell, maßstäblich"><defs><marker id="m" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5"><path d="M1 5L5 1" class="tick"/></marker></defs><rect class="wall" x="0" y="2" width="42" height="162" rx="0"/><rect class="frame" x="42" y="2" width="11.4" height="122.4" rx="0"/><rect class="rocker" x="44" y="2" width="10.5" height="38.5" rx="1"/><rect class="sock" x="12" y="56.5" width="40" height="55" rx="1"/><rect class="void" x="34.4" y="62.5" width="17.8" height="43" rx="0"/><path class="glow" d="M54.2 55.85A46.4 46.4 0 1 1 54.2 130.15Z"/><rect class="pin" x="15.4" y="82" width="19" height="4" rx="1.8"/><path class="psu" fill-rule="evenodd" d="M34.4 87.65L34.4 91.25L43.83 91.25L52 91.25L52 95.35L52 99.45L54.32 99.45L56.4 99.45L56.4 108.89L56.4 117L83.92 117L111.4 117L111.4 96.95L111.4 85.9L105.41 85.9L99.4 85.9L99.4 83L99.4 80.1L105.41 80.1L111.4 80.1L111.4 76.16L111.4 69L83.88 69L56.4 69L54.49 69L52 69L52 72.88L52 76.75L43.83 76.75L34.4 76.75L34.4 80.3L34.4 80.33L34.4 80.38L34.4 80.42L34.4 82.13L34.4 82.15L34.4 82.17L34.4 82.2L34.4 82.23L34.4 82.25L34.4 82.28L34.4 82.31L34.4 82.35L34.4 82.38L34.4 82.42L34.4 82.46L34.4 82.49L34.4 82.53L34.4 82.58L34.4 82.62L34.4 82.66L34.4 82.71L34.4 82.75L34.4 82.8L34.4 82.85L34.4 82.9L34.4 82.95L34.4 83L34.4 83.05L34.4 83.11L34.4 83.16L34.4 83.21L34.4 83.27L34.4 83.33L34.4 83.38L34.4 83.44L34.4 83.5L34.4 83.55L34.4 83.61L34.4 83.67L34.4 83.73L34.4 83.79L34.4 83.85L34.4 83.91L34.4 83.97L34.4 84.03L34.4 84.09L34.4 84.15L34.4 84.21L34.4 84.27L34.4 84.33L34.4 84.39L34.4 84.45L34.4 84.5L34.4 84.56L34.4 84.62L34.4 84.67L34.4 84.73L34.4 84.79L34.4 84.84L34.4 84.89L34.4 84.95L34.4 85L34.4 85.05L34.4 85.1L34.4 85.15L34.4 85.2L34.4 85.25L34.4 85.29L34.4 85.34L34.4 85.38L34.4 85.42L34.4 85.47L34.4 85.51L34.4 85.54L34.4 85.58L34.4 85.62L34.4 85.65L34.4 85.69L34.4 85.72L34.4 85.75L34.4 85.77L34.4 85.8L34.4 85.83L34.4 85.85L34.4 85.87L34.4 85.89Z"/><path class="bod" fill-rule="evenodd" d="M54 125.93L54 126.29L55.9 126.29L56.5 126.29L56.5 125.93L56.5 124.4L55.24 124.4L54 124.4ZM54 119.42L54 121.1L55.24 121.1L56.5 121.1L56.5 120.58L56.5 117.35L56.4 117.35L56.3 117.35L56.3 109.35L56.3 100.05L55.22 100.05L54 100.05L54 100.84L54 100.87L54 100.96L54 101L54 101.04L54 101.31L54 101.34L54 101.78L54 102.71L54 103.09L54 104.03L54 107.32L54 107.76L54 109.16L54 109.2L54 109.21L54.6 109.21L54.6 109.21L54.6 115.2L54.3 115.2L54 115.2ZM54 66.15L54 68.4L55.25 68.4L56.5 68.4L56.5 66.15L56.5 65.73L56.5 65.29L56.5 64.9L55.24 64.9L54 64.9L54 65.29L54 65.73ZM54 59.74L54 61.6L55.24 61.6L56.5 61.6L56.5 59.74L56.5 59.7L56.44 59.7L54 59.7Z"/><path class="base" fill-rule="evenodd" d="M56.5 128.03L56.5 129.68L57.29 129.68L58.4 129.68L58.87 129.22L59.5 128.58L59.5 127.31L59.5 124.4L57.99 124.4L56.5 124.4ZM56.5 120.58L56.5 121.1L57.99 121.1L59.5 121.1L59.5 120.72L59.5 119.25L60.5 119.25L61.5 119.25L69.98 119.25L83.8 119.25L83.8 119.06L83.8 118.85L90 118.85L96.2 118.85L96.2 119.06L96.2 119.25L105.34 119.25L114.5 119.25L114.5 117.57L114.5 115.35L114.5 101.05L114.5 88.4L113.7 88.4L112.9 88.4L112.9 101.88L112.9 115.35L112.9 116.43L112.9 117.35L84.68 117.35L56.5 117.35ZM56.5 65.43L56.5 68.65L84.68 68.65L112.9 68.65L112.9 72.79L112.9 77.6L113.7 77.6L114.5 77.6L114.5 71.77L114.5 66.75L99.34 66.75L84.2 66.75L84.2 66.94L84.2 67.15L78 67.15L71.8 67.15L71.8 66.94L71.8 66.75L65.65 66.75L59.5 66.75L59.5 65.43L59.5 65.16L59.5 64.9L57.99 64.9L56.5 64.9ZM56.5 60.12L56.5 61.6L57.99 61.6L59.5 61.6L59.5 60.12L59.5 59.71L57.48 59.71L56.5 59.71Z"/><path class="shell" fill-rule="evenodd" d="M54.2 131.36L54.2 132.12L56.37 133.53L57.46 134.23L59.15 135.16L60.88 136.08L62.61 136.86L64.44 137.64L66.27 138.3L68.11 138.92L69.96 139.41L71.88 139.89L73.8 140.24L75.71 140.56L77.62 140.75L79.59 140.91L81.55 140.95L83.48 140.95L85.4 140.83L87.35 140.67L89.31 140.39L91.2 140.08L93.09 139.65L94.98 139.18L96.88 138.58L98.68 137.98L100.49 137.24L102.27 136.48L104.06 135.58L105.73 134.7L107.4 133.67L109.03 132.64L110.66 131.45L112.15 130.32L113.65 129.03L115.08 127.76L116.51 126.3L117.78 124.97L119.06 123.43L120.26 121.97L121.45 120.27L122.48 118.78L123.51 117.03L124.43 115.42L125.36 113.49L126.11 111.91L126.86 109.96L127.5 108.28L128.14 106.1L128.59 104.55L129.04 102.37L129.37 100.74L129.7 98.02L129.84 96.88L129.98 93.48L130 93.1L130 93.05L130 93.04L130 93.03L130 93.02L130 93.02L130 93.01L130 93.01L130 93.01L130 93.01L130 93.01L130 93.01L130 93L130 93L130 93L130 93L130 93L130 93L130 93L130 93L130 93L130 93L130 93L130 93L130 92.99L130 92.99L130 92.99L130 92.99L130 92.99L130 92.99L130 92.98L130 92.98L130 92.97L130 92.96L130 92.95L130 92.9L129.98 92.52L129.84 89.12L129.7 87.98L129.37 85.26L129.04 83.63L128.59 81.45L128.14 79.9L127.5 77.72L126.86 76.04L126.11 74.09L125.36 72.51L124.43 70.58L123.51 68.97L122.48 67.22L121.45 65.73L120.26 64.03L119.06 62.57L117.78 61.03L116.51 59.7L115.08 58.24L113.65 56.97L112.15 55.68L110.66 54.55L109.03 53.36L107.4 52.33L105.73 51.3L104.06 50.42L102.27 49.52L100.49 48.76L98.68 48.02L96.88 47.42L94.98 46.82L93.09 46.35L91.2 45.92L89.31 45.61L87.35 45.33L85.4 45.17L83.48 45.05L81.55 45.05L79.59 45.09L77.62 45.25L75.71 45.44L73.8 45.76L71.88 46.11L69.96 46.59L68.11 47.08L66.27 47.7L64.44 48.36L62.61 49.14L60.88 49.92L59.15 50.84L57.46 51.77L56.37 52.47L54.2 53.88L54.2 54.64L54.2 55.87L55.87 54.71L57.34 53.72L58.97 52.77L60.64 51.84L62.31 51.04L64.08 50.23L65.85 49.55L67.64 48.91L69.43 48.38L71.31 47.88L73.18 47.5L75.04 47.16L76.9 46.93L78.82 46.74L80.74 46.67L82.62 46.63L84.5 46.72L86.42 46.84L88.33 47.08L90.18 47.36L92.04 47.75L93.9 48.18L95.75 48.74L97.53 49.3L99.3 50L101.06 50.72L102.81 51.58L104.46 52.42L106.1 53.4L107.7 54.4L109.31 55.54L110.78 56.63L112.25 57.88L113.66 59.11L115.08 60.52L116.34 61.81L117.6 63.3L118.78 64.73L119.96 66.38L120.97 67.83L121.98 69.54L122.9 71.1L123.82 72.99L124.56 74.52L125.3 76.43L125.93 78.07L126.56 80.2L127 81.71L127.45 83.84L127.78 85.43L128.11 88.1L128.24 89.2L128.38 92.52L128.4 92.9L128.4 92.95L128.4 92.96L128.4 92.97L128.4 92.98L128.4 92.98L128.4 92.99L128.4 92.99L128.4 92.99L128.4 92.99L128.4 92.99L128.4 92.99L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93L128.4 93.01L128.4 93.01L128.4 93.01L128.4 93.01L128.4 93.01L128.4 93.01L128.4 93.02L128.4 93.02L128.4 93.03L128.4 93.04L128.4 93.05L128.4 93.1L128.38 93.48L128.24 96.8L128.11 97.9L127.78 100.57L127.45 102.16L127 104.29L126.56 105.8L125.93 107.93L125.3 109.57L124.56 111.48L123.82 113.01L122.9 114.9L121.98 116.46L120.97 118.17L119.96 119.62L118.78 121.27L117.6 122.7L116.34 124.19L115.08 125.48L113.66 126.89L112.25 128.12L110.78 129.37L109.31 130.46L107.7 131.6L106.1 132.6L104.46 133.58L102.81 134.42L101.06 135.28L99.3 136L97.53 136.7L95.75 137.26L93.9 137.82L92.04 138.25L90.18 138.64L88.33 138.92L86.42 139.16L84.5 139.28L82.62 139.37L80.74 139.33L78.82 139.26L76.9 139.07L75.04 138.84L73.18 138.5L71.31 138.12L69.43 137.62L67.64 137.09L65.85 136.45L64.08 135.77L62.31 134.96L60.64 134.16L58.97 133.23L57.34 132.28L55.87 131.29L54.2 130.13Z"/><path class="led" fill-rule="evenodd" d="M72 65.95L72 67.15L77.99 67.15L84 67.15L84 65.95L84 64.75L77.99 64.75L72 64.75Z"/><path class="led" fill-rule="evenodd" d="M84 120.05L84 121.25L90.01 121.25L96 121.25L96 120.05L96 118.85L90.01 118.85L84 118.85Z"/><path class="led" fill-rule="evenodd" d="M114.5 101L114.5 107L115.7 107L116.9 107L116.9 101L116.9 95L115.7 95L114.5 95Z"/><path class="led" fill-rule="evenodd" d="M114.5 72.19L114.5 78.2L115.7 78.2L116.9 78.2L116.9 72.19L116.9 66.2L115.7 66.2L114.5 66.2Z"/><path class="usb" fill-rule="evenodd" d="M111.4 83L111.4 87.5L116.89 87.5L122.4 87.5L122.4 83L122.4 78.5L116.89 78.5L111.4 78.5Z"/><path class="pcb" fill-rule="evenodd" d="M59.5 122.55L59.5 123.35L69.38 123.35L74.5 123.35L74.5 125L74.5 126.65L78.24 126.65L82 126.65L82 125L82 123.35L81.25 123.35L80.5 123.35L80.5 122.81L80.5 121.75L69.99 121.75L59.5 121.75Z"/><path class="hl" d="M52 124.8L52 158" /><path class="hl" d="M130 93L130 158" /><path class="dim" d="M52 155L130 155" marker-start="url(#m)" marker-end="url(#m)"/><text class="dm" x="91" y="153" text-anchor="middle">78 mm vor der Steckdose</text><path class="ld" d="M78 65.5L140 18.4H143"/><circle class="ldp" cx="78" cy="65.5" r="1"/><text class="lb" x="144.5" y="20" text-anchor="start">LED-Band, 15 LEDs links, oben, rechts</text><path class="ld" d="M116 71L140 32.4H143"/><circle class="ldp" cx="116" cy="71" r="1"/><text class="lb" x="144.5" y="34" text-anchor="start">3 LEDs vorn oben, gedimmt</text><path class="ld" d="M122 65.4L140 46.4H143"/><circle class="ldp" cx="122" cy="65.4" r="1"/><text class="lb" x="144.5" y="48" text-anchor="start">Haube, 1,6 mm PETG weiß</text><path class="ld" d="M123 81L140 60.4H143"/><circle class="ldp" cx="123" cy="81" r="1"/><text class="lb" x="144.5" y="62" text-anchor="start">USB-Stecker, gewinkelt</text><path class="ld" d="M102 89L140 87.4H143"/><circle class="ldp" cx="102" cy="89" r="1"/><text class="lb" x="144.5" y="89" text-anchor="start">Netzteil Mean Well NGE12E05-USB</text><path class="ld" d="M116.4 101L140 101.4H143"/><circle class="ldp" cx="116.4" cy="101" r="1"/><text class="lb" x="144.5" y="103" text-anchor="start">4 LEDs vorn, gedimmt</text><path class="ld" d="M112 118.6L140 113.4H143"/><circle class="ldp" cx="112" cy="118.6" r="1"/><text class="lb" x="144.5" y="115" text-anchor="start">Träger, umschließt das Netzteil</text><path class="ld" d="M96 121L140 125.4H143"/><circle class="ldp" cx="96" cy="121" r="1"/><text class="lb" x="144.5" y="127" text-anchor="start">3 LEDs unten</text><path class="ld" d="M76 124L140 137.4H143"/><circle class="ldp" cx="76" cy="124" r="1"/><text class="lb" x="144.5" y="139" text-anchor="start">Funkplatine XIAO ESP32-C6</text><path class="ld" d="M55 109L140 149.4H143"/><circle class="ldp" cx="55" cy="109" r="1"/><text class="lb" x="144.5" y="151" text-anchor="start">Boden, hält das Netzteil von hinten</text><text class="dm2" x="21" y="14" text-anchor="middle">Wand</text><text class="dm2" x="57" y="12" text-anchor="start">Schalterwippe</text></svg></div>
+  <div class="zwei">
+    <div><svg class="draw front" viewBox="0 0 212 200" role="img" aria-label="Lampe von vorn im Zweifachrahmen unter dem Lichtschalter, maßstäblich"><defs><marker id="m2" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5"><path d="M1 5L5 1" class="tick"/></marker></defs><rect class="frame" x="0" y="0" width="12" height="198" rx="0" /><path class="edge" d="M12 0L12 198" /><rect class="frame" x="71.65" y="6.6" width="80.7" height="151.8" rx="5" /><rect class="rocker" x="84.5" y="19.5" width="55" height="55" rx="1.2" /><rect class="sock" x="84.5" y="90.5" width="55" height="55" rx="1.2" /><circle class="void" cx="112" cy="118" r="21.5"/><circle class="glow" cx="112" cy="127" r="48"/><circle class="shellline" cx="112" cy="127" r="48"/><circle class="hid" cx="112" cy="127" r="36.7"/><rect class="hid" x="98" y="103" width="28" height="48" rx="2" /><rect class="hid" x="94" y="110.75" width="36" height="14.5" rx="1" /><path class="pt" d="M102.5 118L102.5 117.99" /><path class="pt" d="M121.5 118L121.5 117.99" /><path class="lim" d="M52 74.5L210 74.5" /><text class="dm2" x="210" y="62.5" text-anchor="end">Wippe</text><text class="dm2" x="210" y="69.5" text-anchor="end">bleibt frei</text><path class="hl" d="M112 79L180 79" /><path class="dim" d="M174 68L174 74.5" /><path class="dim" d="M174 79L174 85.5" /><text class="dm" x="210" y="88" text-anchor="end">4,5 mm Luft</text><path class="hl" d="M64 127L64 190" /><path class="hl" d="M160 127L160 190" /><path class="dim" d="M64 187L160 187" marker-start="url(#m2)" marker-end="url(#m2)"/><text class="dm" x="112" y="184" text-anchor="middle">Ø 96 mm</text><path class="dim" d="M12 148L64 148" marker-start="url(#m2)" marker-end="url(#m2)"/><text class="dm" x="38" y="145" text-anchor="middle">≈ 50 mm</text><text class="dm2" x="6" y="194" text-anchor="middle">Tür</text><text class="dm2" x="112" y="48.5" text-anchor="middle">Schalter</text><text class="dm2" x="112" y="140" text-anchor="middle">Netzteil</text></svg></div>
+    <div style="gap:14px">
+      <h3>Warum genau diese Größe</h3>
+      <ul>
+        <li><b>Nach oben ist wenig Platz.</b> In einem Zweifachrahmen beginnt die Schalterwippe 43,5 mm über der Steckdosenmitte. Die Kugel sitzt deshalb 9 mm tiefer als die Steckdose und endet 4,5 mm vor der Wippe.</li>
+        <li><b>Die Tiefe gibt das Netzteil vor.</b> Es ragt 59 mm heraus, mit Stecker und Haube werden es 78 mm.</li>
+        <li><b>Das Gewicht ist geschätzt.</b> Rund 200 g belasten die Steckdose mit 0,07 bis 0,11 Nm, je nachdem, wo das Netzteil anliegt. Die Norm für Steckdosen-Nachtlichter erlaubt 0,25 Nm. Ein Kind, das daran zieht, ist damit nicht gemeint.</li>
+      </ul>
+      <h3>Wo die LEDs sitzen</h3>
+      <p>Ein Band aus 15 LEDs liegt weit hinten und leuchtet die Kugel über ihre weiße Innenwand aus, drei weitere sitzen unten. Vor dem Netzteil bliebe sonst ein dunkler Fleck, dort helfen sieben LEDs mit einem Bruchteil der Helligkeit. Gerechnet wird die Kugel damit deutlich gleichmäßiger, aber nicht überall gleich hell. Wie das aussieht, zeigt erst die Lichtprobe.</p>
+    </div>
+  </div>
+  <h3>Haube wechseln</h3>
+  <ol>
+    <li>Lampe ausstecken und umdrehen.</li>
+    <li>Riegel mit dem Innensechskant 1,5 mm nach rechts drehen, von hinten gesehen, bis er im Fuß verschwindet. Nur die aufgesetzte Haube hält ihn. Ohne Haube also nicht nach links drehen, sonst fällt er heraus.</li>
+    <li>Haube um 28° nach links drehen, von vorn gesehen, und nach vorn abziehen.</li>
+    <li>Neue Haube aufsetzen, bis zum Anschlag nach rechts drehen, Riegel nach links wieder herausdrehen.</li>
+  </ol>
+  <p>Die Haube passt nur in einer Lage auf den Fuß, ein Bild darin steht also immer gerade. Solange die Lampe steckt, kommt niemand an den Riegel. <a href="bauanleitung-nachtlicht/index.html#wechseln">Mit Film in der Bauanleitung</a></p>
+</section>
+
+<section id="teile">
+  <h2>Teile und Strom</h2>
+  <p>Die Teile stehen mit Preis und Bestellnummer in der <a href="bauanleitung-nachtlicht/index.html#teile">Teileliste der Bauanleitung</a>, nur Schaum, Bänder und Filament nicht. Wer alles neu in ganzen Packungen kauft, zahlt rund 91 €. Das reicht bei LEDs und Kleinteilen für mehrere Lampen, auf eine Lampe entfallen rund 37 €.</p>
+  <div class="zwei">
+    <div><h3>Warum dieses Netzteil</h3><p>Das Mean Well NGE12E05-USB liefert 5 V und 2,4 A. Flache Handy-Netzteile wären 30 mm kürzer. Die Anleitungen von Goobay 44948 und Ansmann HC105 verbieten aber beide den Betrieb ohne Aufsicht, Ansmann auch das Abdecken. Das NGE12E05-USB darf in der geschlossenen Kugel laufen. Weil das Handbuch gute Belüftung verlangt, gehört ein Wärmetest trotzdem dazu. Bis dahin läuft die Kugel auf dem Tisch mit 5 V aus einem Labornetzteil.</p></div>
+    <div><h3>Warum SK9822</h3><p>Ein Nachtlicht muss sehr dunkel können. Bei 5 % Helligkeit bleibt einer gängigen WS2812 rechnerisch 0,35 von 255 Stufen, sie wäre aus. Die SK9822 regelt zusätzlich den Strom in 31 Stufen. In dieser Lampe bleiben für Rot mit 10 % oben 49 feine Stufen, an den Seiten 34, unten 22, vorn 6 und vorn oben 3. Bei 5 % sind es noch 10, 7, 4, 1 und 0. Mischfarben werden dort ungenau, das zeigt erst die Lichtprobe.</p></div>
+    <div><h3>Stromverbrauch</h3><p>Gerechnet ziehen die LEDs bei Rot 27 mA und bei vollem Weiß 350 mA. Diese Grenze setzt das Programm. Bei einem Fehler wären es 1,5 A, dafür gibt es eine Schmelzsicherung mit 750 mA. Sie ist ein zusätzlicher Schutz und keine sichere Abschaltung. Nachts braucht die Lampe geschätzt 0,7 W an der Steckdose, im Dauerbetrieb rund 6 kWh im Jahr.</p></div>
+  </div>
+</section>
+
+<section id="funk">
+  <h2>Verbindung mit dem Cassetto</h2>
+  <div class="scroll"><svg class="draw wege" viewBox="0 0 960 236" role="img" aria-label="Eltern-App spricht mit dem Cassetto, der Cassetto über WLAN und ersatzweise Bluetooth mit der Lampe">
+    <defs><marker id="p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="pk" d="M0 0L10 5L0 10Z"/></marker></defs>
+    <rect class="kasten" x="2" y="48" width="200" height="140" rx="18"/><text class="t" x="22" y="82">Handy</text><text x="22" y="110">Eltern-App</text><text class="s" x="22" y="132">Farbe, Helligkeit,</text><text class="s" x="22" y="150">Zeiten, Heute aus</text>
+    <rect class="kasten" x="330" y="22" width="240" height="192" rx="18"/><text class="t" x="350" y="56">Cassetto</text><text x="350" y="84">entscheidet, was leuchtet</text><text class="s" x="350" y="112">Aufstehzeiten</text><text class="s" x="350" y="132">Plan für 48 Stunden</text><text class="s" x="350" y="152">genaue Uhrzeit</text><text class="s" x="350" y="172">Updates für die Lampe</text>
+    <rect class="kasten" x="748" y="22" width="210" height="192" rx="18"/><text class="t" x="768" y="56">Nachtlicht</text><text x="768" y="84">führt den Plan aus</text><text class="s" x="768" y="112">eigene Uhr, wenn Strom da ist</text><text class="s" x="768" y="132">rechnet Bewegungen selbst</text><text class="s" x="768" y="152">begrenzt den Strom</text><text class="s" x="768" y="172">misst die Temperatur</text>
+    <path class="w" d="M210 118H322" marker-start="url(#p)" marker-end="url(#p)"/><text class="s" x="266" y="106" text-anchor="middle">WLAN</text>
+    <path class="w" d="M578 84H740" marker-start="url(#p)" marker-end="url(#p)"/><text x="659" y="72" text-anchor="middle">WLAN, im Alltag</text>
+    <path class="b" d="M582 156H736" marker-start="url(#p)" marker-end="url(#p)"/><text x="659" y="144" text-anchor="middle">Bluetooth</text><text class="s" x="659" y="182" text-anchor="middle">Einrichten, Ersatz</text>
+  </svg></div>
+  <p>Der Cassetto schickt keine einzelnen Bilder, sondern Szenen („Grün, atmet in 6 s, 40 %“) und den Plan dazu. Die Lampe rechnet die Bewegung selbst. Farbe und Takt sind dieselben wie am Display. Dass beide im selben Moment ein- und ausatmen, ist damit noch nicht sicher, dafür brauchen sie einen gemeinsamen Startpunkt.</p>
+  <p>Der Plan enthält feste Zeitpunkte in Weltzeit, eine laufende Nummer und ein Ablaufdatum. So stimmen auch die Nächte der Zeitumstellung, und ein alter Plan kann einen neuen nicht überschreiben. Die Eltern-App zeigt, ob eine Änderung nur <b>gespeichert</b>, schon <b>übertragen</b> oder von der Lampe <b>bestätigt</b> ist.</p>
+  <div class="tbl breit"><table>
+    <thead><tr><th></th><th>WLAN</th><th>Bluetooth LE</th></tr></thead><tbody>
+    <tr><th>Aufgabe</th><td>Dauerverbindung: Szenen, Plan, Uhrzeit, Updates</td><td>Einrichten, danach nur bei WLAN-Ausfall</td></tr>
+    <tr><th>Stärke</th><td>Schnelle Reaktion, reicht meist durch die ganze Wohnung</td><td>Braucht weder Router noch Passwort</td></tr>
+    <tr><th>Schwäche</th><td>Fällt aus, wenn der Router nachts das WLAN abschaltet. Dann erreicht auch das Handy den Cassetto nicht, Änderungen gehen nur am Cassetto selbst.</td><td>Am Pi 3B teilen sich WLAN und Bluetooth eine Antenne. Dauerbetrieb könnte das Hörspiel stören, das muss ein Test zeigen.</td></tr>
+  </tbody></table></div>
+  <h3>Eine Nacht, in der das WLAN ausgeht</h3>
+  <div class="scroll"><svg class="draw nacht" viewBox="0 0 960 206" role="img" aria-label="Zeitleiste von 18 bis 9 Uhr: Das Nachtlicht bleibt rot und wird um 7 Uhr grün, obwohl das WLAN von 23 bis 6 Uhr aus ist">
+    <path class="ax" d="M150.0 24V176"/><text class="s" x="150.0" y="16" text-anchor="middle">18:00</text><path class="ax" d="M203.4 24V176"/><path class="ax" d="M256.8 24V176"/><text class="s" x="256.8" y="16" text-anchor="middle">20:00</text><path class="ax" d="M310.2 24V176"/><path class="ax" d="M363.6 24V176"/><text class="s" x="363.6" y="16" text-anchor="middle">22:00</text><path class="ax" d="M417.0 24V176"/><path class="ax" d="M470.4 24V176"/><text class="s" x="470.4" y="16" text-anchor="middle">00:00</text><path class="ax" d="M523.8 24V176"/><path class="ax" d="M577.2 24V176"/><text class="s" x="577.2" y="16" text-anchor="middle">02:00</text><path class="ax" d="M630.6 24V176"/><path class="ax" d="M684.0 24V176"/><text class="s" x="684.0" y="16" text-anchor="middle">04:00</text><path class="ax" d="M737.4 24V176"/><path class="ax" d="M790.8 24V176"/><text class="s" x="790.8" y="16" text-anchor="middle">06:00</text><path class="ax" d="M844.2 24V176"/><path class="ax" d="M897.6 24V176"/><text class="s" x="897.6" y="16" text-anchor="middle">08:00</text><path class="ax" d="M951.0 24V176"/><text x="0" y="54">Cassetto-Display</text><text x="0" y="106">Nachtlicht</text><text x="0" y="158">WLAN</text><rect class="leer" x="150.0" y="30" width="80.1" height="38" rx="5"/><text class="" x="190.1" y="54" text-anchor="middle">wie immer</text><rect class="r" x="230.1" y="30" width="614.1" height="38" rx="5"/><text class="auf" x="537.1" y="54" text-anchor="middle">Rot: noch liegen bleiben</text><rect class="g" x="844.2" y="30" width="53.4" height="38" rx="5"/><text class="dun" x="870.9" y="54" text-anchor="middle">Grün</text><rect class="ue" x="844.2" y="30" width="4.4" height="38" rx="5"/><rect class="leer" x="897.6" y="30" width="53.4" height="38" rx="5"/><rect class="leer" x="150.0" y="82" width="26.7" height="38" rx="5"/><rect class="n" x="176.7" y="82" width="53.4" height="38" rx="5"/><rect class="r" x="230.1" y="82" width="614.1" height="38" rx="5"/><text class="auf" x="537.1" y="106" text-anchor="middle">Rot, auch ohne WLAN</text><rect class="g" x="844.2" y="82" width="53.4" height="38" rx="5"/><text class="dun" x="870.9" y="106" text-anchor="middle">Grün</text><rect class="ue" x="844.2" y="82" width="4.4" height="38" rx="5"/><rect class="leer" x="897.6" y="82" width="53.4" height="38" rx="5"/><text class="" x="924.3" y="106" text-anchor="middle">aus</text><rect class="wl" x="150.0" y="134" width="267.0" height="38" rx="5"/><text class="auf2" x="283.5" y="158" text-anchor="middle">an</text><rect class="leer" x="417.0" y="134" width="373.8" height="38" rx="5"/><text class="" x="603.9" y="158" text-anchor="middle">vom Router abgeschaltet</text><rect class="wl" x="790.8" y="134" width="160.2" height="38" rx="5"/><text class="auf2" x="870.9" y="158" text-anchor="middle">an</text><text class="s" x="150" y="198">Beispiel: „Rot starten“ um 19:30, Aufstehzeit 07:00, Grün eine Stunde. Orange ab 18:30: eigenes Licht. Gelb um 07:00: Übergang.</text>
+  </svg></div>
+  <h3>Einrichten in vier Schritten</h3>
+  <ol>
+    <li>Solange die Lampe noch nicht steckt: in der Eltern-App auf „Nachtlicht hinzufügen“ tippen und den QR-Code auf ihrer Rückseite scannen. Darin steht ein Geheimnis, das nur diese Lampe kennt.</li>
+    <li>Lampe einstecken. Sie atmet weiß und wartet fünf Minuten auf den Cassetto.</li>
+    <li>Cassetto und Lampe weisen sich damit gegenseitig aus. Die Lampe zeigt dazu eine Farbe, damit du siehst, welche gemeint ist.</li>
+    <li>Erst dann gibt der Cassetto verschlüsselt das WLAN, das er gerade selbst benutzt, und einen eigenen Zugang weiter. Dieser Zugang gilt nur für den Plan der Lampe, nicht für Bibliothek oder Einstellungen.</li>
+  </ol>
+</section>
+
+<section id="regeln">
+  <h2>Was leuchtet wann</h2>
+  <p>Rot und Grün heißen überall dasselbe, deshalb gelten die Aufstehzeiten des Cassetto. Zwei Dinge sind anders als beim Sockellicht: Rot bleibt auch während und nach dem Einschlafhörbuch an, und das eigene Licht kann nach einem Zeitplan angehen.</p>
+  <h3>Was vorgeht, wenn mehreres zutrifft</h3>
+  <ol>
+    <li>Fehler, zu warm, Uhrzeit unsicher oder Plan abgelaufen: aus</li>
+    <li>Von Hand ausgeschaltet: aus, bis zum nächsten Wechsel im Plan</li>
+    <li>Nacht: Rot, oder dunkel, wenn „Rot in der Nacht“ aus ist</li>
+    <li>Übergang, dann Grün</li>
+    <li>Eigenes Licht nach Zeitplan oder von Hand</li>
+    <li>Sonst aus</li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>Lage</th><th>Nachtlicht</th></tr></thead><tbody>
+    <tr><th>Nacht</th><td>Rot, ruhig, 10 %, vom Beginn der Nacht bis zur Aufstehzeit. Den Beginn legen die Eltern in der App fest. Heute beginnt Rot am Cassetto erst mit „Rot starten“ oder höchstens drei Stunden vor dem Aufstehen, der feste Beginn kommt neu dazu.</td></tr>
+    <tr><th>Übergang</th><td>Die ersten fünf Minuten nach der Aufstehzeit. Rot blendet weich zu Grün. Ist Rot abgeschaltet, blendet Grün aus dem Dunkeln auf.</td></tr>
+    <tr><th>Aufstehen</th><td>Grün atmet, 40 %, so lange wie in der App eingestellt. Der Übergang zählt schon mit. Am Cassetto sind ab einer Minute erlaubt, unter fünf Minuten wird es dort nie ganz grün. Künftig soll der Übergang höchstens die halbe Grünzeit dauern, an Lampe und Display gleich. Weil Rot stillsteht und Grün sich bewegt, hilft das auch bei Rot-Grün-Schwäche.</td></tr>
+    <tr><th>„Heute aus“</th><td>Gilt für den nächsten Morgen. Rot und Grün fallen aus, und das eigene Licht springt deswegen nicht von selbst wieder an.</td></tr>
+    <tr><th>Aufstehzeit geändert</th><td>Der neue Plan geht gleich an die Lampe, notfalls über Bluetooth. Ist sie nicht erreichbar, sagt die Eltern-App das.</td></tr>
+    <tr><th>Von Hand ausgeschaltet</th><td>Gilt bis zum nächsten Wechsel im Plan. Wer abends das eigene Licht ausmacht, bekommt nachts trotzdem Rot. Wer nachts Rot ausmacht, bekommt morgens trotzdem Grün.</td></tr>
+    <tr><th>Zeitumstellung</th><td>Im März fehlt eine Stunde: Eine Zeit darin gilt ab dem ersten Moment danach. Im Oktober gibt es eine Stunde doppelt: Rot beginnt beim ersten Mal, Grün beim zweiten. Zu frühes Grün gibt es so nicht.</td></tr>
+    <tr><th>Cassetto aus oder nicht erreichbar</th><td>Der gespeicherte Plan läuft bis zu 48 Stunden weiter, danach geht die Lampe aus. Ein Neustart verlängert die Frist nicht.</td></tr>
+    <tr><th>Stromausfall</th><td>Die Uhr der Lampe steht ohne Strom. Danach bleibt sie dunkel, bis sie die Uhrzeit wieder sicher kennt. Ein falsches Grün mitten in der Nacht wäre schlimmer als kein Licht.</td></tr>
+    <tr><th>Zu warm oder Fühler defekt</th><td>LEDs aus ab 60 °C am Netzteil, ab 95 °C im Funkchip oder wenn der Fühler fehlt. Nach drei schlechten Messungen bleibt es dunkel, bis die Lampe neu startet. Meldung in der Eltern-App. Das Netzteil selbst bleibt dabei unter Spannung.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="formen">
+  <h2>Andere Hauben, vielleicht später</h2>
+  <p>Zuerst kommt nur die Kugel. Weitere Hauben entstehen nur, wenn sie ohne Umbau auf denselben Fuß passen. Am einfachsten sind Bilder im Licht: Die Kugel bleibt außen gleich und wird innen unterschiedlich dick gedruckt. Ausgeschaltet ist sie glatt weiß, leuchtend erscheinen Mond, Sterne oder ein Fuchs.</p>
+  <div class="note"><h3>Keine Figuren zum Greifen an der Steckdose</h3>
+    <p>IEC 60598-2-12 für Steckdosen-Nachtlichter verlangt, dass die Abdeckung nicht so geformt oder verziert ist, dass Kinder sie wahrscheinlich als Spielzeug behandeln. Sie darf sich außerdem im eingesteckten Zustand nicht abnehmen lassen. Der Grund ist einfach: Wer mit dem Bären spielen will, zieht ihn aus der Steckdose und hat danach eine offene Steckdose vor sich.</p></div>
+  <h3>Regeln für jede neue Haube</h3>
+  <ul>
+    <li>Der Anschluss bleibt gleich: drei Nasen, drei Stützen und die Tasche für den Riegel am hinteren Rand. Das CAD-Skript setzt sie in jede Form, die dort genug Platz lässt.</li>
+    <li>Oben endet sie höchstens 39 mm über der Steckdosenmitte, nach vorn nach höchstens 80 mm.</li>
+    <li>Die helle Wand ist 1,2 bis 1,6 mm dick, dunkle Stellen im Lichtbild bis 3 mm.</li>
+    <li>Zu LEDs und Stecker bleibt mindestens 1 mm Luft. Das prüft das Skript, die Festigkeit nicht.</li>
+    <li>Keine scharfen Kanten, nichts darf sich abbrechen und verschlucken lassen.</li>
+  </ul>
+</section>
+
+<section id="software">
+  <h2>Was an der Software noch fehlt</h2>
+  <p>Nichts aus dieser Tabelle gibt es schon. Vorhanden ist nur ein <a href="../firmware/nachtlicht-test/nachtlicht-test.ino">Testprogramm</a> für die LEDs und den Temperaturfühler. Es lässt sich übersetzen, lief aber noch auf keiner Platine.</p>
+  <div class="tbl"><table><tbody>
+    <tr><th>Neu: <code>cassetto-light</code></th><td>Szenen, Bewegungen, Überblenden und Stromgrenze als eigenes Crate ohne Betriebssystem. Der Code in <code>strip.rs</code> ist dafür nur Vorlage: Er ist fest auf 22 LEDs und 150 mA gebaut und braucht Dateien, Threads und die Bibliothek. Anzahl, Stromgrenze und Ausgleich je LED-Gruppe werden einstellbar. Gemeinsame Tests vergleichen Pi und Lampe Byte für Byte.</td></tr>
+    <tr><th>Neu: <code>firmware/nachtlicht</code></th><td>Programm der Lampe in Rust auf <code>esp-hal</code>. Der Funkteil <code>esp-radio</code> ist seit 10. Dezember 2026 als 1.0.0-rc.0 da, Bluetooth und der gemeinsame Betrieb mit WLAN sind darin noch als instabil markiert. Für Bluetooth kommt TrouBLE dazu. Die Firmware muss auch die Antenne umschalten (GPIO3 und GPIO14). Zuerst kommt ein Funktest, Rückfallebene ist ESP-IDF.</td></tr>
+    <tr><th><code>cassetto-core</code></th><td>Eine eigene Entscheidung für die Lampe aus derselben Zeitlogik wie das Display (<code>wake.rs</code>), dazu der Plan für 48 Stunden. Eine geänderte Aufstehzeit löst sofort einen neuen Plan aus, auch wenn sich gerade nichts am Licht ändert.</td></tr>
+    <tr><th><code>cassetto-library</code></th><td>Schema 5: Tabelle für Lampen mit fester Kennung, Name, Einstellungen, Schlüssel, Nummer des gesendeten und des bestätigten Plans und Firmwareversion. Mehrere Lampen sind von Anfang an vorgesehen. Vor der Umstellung wird die Datenbank gesichert und das Zurückspielen getestet.</td></tr>
+    <tr><th><code>cassetto-web</code></th><td>Karte „Nachtlicht“ in der Eltern-App. Sie erscheint auch bei Geräten ohne Licht im Sockel. Lampen bekommen einen eigenen, eng begrenzten Zugang.</td></tr>
+    <tr><th><code>cassetto-system</code></th><td>Suche und Verbindung über Bluetooth LE, heute gibt es nur klassisches Bluetooth. Neu ist auch das Weitergeben des WLAN-Passworts, das der Cassetto bisher nicht wieder auslesen kann. Der Pi 3B muss das alles gleichzeitig schaffen, siehe unten.</td></tr>
+    <tr><th><code>cassetto-updater</code></th><td>Eigenes, signiertes Verzeichnis für die Firmware mit Zielgerät, Version und Prüfsumme. Die Lampe prüft die Unterschrift selbst, hat zwei Speicherplätze und kehrt nach einem Fehlstart zur alten Version zurück. Eine ältere Version nimmt sie sonst nicht an. In 4 MB Speicher muss das alles zweimal hineinpassen, das wird zuerst gemessen.</td></tr>
+  </tbody></table></div>
+  <h3>Schon entschieden, damit es später niemand vergisst</h3>
+  <ul>
+    <li><b>Pläne:</b> Die Lampe merkt sich die letzte Nummer dauerhaft und nimmt nur höhere an. Nach dem Zurücksetzen oder neuen Koppeln gibt es einen neuen Schlüssel, und die Zählung beginnt von vorn. Alte Pläne gelten dann nicht mehr.</li>
+    <li><b>Lampe weitergeben:</b> „Entfernen“ in der Eltern-App löscht Zugang, WLAN und Plan auf beiden Seiten. Ist der alte Cassetto weg, hilft neues Koppeln mit dem QR-Code. Der alte Zugang verfällt dabei.</li>
+    <li><b>Geheimnisse:</b> WLAN-Passwort, QR-Code und Schlüssel stehen nie in Protokollen oder Fehlerberichten.</li>
+    <li><b>Lasttest am Pi 3B:</b> acht Stunden Hörspiel, einmal über den Lautsprecher und einmal über Bluetooth-Kopfhörer. Dabei sucht er nach der Lampe, lädt über WLAN, und Router und Lampe gehen mehrmals aus und an. Bestanden ohne Aussetzer im Ton und mit einer Lampe, die nach spätestens einer Minute wieder verbunden ist.</li>
+  </ul>
+</section>
+
+<section id="sicherheit">
+  <h2>Sicherheit</h2>
+  <div class="note bad"><h3>Zuerst die Steckdose</h3><p>Die Steckdose muss einwandfrei sein: fester Sitz, keine Verfärbungen oder Schmorspuren, keine verbogenen Schutzkontakte. Bei Zweifeln eine Elektrofachkraft fragen. Für ein Kinderzimmer kommt nur eine Steckdose mit eingebautem Kinderschutz in Frage, keine eingeklebte Scheibe. Den Einbau macht eine Elektrofachkraft.</p></div>
+  <h3>Entwicklungstests, alle unter Aufsicht</h3>
+  <p>Die Grenzwerte sind selbst gewählt. Bestehen heißt, dass der Entwurf weitergehen kann. Eine Freigabe fürs Kinderzimmer ist das nicht.</p>
+  <ol>
+    <li>Auf dem Tisch mit 5 V aus einem Labornetzteil: Polung, Strom und Sicherung prüfen. Kein absichtlicher Kurzschluss.</li>
+    <li>Ohne Strom an der Haube ziehen, drehen und drücken. Nichts löst sich.</li>
+    <li>Falltest aus 80 cm Höhe mit einer gleich schweren Attrappe statt des Netzteils. Danach darf nichts offen liegen und nichts klappern.</li>
+    <li>In der Steckdose, zusammen mit einer Elektrofachkraft: Wärmetest mit voller Helligkeit. Am Netzteil höchstens 60 °C, außen an der Haube höchstens 45 °C, umgerechnet auf 25 °C im Zimmer.</li>
+    <li>Danach fünf Tage mit je acht Stunden, während jemand im Zimmer ist.</li>
+  </ol>
+  <p>Vor dem Dauerbetrieb fehlt dann noch die Beurteilung der fertigen Lampe durch eine Fachperson, nach IEC 60598-2-12 für Steckdosen-Nachtlichter. <a href="bauanleitung-nachtlicht/index.html#freigabe">Die ganze Liste</a></p>
+</section>
+
+<section id="fahrplan">
+  <h2>Fahrplan</h2>
+  <div class="tbl"><table><thead><tr><th>Stufe</th><th>Inhalt</th><th>Fertig, wenn</th></tr></thead><tbody>
+    <tr><th>0. Netzteil klären</th><td>Darf das NGE12E05-USB in der geschlossenen Kugel laufen? Davon hing die ganze Bauform ab.</td><td data-l="Fertig, wenn"><b>Erledigt</b> am 26. Dezember 2026: Ja, es darf.</td></tr>
+    <tr><th>1. Lichtprobe</th><td>Teile messen, Passproben und Probekuppe drucken. LEDs und Funkchip auf dem Tisch. Dazu der Funktest mit WLAN und Bluetooth.</td><td data-l="Fertig, wenn">Alles passt, Wandstärke und Helligkeit gefallen, der Funk läuft drei Tage stabil</td></tr>
+    <tr><th>2. Prototyp mit 5 V</th><td>Alles drucken und zusammenbauen, mit 5 V auf dem Tisch prüfen, Falltest mit Attrappe. Das zeigt die Bauanleitung.</td><td data-l="Fertig, wenn">Alle Tests ohne Steckdose sind bestanden</td></tr>
+    <tr><th>3. Erste Steckdose</th><td>Wärmetest und fünf Tage Dauerlauf unter Aufsicht, mit einer Elektrofachkraft</td><td data-l="Fertig, wenn">Alle Grenzen eingehalten</td></tr>
+    <tr><th>4. Rot und Grün</th><td>Anbindung über WLAN, Plan für 48 Stunden, Karte in der Eltern-App. Das geht schon am Aufbau mit 5 V.</td><td data-l="Fertig, wenn">Nachgestellte Nächte mit Ausfall, „Heute aus“ und Zeitumstellung laufen ohne Fehler</td></tr>
+    <tr><th>5. Einfach einrichten</th><td>Bluetooth zum Einrichten und als Ersatzweg, Updates über den Cassetto</td><td data-l="Fertig, wenn">Eine neue Lampe läuft ohne getipptes Passwort und ohne Computer</td></tr>
+    <tr><th>6. Freigabe</th><td>Fachperson beurteilt die fertige Lampe mit der endgültigen Software</td><td data-l="Fertig, wenn">Die Beurteilung liegt schriftlich vor. Erst dann darf die Lampe über Nacht stecken.</td></tr>
+    <tr><th>7. Andere Hauben</th><td>Nur bei Lust und nur auf demselben Fuß, zuerst der Vollmond</td><td data-l="Fertig, wenn">Haube in einer Minute gewechselt</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="offen">
+  <h2>Vor dem ersten Druck messen</h2>
+  <p>Mean Well nennt nur Breite, Höhe und Länge des Netzteils, mit ±1 mm. Platte, Stecker und USB-Buchse sind aus der Zeichnung abgegriffen. Deshalb zuerst kaufen und messen, dann drucken. Die Bauanleitung hat dafür eine <a href="bauanleitung-nachtlicht/index.html#werte">Seite, die prüft und rechnet</a>. Die wichtigsten Werte:</p>
+  <div class="tbl"><table><thead><tr><th>Messen</th><th>Modell rechnet mit</th><th>Rechnerisch passt</th></tr></thead><tbody>
+    <tr><th>Netzteil, Breite × Höhe</th><td>28 × 48 mm, Herstellerangabe</td><td data-l="Passt">27,5 bis 28,5 × 47,5 bis 48,5 mm</td></tr>
+    <tr><th>Netzteil, Länge ohne Stecker</th><td>55 mm, Herstellerangabe</td><td data-l="Passt">54,3 bis 55,5 mm</td></tr>
+    <tr><th>Platte zwischen Stecker und Netzteil</th><td>4,4 mm, aus der Zeichnung</td><td data-l="Passt">4,3 bis 4,5 mm</td></tr>
+    <tr><th>Schalterrahmen, Überstand vor der Steckdose</th><td>1,4 mm, Annahme</td><td data-l="Passt">bis 1,5 mm</td></tr>
+    <tr><th>USB-Winkelstecker, Kopf</th><td>11 mm vor der Buchse, 9 mm dick, Annahme</td><td data-l="Passt">alles, was kleiner ist</td></tr>
+  </tbody></table></div>
+  <p class="klein">Das sind Rechenwerte, ob es wirklich passt, zeigt erst die Passprobe. Manche Maße stören nur zusammen, das prüft die Seite mit. Liegt etwas außerhalb, rechnet das CAD-Skript neue Druckdaten.</p>
+</section>
+
+<section id="verworfen">
+  <h2>Geprüft und verworfen</h2>
+  <div class="tbl"><table><tbody>
+    <tr><th>Eigenes 230-V-Netzteil im Druckgehäuse</th><td>Flacher, aber Netzspannung in selbst gedrucktem Kunststoff im Kinderzimmer. Kommt nicht in Frage.</td></tr>
+    <tr><th>WLED statt eigener Firmware</th><td>Schnell am Start, kennt aber weder Plan noch Bluetooth-Ersatzweg. Der ESP32-C6 wurde dort zuletzt nur testweise unterstützt.</td></tr>
+    <tr><th>Nur Bluetooth</th><td>Belastet dauerhaft die gemeinsame Antenne des Pi 3B, Updates wären sehr langsam.</td></tr>
+    <tr><th>Volle Figuren für den Tisch</th><td>Bräuchten einen zweiten Fuß mit eigenem Kabel. Zurückgestellt, damit es bei einer einfachen Lampe bleibt.</td></tr>
+    <tr><th>USB-Steckdose in der Wand</th><td>Würde die Lampe deutlich flacher machen, braucht aber je Zimmer einen Elektriker. Später als zweiter Fuß möglich.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="quellen">
+  <h2>Quellen</h2>
+  <ul class="klein">
+    <li><a href="https://www.meanwell.com/Upload/PDF/NGE12/NGE12-SPEC.PDF">Datenblatt Mean Well NGE12</a>: Maße, Prüfungen, Belastung über Temperatur. <a href="https://www.meanwell.com/Upload/PDF/Adaptor_GE.pdf">Einbauhinweise Mean Well</a>: Belüftung. Preis: <a href="https://www.reichelt.com/de/en/shop/product/usb_charger_12_w_5_v_usb-a_euro_plug-386108">Reichelt</a>, 26.12.2026</li>
+    <li><a href="https://cdn.standards.iteh.ai/samples/18732/c79f9dbf465e478290808acd6d87c13b/IEC-60598-2-12-2013.pdf">IEC 60598-2-12:2013, Leseprobe</a>: 12.7.5 (Haube fest), 12.7.7 (0,25 Nm), 12.7.8 (kein Spielzeug)</li>
+    <li>Anleitungen <a href="https://cdn-reichelt.de/documents/datenblatt/D400/GOOBAY_44947_44948MAN-MULTI.pdf">Goobay 44948</a> und <a href="https://www.batterien-und-akkus.com/ansmann-usb-ladegeraet-home-charger-hc105-schwarz/">Ansmann HC105</a>: Aufsicht, Abdecken</li>
+    <li><a href="https://wiki.seeedstudio.com/xiao_esp32c6_getting_started/">Seeed XIAO ESP32-C6</a> · <a href="https://docs.espressif.com/projects/rust/esp-radio/1.0.0-rc.0/esp32c6/esp_radio/index.html">esp-radio 1.0.0-rc.0</a> · <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-reference/system/ota.html">Espressif: Updates mit zwei Speicherplätzen</a> · <a href="https://cpldcpu.com/2016/12/13/sk9822-a-clone-of-the-apa102/">SK9822 im Vergleich</a> · <a href="https://github.com/wled/WLED/issues/3078">WLED und ESP32-C6</a></li>
+    <li><a href="https://github.com/raspberrypi/linux/issues/1444">Raspberry Pi 3: WLAN-Verluste durch Bluetooth</a> · <a href="https://fritz.com/apps/knowledge-base/fritz-box-7412/1509_zeitschaltung-fur-das-wlan-funknetz-der-fritz-box-einrichten">FRITZ!Box: WLAN-Zeitschaltung</a></li>
+  </ul>
+</section>
+</div>
+<script src="../hardware/gehaeuse-v2/three/three-0.160.1.min.js"></script>
+<script>
+/* Nachtlicht: Lichtstimmungen. Maße in mm, Steckachse = (0,0), z zeigt ins Zimmer.
+   Bewegungen rechnen wie `Scene::frame` in crates/cassetto-core/src/strip.rs. Keine Druckdaten. */
+(() => {
+  'use strict';
+  const T = window.THREE, box = document.getElementById('buehne'), canvas = box.querySelector('canvas');
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const st = { form: 'kugel', zeit: 'rot', effect: 'ruhig', color: '#ffac5a', level: 40, seconds: 6, folgt: true, nachtrot: true, eigen: true };
+
+  // ---------- Licht: Bewegungen wie am Gerät, Helligkeit für den Bildschirm angehoben ----------
+  const dunkel = () => st.zeit === 'eigen' ? !st.eigen : !st.folgt || st.zeit === 'rot' && !st.nachtrot;
+  const TAU = Math.PI * 2, BLENDE = 8;  // Übergang im Zeitraffer: 8 s statt 5 Minuten
+  let seit = 0;
+  const linear = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
+  const pulse = p => .03 + .97 * (.5 + .5 * Math.cos(TAU * p)) ** 2.2;
+  const WECHSEL = ['#ffac5a', '#ff7b00', '#ba00ff', '#0000ff'].map(linear);
+  function light(t) {
+    const still = (rgb, v) => ({ rgb, v, mode: 0, pass: 0 });
+    if (st.zeit === 'tag' || dunkel()) return still([1, 1, 1], 0);
+    if (st.zeit === 'rot') return still([1, .006, 0], .4);
+    if (st.zeit === 'uebergang') {
+      const m = calm.matches ? .5 : Math.min(1, (t - seit) / BLENDE);
+      return still([st.nachtrot ? (1 - m) ** 2.2 : 0, m ** 2.2, .04 * m ** 2.2], .4);
+    }
+    if (st.zeit === 'gruen') return still([0, 1, .04], .4 * (calm.matches ? 1 : pulse((t - seit) / 6)));
+    const v = .22 + .78 * st.level / 100, pass = calm.matches ? 0 : t / st.seconds, rgb = linear(st.color);
+    if (st.effect === 'puls') return still(rgb, v * pulse(pass));
+    if (st.effect === 'wechsel') {
+      const i = Math.floor(pass), k = Math.max(0, (pass % 1) * 2 - 1), a = WECHSEL[i % 4], b = WECHSEL[(i + 1) % 4];
+      return still(a.map((c, j) => c + (b[j] - c) * k), v);
+    }
+    if (st.effect === 'lauf') return { rgb, v, mode: 1, pass };
+    if (st.effect === 'regenbogen') return { rgb: [.7, .6, .7], v, mode: 2, pass };
+    return still(rgb, v);
+  }
+
+  // ---------- Bedienung ----------
+  const NAMES = {};
+  function show() {
+    $$('[data-form]').forEach(b => b.setAttribute('aria-pressed', b.dataset.form === st.form));
+    $$('[data-zeit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.zeit === st.zeit));
+    const wahl = (l, an) => $$(l).forEach(b => { b.classList.toggle('on', an(b)); b.setAttribute('aria-pressed', an(b)); });
+    wahl('#app-effekt button', b => b.dataset.v === st.effect);
+    wahl('#app-farben button', b => b.dataset.c === st.color);
+    $('#app-farben').hidden = st.effect === 'regenbogen' || st.effect === 'wechsel';
+    $('#app-tempo').parentElement.hidden = st.effect === 'ruhig';
+    $('#app-hell').nextElementSibling.value = st.level + ' %';
+    $('#app-tempo').nextElementSibling.value = st.seconds + ' s';
+    $('#form-text').textContent = NAMES[st.form] || '';
+    $$('[data-schalter]').forEach(b => b.setAttribute('aria-checked', String(st[b.dataset.schalter])));
+    $('#app-stand').textContent = st.zeit !== 'tag' && dunkel() ? 'Aus' : { tag: 'Aus', eigen: 'Eigenes Licht', rot: 'Rot bis 07:00', uebergang: st.nachtrot ? 'Rot wird Grün' : 'Grün blendet auf', gruen: 'Grün bis 08:00' }[st.zeit];
+  }
+  $$('[data-form]').forEach(b => { NAMES[b.dataset.form] = b.dataset.text; b.addEventListener('click', () => { st.form = b.dataset.form; show(); build && build(); }); });
+  $$('[data-zeit]').forEach(b => b.addEventListener('click', () => { st.zeit = b.dataset.zeit; seit = performance.now() / 1000; show(); wake(); }));
+  $$('[data-schalter]').forEach(b => b.addEventListener('click', () => { const s = b.dataset.schalter; st[s] = !st[s]; if (s === 'eigen') st.zeit = 'eigen'; else if (s === 'nachtrot') st.zeit = 'rot'; else if (['tag', 'eigen'].includes(st.zeit)) st.zeit = 'rot'; show(); wake(); }));
+  const own = patch => { Object.assign(st, patch, { zeit: 'eigen', eigen: true }); show(); wake(); };
+  $$('#app-effekt button').forEach(b => b.addEventListener('click', () => own({ effect: b.dataset.v })));
+  $$('#app-farben button').forEach(b => b.addEventListener('click', () => own({ color: b.dataset.c })));
+  $('#app-hell').addEventListener('input', e => own({ level: +e.target.value }));
+  $('#app-tempo').addEventListener('input', e => own({ seconds: +e.target.value }));
+  let build = null, wake = () => {};
+  show();
+  if (!T) { box.classList.add('ohne'); return; }
+
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); } catch { box.classList.add('ohne'); return; }
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.localClippingEnabled = true;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 10, 3000);
+
+  // ---------- Zimmer ----------
+  const mat = (color, roughness = .8) => new T.MeshStandardMaterial({ color, roughness });
+  const slab = (w, h, d, r, m, holes = []) => {
+    const s = new T.Shape(), rr = (p, x, y, w, h, r) => { p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r); p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h); p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r); p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y); };
+    rr(s, -w / 2, -h / 2, w, h, r);
+    for (const [y, a] of holes) { const p = new T.Path(); rr(p, -a / 2, y - a / 2, a, a, 1); s.holes.push(p); }
+    return new T.Mesh(new T.ExtrudeGeometry(s, { depth: d - 2, bevelEnabled: true, bevelThickness: 2, bevelSize: 2, bevelOffset: -2, bevelSegments: 4, curveSegments: 6 }), m);
+  };
+  const wall = new T.Group(); scene.add(wall);
+  const put = (g, m, x, y, z, rx = 0) => { m.position.set(x, y, z); m.rotation.x = rx; g.add(m); return m; };
+  const cream = mat('#efe7d6', .35), plaster = mat('#e6d8c4', .95);
+  put(wall, new T.Mesh(new T.PlaneGeometry(1800, 1400), plaster), 0, 0, -10);
+  put(wall, slab(80.7, 151.8, 11.4, 6, cream, [[35.5, 56], [-35.5, 56]]), 0, 35.5, -10);
+  put(wall, slab(55, 55, 9, 1, cream), 0, 71, -8, -.045);
+  put(wall, slab(55, 55, 8, 1, cream), 0, 0, -9);
+  put(wall, new T.Mesh(new T.BoxGeometry(70, 1400, 26), mat('#f4f0e8', .5)), -138, 0, 0);
+
+  const hemi = new T.HemisphereLight('#dfe6ff', '#6b5a4a', 1), sun = new T.DirectionalLight('#fff4e0', 1);
+  sun.position.set(-260, 380, 520); scene.add(hemi, sun);
+  const lamps = [[0, -9, 34], [0, -9, 185]].map(p => { const l = new T.PointLight('#fff', 0, 0, 1.6); l.position.set(...p); scene.add(l); return l; });
+  const halo = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), f = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+    f.addColorStop(0, 'rgba(255,255,255,.55)'); f.addColorStop(.35, 'rgba(255,255,255,.2)'); f.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = f; g.fillRect(0, 0, 256, 256);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true }));
+    s.position.set(0, -9, 30); scene.add(s); return s;
+  })();
+
+  // ---------- Lampenmaterial: weißer Druck, innen beleuchtet ----------
+  const uni = { uPass: { value: 0 }, uMode: { value: 0 }, uMid: { value: new T.Vector2(0, -9) } };
+  const back = new T.Plane(new T.Vector3(0, 0, 1), -1.5);
+  const glow = new T.MeshStandardMaterial({ color: '#f3eee2', roughness: .5, emissive: '#fff', side: T.DoubleSide });
+  glow.onBeforeCompile = s => {
+    Object.assign(s.uniforms, uni);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrt=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOrt;uniform float uPass;uniform int uMode;uniform vec2 uMid;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float ndv=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);
+        float w=atan(vOrt.x-uMid.x,vOrt.y-uMid.y)/6.28318;
+        if(uMode==1){float d=fract(w-uPass+.5)-.5;totalEmissiveRadiance*=.05+1.25*exp(-d*d*26.);}
+        if(uMode==2){vec3 h=clamp(abs(fract(vec3(uPass+w*.25)+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);totalEmissiveRadiance*=h*h*1.5;}
+        totalEmissiveRadiance*=.5+.62*pow(ndv,.7);`);
+  };
+
+  // ---------- Lichtbilder: dicke Wand = dunkler, dünne Wand = heller ----------
+  function picture(draw, base = 1) {
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), tone = v => `rgb(${[v, v, v].map(x => Math.round(255 * x)).join()})`;
+    g.fillStyle = tone(base); g.fillRect(0, 0, 512, 512); draw(g, tone);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  const disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  const PICTURES = {
+    mond: () => picture((g, tone) => {
+      const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); };
+      g.filter = 'blur(7px)'; g.fillStyle = tone(.66); [[180, 170, 74], [250, 150, 58], [150, 270, 60], [330, 210, 44], [240, 330, 38], [320, 130, 30]].forEach(a => disc(g, ...a));
+      g.filter = 'blur(1.6px)';
+      for (let i = 0; i < 46; i++) { const x = 60 + 392 * rnd(i, 1), y = 60 + 392 * rnd(i, 2), r = 4 + 20 * rnd(i, 3) ** 3; g.fillStyle = tone(.78); disc(g, x, y, r); g.fillStyle = tone(1); disc(g, x + r * .16, y + r * .2, r * .72); }
+    }),
+    sterne: () => picture((g, tone) => {
+      const star = (x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .46 : r; g.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } g.closePath(); g.fill(); g.stroke(); };
+      g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = tone(1);
+      for (const [x, y, r] of [[256, 230, 52], [150, 160, 26], [360, 150, 30], [130, 300, 22], [382, 300, 26], [236, 368, 28], [320, 410, 14], [180, 400, 13], [250, 108, 17], [92, 226, 11], [430, 226, 11], [318, 330, 10], [196, 262, 9], [300, 90, 8]]) { g.lineWidth = r * .22; star(x, y, r); }
+    }, .5),
+    fuchs: () => picture((g, tone) => {
+      const p = new Path2D('M118 118Q136 104 160 130L212 176Q256 166 300 176L352 130Q376 104 394 118Q412 190 392 252Q360 318 296 362Q256 392 216 362Q152 318 120 252Q100 190 118 118Z');
+      g.fillStyle = tone(.56); g.fill(p); g.fillStyle = tone(1);
+      g.fill(new Path2D('M124 262Q190 262 236 330Q246 350 238 372Q160 330 124 262Z')); g.fill(new Path2D('M388 262Q322 262 276 330Q266 350 274 372Q352 330 388 262Z'));
+      g.fillStyle = tone(.78); g.fill(new Path2D('M136 140Q160 158 186 188Q160 196 142 220Q130 180 136 140Z')); g.fill(new Path2D('M376 140Q352 158 326 188Q352 196 370 220Q382 180 376 140Z'));
+      g.fillStyle = tone(.18); disc(g, 200, 252, 13); disc(g, 312, 252, 13); g.beginPath(); g.ellipse(256, 352, 20, 15, 0, 0, TAU); g.fill();
+    }),
+  };
+
+  // ---------- Formen ----------
+  const ell = (x, y, z, rx, ry, rz, p = 2, rot = 0) => {
+    const g = new T.SphereGeometry(1, 96, 64), a = g.attributes.position, v = new T.Vector3();
+    for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).normalize(); const s = (Math.abs(v.x) ** p + Math.abs(v.y) ** p + Math.abs(v.z) ** p) ** (-1 / p); a.setXYZ(i, v.x * s * rx, v.y * s * ry, v.z * s * rz); }
+    g.computeVertexNormals(); if (rot) g.rotateZ(rot); return g.translate(x, y, z);
+  };
+  const FORMS = {
+    kugel: { parts: () => [ell(0, -9, 30, 48, 48, 48)] },
+    mond: { parts: () => [ell(0, -9, 30, 48, 48, 48)], pic: 'mond' },
+    sterne: { parts: () => [ell(0, -9, 30, 48, 48, 48)], pic: 'sterne' },
+    fuchs: { parts: () => [ell(0, -9, 30, 48, 48, 48)], pic: 'fuchs' },
+  };
+  const lamp = new T.Group(); scene.add(lamp);
+  const pics = {};
+  build = () => {
+    const f = FORMS[st.form], [cx, cy, r] = [0, -9, 48];
+    lamp.children.slice().forEach(m => { m.geometry.dispose(); lamp.remove(m); });
+    for (const g of f.parts()) {
+      const p = g.attributes.position, uv = new Float32Array(p.count * 2);
+      for (let i = 0; i < p.count; i++) { uv[2 * i] = (p.getX(i) - cx) / (2 * r) + .5; uv[2 * i + 1] = (p.getY(i) - cy) / (2 * r) + .5; }
+      g.setAttribute('uv', new T.BufferAttribute(uv, 2)); lamp.add(new T.Mesh(g, glow));
+    }
+    glow.emissiveMap = f.pic ? pics[f.pic] ||= PICTURES[f.pic]() : null;
+    glow.clippingPlanes = [back]; glow.needsUpdate = true;
+    wake();
+  };
+
+  // ---------- Blick und Bilder ----------
+  let yaw = .32, pitch = .1, amb = null, drag = null, seen = true, pending = 0, last = 0;
+  const view = () => {
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const d = 455 * Math.max(1, 1.12 / camera.aspect), y = 18;
+    camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), y + d * Math.sin(pitch), 20 + d * Math.cos(yaw) * Math.cos(pitch));
+    camera.lookAt(0, y, 14); camera.updateProjectionMatrix();
+  };
+  const c = new T.Color();
+  function frame(now) {
+    pending = 0; const t = now / 1000, dt = Math.min(.1, t - last); last = t;
+    if (st.zeit === 'uebergang' && !calm.matches && t - seit >= BLENDE) { st.zeit = 'gruen'; seit = t; show(); }
+    const l = light(t), day = st.zeit === 'tag' ? 1 : st.zeit === 'gruen' ? .22 : st.zeit === 'uebergang' ? .15 : .1;
+    amb = amb === null || calm.matches ? day : amb + (day - amb) * Math.min(1, dt * 5);
+    hemi.intensity = 1.9 * amb; sun.intensity = 2.1 * amb; renderer.toneMappingExposure = 1.02;
+    let rgb = l.rgb; if (l.mode === 2) rgb = [.75, .55, .8];
+    c.setRGB(...rgb, T.LinearSRGBColorSpace);
+    glow.emissive.setRGB(...(l.mode === 2 ? [1, 1, 1] : l.rgb), T.LinearSRGBColorSpace); glow.emissiveIntensity = l.v * 1.55;
+    uni.uMode.value = l.mode; uni.uPass.value = l.pass;
+    lamps[0].color.copy(c); lamps[1].color.copy(c); lamps[0].intensity = l.v * 3000; lamps[1].intensity = l.v * 500;
+    halo.material.color.copy(c); halo.material.opacity = l.v * .42; halo.scale.setScalar(300);
+    view(); renderer.render(scene, camera);
+    const moves = st.zeit === 'uebergang' || st.zeit === 'gruen' || (st.zeit === 'eigen' && st.effect !== 'ruhig');
+    if ((moves && !calm.matches) || Math.abs(day - amb) > .002 || drag) wake();
+  }
+  wake = () => { if (!pending && seen) pending = requestAnimationFrame(frame); };
+  new ResizeObserver(wake).observe(box);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(box);
+  const turn = (dx, dy) => { yaw = Math.max(-1.15, Math.min(1.15, yaw + dx)); pitch = Math.max(-.25, Math.min(.7, pitch + dy)); wake(); };
+  canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!drag) return; turn((drag[0] - e.clientX) / 200, e.pointerType === 'touch' ? 0 : (e.clientY - drag[1]) / 260); drag = [e.clientX, e.clientY]; });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; });
+  canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key]; if (k) { e.preventDefault(); turn(...k); } });
+  build();
+  window.nachtlicht = { set(p) { Object.assign(st, p); amb = null; show(); build(); }, blick(a, b) { yaw = a; pitch = b; wake(); } };
+})();
+</script>
+</body></html>
