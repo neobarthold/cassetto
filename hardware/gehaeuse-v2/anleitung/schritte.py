@@ -571,11 +571,7 @@ FUEHLER = szene("fuehler") + nummer(48, 36, "5") + t(74, 42, "Magnetbuchse", 16,
 STANDLAGEN = szene("lagen_2") + szene("lagen_2b")
 KIPPEN = szene("lagen_4") + line("M182 66H240", 5, True) + t(120, 72, "≈ 2 N", 24) + t(120, 98, "rund 200 g", 17) + line("M452 74Q506 96 512 150", 3, True)
 
-CHIP = altbild(
-    "chip",
-    *[(f'<text x="459" y="{y}" {FONT_ALT}>{a}</text>', f'<text x="459" y="{y}" {FONT_ALT}>{b}</text>')
-      for y, a, b in ((167, "offen", "GND"), (210, "GND", "offen"), (296, "offen", "GND"), (339, "GND", "offen"))],
-)
+CHIP = altbild("chip")
 LAUT = altbild("laut", ('<text x="129" y="163"', '<text x="112" y="163"'), ('<text x="519" y="163"', '<text x="536" y="163"'))
 OHNE_PI = re.sub(r"<text[^>]*>(?:DISPLAY|USB / LAN →)</text>", "", altbild("dsi"))
 zeile = lambda i, rechts=False: (388, 54 + 43 * i, 160, 42) if rechts else (84, 54 + 43 * i, 170, 42)
