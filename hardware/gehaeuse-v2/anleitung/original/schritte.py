@@ -99,9 +99,9 @@ PLATZ = altbild(
      '<path d="M530 326L560 388" fill="none"/><circle cx="560" cy="388" r="19" fill="#111" /><text x="560" y="394"'),
 )
 
-_adern = lambda x: line(f"M{x} 172V236M{x + 34} 172V236", 4)
+_adern = lambda x: line(f"M{x} 172V240M{x + 34} 172V240", 4)
 MONO = (
-    box(70, 60, 200, 112, 8) + t(170, 124, "Audio-HAT", 22) + box(130, 236, 90, 0.1, 0)
+    box(70, 60, 200, 112, 8) + t(170, 124, "Audio-HAT", 22)
     + t(120, 206, "LP", 18, "end") + t(196, 206, "LN", 18, "start") + _adern(136)
     + '<g transform="translate(62 240) scale(1.25)"><rect width="174" height="73" rx="9" fill="white"/><circle cx="49" cy="36" r="28" fill="white"/>'
     '<circle cx="49" cy="36" r="12" fill="url(#hatch)"/><circle cx="125" cy="36" r="28" fill="white"/><circle cx="125" cy="36" r="20" fill="white"/></g>'
@@ -110,8 +110,6 @@ MONO = (
     + t(470, 300, "Beide Kanäle", 22) + t(470, 328, "aus einer Box", 22)
 )
 MONO_BEFEHL = _befehl(
-    "sudo amixer -c wm8960soundcard sset 'DAC Mono Mix' Mono\n"
-    "sudo alsactl store wm8960soundcard\n"
     "sudo speaker-test -D plughw:wm8960soundcard -c 2 -t wav -l 1"
 )
 _licht = gemeinsam.LICHTAPP
@@ -224,7 +222,7 @@ SEITEN = [
             "Heißkleber auf die vier Haltepunkte geben und die Box andrücken, bis er fest ist. Kein Kleber auf die Membranen.",
             "Leicht rütteln: Nichts klappert. Das Kabel liegt frei und reicht nach oben aus der Schale heraus.",
         ],
-        hinweis="Eine Box füllt das Gitter fast aus, für die zweite ist kein Platz. Damit trotzdem nichts vom Hörspiel fehlt, stellst du den Ton später auf Mono.",
+        hinweis="Eine Box füllt das Gitter fast aus, für die zweite ist kein Platz. Vom Hörspiel fehlt trotzdem nichts: Cassetto legt den linken und den rechten Kanal von selbst zusammen.",
         bilder=film("ton", "Eine Box abschneiden, die zweite bleibt übrig.", "Die Ohren passen genau auf die Haltepunkte.", "Vier Klebepunkte, dann andrücken.", "Das Kabel schaut oben heraus."),
     ),
     alt("sd", Z),
@@ -301,14 +299,12 @@ SEITEN = [
         dazu=["Ausschalten üben: am Handy „Gerät“ öffnen und ganz unten zweimal auf „Herunterfahren“ tippen. Warten, bis „Jetzt darf der Strom weg“ erscheint, dann hinten ausstecken. Zum Weitermachen wieder einstecken."],
     ),
     neu(
-        "mono", S, "Ton auf Mono stellen", "Pflicht", MONO, werkzeug=("Terminal", "Prüfen"), teile=("03",),
+        "tonprobe", S, "Ton prüfen", "Pflicht", MONO, werkzeug=("Terminal", "Prüfen"), teile=("03",),
         punkte=[
             "Am Cassetto die Wiedergabe anhalten. Am Mac mit <code>ssh cassetto@cassetto.local</code> anmelden.",
-            "Den Block einfügen. Der erste Befehl legt beide Kanäle zusammen, der zweite merkt sich das für jeden Neustart.",
-            "Hinhören: Der dritte Befehl sagt „Front Left“ und „Front Right“. Du musst beides hören.",
-            "Herunterfahren, neu einstecken und nur den dritten Befehl wiederholen. Wieder ist beides zu hören.",
+            "Den Block einfügen. Eine Stimme sagt „Front Left“, dann „Front Right“. Du musst beides hören.",
         ],
-        hinweis="Ohne diesen Schritt spielt die Box nur den linken Kanal. Bei Hörspielen fehlen dann Stimmen und Geräusche, die rechts liegen. Kommt „Device or resource busy“, zehn Sekunden warten und den dritten Befehl wiederholen.",
+        hinweis="Die Box hängt nur an einem Kanal. Damit nichts fehlt, legt Cassetto ab Version 1.0.1 beide Kanäle von selbst zusammen. Fehlt eine der beiden Ansagen, in der Eltern-App unter „Gerät“ aktualisieren. Kommt „Device or resource busy“, zehn Sekunden warten und noch einmal versuchen.",
         befehl=MONO_BEFEHL,
     ),
     # ---------------------------------------------------------------- Prüfen
@@ -341,7 +337,7 @@ SEITEN = [
             "Kein Strom → Netzteil und Buchse in beiden Steckrichtungen prüfen. Neustart mitten im Spielen → Lötstellen und Strom messen.",
             "Display dunkel, Pi leuchtet → J1 am Display und beide Enden des Bandes prüfen.",
             "Touch fehlt → per SSH <code>systemctl status cassetto-touch-fix.service</code> prüfen und neu starten.",
-            "Kein Ton → Klemmen LP und LN prüfen, dann <code>aplay -l</code>. Dort steht <code>wm8960soundcard</code>. Stimmen fehlen → Seite „Ton auf Mono stellen“.",
+            "Kein Ton → Klemmen LP und LN prüfen, dann <code>aplay -l</code>. Dort steht <code>wm8960soundcard</code>. Stimmen fehlen → Seite „Ton prüfen“.",
             "Hitze oder Geruch → sofort ausstecken. Lötstellen, Buchse und Stecker auf Stift 2, 4 und 6 prüfen.",
         ],
         hinweis="Vor jeder Korrektur herunterfahren und ausstecken. Danach die betroffenen Prüfungen wiederholen. Keine Fehler? Weiter zur ersten Geschichte.",

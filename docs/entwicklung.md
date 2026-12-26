@@ -1316,6 +1316,7 @@ Bisher:
 | 0008 | Phase 5: Spotify Soloist – Pakete `pipewire`/`wireplumber`/`avahi-utils`, Benutzer `soloist` (Heimat `/var/lib/cassetto/soloist` gehört root, schreibbar nur `bin/data/cache/state`), PipeWire nur für ihn (root-eigen mit `ConditionUser=soloist`, Lingering, WirePlumber-Regel ohne ACP kopiert), UID-Drop-in, `soloist-key` root 600, `cassetto-soloist.{service,path}` und `cassetto-soloist-refresh.{service,timer}` verlinkt; lädt Soloist nicht und schreibt keine `cassetto.toml` (siehe [Spotify](#spotify)) |
 | 0009 | „Herunterfahren“ in der Eltern-App: `50-cassetto.rules` neu kopieren (cassetto darf zusätzlich `org.freedesktop.login1.power-off*`) |
 | 0010 | Sockellicht: `cassetto` in die Gruppe `spi`; schaltet SPI nicht ein (siehe [Sockellicht](#sockellicht)) |
+| 0011 | Mono als Standard: `cassetto-audio.sh` neu kopieren (`DAC Mono Mix` = Mono, weil nur eine Box ins Originalgehäuse passt) und sofort anwenden |
 
 Neue Units in einer späteren Release: in einer Migration nach `/opt/cassetto/current/system/` verlinken und in
 `*.wants/` eintragen (wie 0001), nicht per `systemctl enable` (der Symlink zeigt beim Ausführen noch auf die
