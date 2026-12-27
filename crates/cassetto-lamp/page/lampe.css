@@ -1,0 +1,62 @@
+/* Virtuelles Nachtlicht. Farben der Eltern-App bei Nacht. */
+:root{--bg:#130d18;--surface:#231a2b;--fg:#fff8ea;--muted:#b8a9b6;--line:#3d2f48;--accent:#ffc247;--on-accent:#2b1140;--off:#33283d;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);min-height:100vh}
+.room{position:sticky;top:0;height:100vh;overflow:hidden;background:#0b0710}
+.room canvas{width:100%;height:100%;display:block}
+.says{position:absolute;left:24px;right:24px;bottom:20px;margin:0;text-shadow:0 1px 8px #000}
+.says b{display:block;font-size:22px;line-height:1.25;font-weight:650}
+.says span{color:#e8dccf;font-variant-numeric:tabular-nums}
+.side{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+h2{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+p{margin:0 0 8px}
+.big{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2;margin-bottom:12px}
+.note,small{color:var(--muted);font-size:13px}
+.note{margin:10px 0 0}
+small{display:block}
+a{color:var(--accent)}
+.back{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
+.back p{font-size:14px}
+#qr{width:132px;height:132px;background:#fff;border-radius:8px}
+.big.code{letter-spacing:.2em;margin:0}
+.back .code{font:600 17px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.03em;white-space:nowrap}
+button,input{font:inherit;color:inherit}
+.btn{min-height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;align-items:center}
+form{display:flex;gap:8px;align-items:center;margin:0}
+input[type=time]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.seg{display:flex;padding:3px;gap:3px;border-radius:12px;background:var(--bg)}
+.seg button{flex:1;min-height:34px;padding:4px 6px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:13px;line-height:1.2;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.switch,.field{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.switch:first-of-type{border-top:0;padding-top:0}
+.field{flex-wrap:wrap;margin-bottom:8px}
+.field .seg{flex:1 1 230px}
+.switch input{appearance:none;flex:none;width:46px;height:28px;margin:0;border-radius:14px;background:var(--off);position:relative;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:#2f9e5b}
+.switch input:checked::after{transform:translateX(18px)}
+.plan{position:relative;height:34px;border-radius:9px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--bg) 0 5px,var(--off) 5px 6px)}
+#bar i{position:absolute;top:0;bottom:0;background:var(--off);font:600 12px/34px system-ui;font-style:normal;padding-left:7px;overflow:hidden;white-space:nowrap;color:#fff;border-left:1px solid var(--bg)}
+#bar .rot{background:#a81616}
+#bar .dunkel{background:#0b0710}
+#bar .uebergang{background:linear-gradient(90deg,#a81616,#1b7f45)}
+#bar .gruen{background:#1b7f45}
+#bar .eigen{color:#1d1026}
+#mark{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #000}
+.ticks{position:relative;height:18px;margin-top:3px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+#log{list-style:none;margin:0;padding:0;font-size:13px;max-height:240px;overflow:auto}
+#log li{display:flex;gap:10px;padding:2px 0}
+#log time{flex:none;width:72px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .room{height:min(74vw,52vh)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -7,7 +7,8 @@
 //! Vorabend beginnen bzw. nach Mitternacht enden):
 //!
 //! - vor `W`: **Rot** („Zu früh“), bei Vorlauf 0 gar nicht
-//! - `W` bis `W + 5 min`: **Übergang** (0..1, weich zu „Aufstehen“)
+//! - `W` bis `W + 5 min`: **Übergang** (0..1, weich zu „Aufstehen“), höchstens
+//!   die halbe Grün-Dauer ([`fade_secs`])
 //! - danach bis `W + Grün-Dauer`: **Grün** („Aufstehen“)
 //!
 //! „Heute aus“ (`wake_skip`) nennt das Datum eines Morgens: Dessen Fenster
@@ -23,6 +24,7 @@
 //! Echtzeituhr: Licht gibt es nur, wenn die Zeit synchronisiert ist
 //! ([`time_synced`]). Für Tests lässt sich die Uhr verstellen
 //! (`CASSETTO_FAKE_CLOCK`, `CASSETTO_FAKE_CLOCK_SPEED`, nur mit Env aktiv).
+//! Weltzeit braucht nur das Nachtlicht ([`to_unix`], siehe [`crate::lamp`]).
 
 use std::fmt;
 use std::path::PathBuf;
@@ -33,6 +35,13 @@ use crate::settings::WakeSettings;
 
 /// Dauer des Übergangs „Zu früh“ → „Aufstehen“ ab der Aufstehzeit
 pub const FADE_SECS: u32 = 5 * 60;
+
+/// Dauer des Übergangs: nie mehr als die halbe Grün-Dauer, sonst würde es bei
+/// einer sehr kurzen nie ganz grün.
+pub fn fade_secs(green_minutes: u32) -> u32 {
+    FADE_SECS.min(green_minutes * 60 / 2)
+}
+
 /// „Jetzt starten“ frühestens so lange vor der Aufstehzeit (Minuten): Rot
 /// ab 17:00 für 07:00. Mittags gestartet sperrte es sonst bis zum nächsten
 /// Morgen.
@@ -232,7 +241,7 @@ impl WakeState {
 
 /// Fenster eines Morgens in Sekunden relativ zu dessen Mitternacht:
 /// Beginn Rot, Aufstehzeit, Ende Grün.
-fn window(s: &WakeSettings, morning: Date) -> (i64, i64, i64) {
+pub(crate) fn window(s: &WakeSettings, morning: Date) -> (i64, i64, i64) {
     let wake = if morning.is_weekend() {
         s.weekend_time
     } else {
@@ -386,12 +395,13 @@ pub fn wake_now(now: &LocalTime, s: &WakeSettings) -> WakeNow {
             continue;
         }
         let skipped = s.skip == Some(d);
+        let fade = fade_secs(((end - wake) / 60) as u32) as i64;
         let state = if skipped {
             WakeState::Off
         } else if t < wake {
             WakeState::Red
-        } else if t - wake < FADE_SECS as i64 {
-            WakeState::Fade((t - wake) as f32 / FADE_SECS as f32)
+        } else if t - wake < fade {
+            WakeState::Fade((t - wake) as f32 / fade as f32)
         } else {
             WakeState::Green
         };
@@ -501,8 +511,55 @@ pub fn local_at(unix: i64) -> Option<LocalTime> {
     Some(LocalTime::new(date, secs))
 }
 
-/// Test-Uhr: Startzeit, Beginn (monoton), Faktor.
-type TestClock = (LocalTime, Instant, f64);
+/// Zeitzone: lokale Wandzeit zu einer Unix-Zeit ([`local_at`], Tests: eine feste)
+pub type Zone<'a> = &'a dyn Fn(i64) -> Option<LocalTime>;
+
+/// Welche von zwei gleichen Uhrzeiten, wenn im Herbst eine Stunde doppelt kommt
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Twice {
+    First,
+    Second,
+}
+
+/// Unix-Zeit einer lokalen Wandzeit. Fehlt sie im Frühjahr, zählt der erste
+/// Moment danach.
+pub fn to_unix(zone: Zone, t: LocalTime, twice: Twice) -> Option<i64> {
+    // Wandzeit gezählt, als gäbe es keine Zeitzone; der Abstand zur Weltzeit
+    // davor und danach ist nur an den beiden Umstellungen verschieden
+    let wall = |t: LocalTime| t.date.days() * DAY + t.secs as i64;
+    let offset = |u: i64| zone(u).map(|l| wall(l) - u);
+    let want = wall(t);
+    let (before, after) = (offset(want - DAY)?, offset(want + DAY)?);
+    let (a, b) = (want - before, want - after);
+    let hits = |u: i64| offset(u) == Some(want - u);
+    Some(match (hits(a), hits(b)) {
+        (true, true) if twice == Twice::First => a.min(b),
+        (true, true) => a.max(b),
+        (true, false) => a,
+        (false, true) => b,
+        (false, false) => {
+            // gibt es nicht: Moment der Umstellung suchen
+            let (mut lo, mut hi) = (a.min(b), a.max(b));
+            while hi - lo > 1 {
+                let mid = lo + (hi - lo) / 2;
+                if offset(mid)? == before {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            hi
+        }
+    })
+}
+
+/// Test-Uhr: Startzeit (Unix), Beginn (monoton), Faktor.
+type TestClock = (f64, Instant, f64);
+
+/// Test-Uhr in Weltzeit: So kommt auch im Zeitraffer die Zeitumstellung.
+fn test_start(at: LocalTime) -> f64 {
+    to_unix(&local_at, at, Twice::First).unwrap_or_default() as f64
+}
 
 /// Test-Uhr: `CASSETTO_FAKE_CLOCK="2026-12-05T04:29:30"` (lokale Startzeit),
 /// `CASSETTO_FAKE_CLOCK_SPEED=<faktor>` (Standard 1); Test-Abläufe stellen sie
@@ -522,7 +579,7 @@ fn test_clock() -> &'static std::sync::Mutex<Option<TestClock>> {
                 .filter(|v| v.is_finite() && *v > 0.0)
                 .unwrap_or(1.0);
             log::warn!("Test-Uhr aktiv: Start {start}, Faktor {speed}");
-            Some((start, Instant::now(), speed))
+            Some((test_start(start), Instant::now(), speed))
         })();
         std::sync::Mutex::new(from_env)
     })
@@ -532,19 +589,22 @@ fn test_clock() -> &'static std::sync::Mutex<Option<TestClock>> {
 /// gilt `at`, weiter mit Faktor `speed`.
 pub fn set_test_clock(at: LocalTime, speed: f64) {
     log::warn!("Test-Uhr gestellt: {at} (Faktor {speed})");
-    *test_clock().lock().unwrap_or_else(|e| e.into_inner()) = Some((at, Instant::now(), speed));
+    *test_clock().lock().unwrap_or_else(|e| e.into_inner()) =
+        Some((test_start(at), Instant::now(), speed));
+}
+
+/// Jetzt in Weltzeit (oder Test-Uhr), Unix-Sekunden mit Bruchteilen.
+pub fn now_unix() -> Option<f64> {
+    if let Some((start, t0, speed)) = *test_clock().lock().unwrap_or_else(|e| e.into_inner()) {
+        return Some(start + t0.elapsed().as_secs_f64() * speed);
+    }
+    let d = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    d.ok().map(|d| d.as_secs_f64())
 }
 
 /// Jetzt in lokaler Wandzeit (oder Test-Uhr).
 pub fn now_local() -> Option<LocalTime> {
-    if let Some((start, t0, speed)) = *test_clock().lock().unwrap_or_else(|e| e.into_inner()) {
-        return Some(start.add_secs((t0.elapsed().as_secs_f64() * speed) as i64));
-    }
-    let unix = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .ok()?
-        .as_secs() as i64;
-    local_at(unix)
+    local_at(now_unix()? as i64)
 }
 
 /// Datei, deren Dasein „Zeit synchronisiert“ heißt: `CASSETTO_TIMESYNC_FILE`,
@@ -566,6 +626,33 @@ pub fn time_synced() -> bool {
 /// Jetzt, aber nur mit sicherer Uhrzeit.
 pub fn now_if_synced() -> Option<LocalTime> {
     if time_synced() { now_local() } else { None }
+}
+
+/// Zeitzonen für Tests, unabhängig vom Rechner
+#[cfg(test)]
+pub(crate) mod zones {
+    use super::*;
+
+    /// Letzter Sonntag eines Monats mit 31 Tagen, 01:00 Weltzeit
+    fn change(y: i32, m: u32) -> i64 {
+        let last = Date::new(y, m, 31).unwrap();
+        last.add_days(-((last.weekday() as i64 + 1) % 7)).days() * DAY + 3600
+    }
+
+    /// Europe/Berlin nach der heutigen Regel
+    pub fn berlin(unix: i64) -> Option<LocalTime> {
+        let y = Date::from_days(unix.div_euclid(DAY)).y;
+        let summer = (change(y, 3)..change(y, 10)).contains(&unix);
+        let local = unix + if summer { 7200 } else { 3600 };
+        Some(LocalTime::new(
+            Date::from_days(local.div_euclid(DAY)),
+            local.rem_euclid(DAY) as u32,
+        ))
+    }
+
+    pub fn at(s: &str, twice: Twice) -> i64 {
+        to_unix(&berlin, LocalTime::parse(s).unwrap(), twice).unwrap()
+    }
 }
 
 #[cfg(test)]
@@ -878,7 +965,9 @@ mod tests {
             "Rot höchstens 3 h"
         );
         assert_eq!(state(&s, "2026-12-07T20:59"), WakeState::Red);
-        assert_eq!(state(&s, "2026-12-07T23:59:30"), WakeState::Fade(0.1));
+        // Übergang höchstens die halbe Grün-Dauer
+        assert_eq!(state(&s, "2026-12-07T23:59:15"), WakeState::Fade(0.5));
+        assert_eq!(state(&s, "2026-12-07T23:59:30"), WakeState::Green);
         assert_eq!(
             state(&s, "2026-12-08T00:00:30"),
             WakeState::Off,
@@ -1122,5 +1211,55 @@ mod tests {
         assert!(t.date.y == 1970 || t.date.y == 1969, "{t}");
         let now = now_local().unwrap();
         assert!(now.date.y >= 2024, "{now}");
+    }
+
+    #[test]
+    fn a_very_short_green_still_gets_green() {
+        assert_eq!((fade_secs(1), fade_secs(9)), (30, 270));
+        assert_eq!((fade_secs(10), fade_secs(120)), (300, 300));
+        let s = WakeSettings {
+            green_minutes: 2,
+            ..on()
+        };
+        assert_eq!(state(&s, "2026-12-07T07:00:30"), WakeState::Fade(0.5));
+        assert_eq!(state(&s, "2026-12-07T07:01:00"), WakeState::Green);
+        assert_eq!(state(&s, "2026-12-07T07:02:00"), WakeState::Off);
+    }
+
+    #[test]
+    fn wall_time_to_world_time_across_both_changes() {
+        use super::zones::{at, berlin};
+        let show = |u: i64| berlin(u).unwrap().to_string();
+        // Winter +1, Sommer +2
+        let w = at("2026-12-27T07:00", Twice::First);
+        assert_eq!(w % DAY, 6 * 3600);
+        assert_eq!(at("2026-07-01T07:00", Twice::Second) % DAY, 5 * 3600);
+        // 28.03.2027: 02:00 springt auf 03:00, alles dazwischen gilt ab 03:00
+        for t in ["02:00", "02:30", "02:59:59", "03:00"] {
+            let u = at(&format!("2027-03-28T{t}"), Twice::First);
+            assert_eq!(show(u), "2027-03-28 03:00:00", "{t}");
+            assert_eq!(show(u - 1), "2027-03-28 01:59:59");
+        }
+        // 31.10.2027: 02:00 bis 03:00 gibt es zweimal
+        let (a, b) = (
+            at("2027-10-31T02:30", Twice::First),
+            at("2027-10-31T02:30", Twice::Second),
+        );
+        assert_eq!((b - a, show(a)), (3600, show(b)));
+        for t in ["01:59:59", "03:00"] {
+            let t = format!("2027-10-31T{t}");
+            assert_eq!(at(&t, Twice::First), at(&t, Twice::Second), "{t}");
+        }
+        // hin und zurück an jeder halben Stunde des Jahres
+        let start = at("2027-01-01T00:00", Twice::First);
+        for i in 0..366 * 48 {
+            let u = start + i * 1800;
+            let l = berlin(u).unwrap();
+            let back = [Twice::First, Twice::Second].map(|w| to_unix(&berlin, l, w).unwrap());
+            assert!(back.contains(&u), "{l}");
+        }
+        // Zeitzone des Rechners
+        let l = local_at(1_800_000_000).unwrap();
+        assert_eq!(to_unix(&local_at, l, Twice::First), Some(1_800_000_000));
     }
 }

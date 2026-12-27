@@ -37,7 +37,7 @@ function bindA2hs() {
 }
 $('#a2hs-pair').hidden = !iosBrowser;
 // figView: Unterseite im Tab „Figuren“ (`sleep` = Einschlafhörbücher)
-const st = { tab: 'figs', figView: null, lib: null, sleep: null, source: { kind: 'spotify', label: 'Spotify' }, searchSeq: 0, updatePoll: null, sheetSeq: 0 };
+const st = { tab: 'figs', figView: null, lib: null, sleep: null, source: { kind: 'spotify', label: 'Spotify' }, searchSeq: 0, updatePoll: null, sheetSeq: 0, lampEdits: 0 };
 
 // ---------------------------------------------------------------- Netz
 
@@ -131,6 +131,7 @@ function setTab(t) {
   st.figView = null;
   clearTimeout(st.sleepT);
   clearTimeout(st.wakeT);
+  clearTimeout(st.lampT);
   clearInterval(st.wakeMin);
   $$('[data-pt]').forEach((b) => b.classList.toggle('on', b.dataset.pt === t));
   ['pair', 'figs', 'search', 'dev'].forEach((x) => ($('#p-' + x).hidden = x !== t));
@@ -1255,12 +1256,12 @@ function spotifyCard(sp) {
 
 async function loadDevice() {
   const box = $('#p-dev');
-  let u, s, dv, sys, sp, sl;
+  let u, s, dv, sys, sp, sl, la;
   clearTimeout(st.wakeT);
   // ältere Version ohne /api/system bzw. /api/spotify: Karte einfach weglassen
   const optional = (path) => api('GET', path).catch((e) => (e.status === 401 ? Promise.reject(e) : null));
   try {
-    [u, s, dv, sys, sp, sl] = await Promise.all([
+    [u, s, dv, sys, sp, sl, la] = await Promise.all([
       api('GET', '/api/update'),
       api('GET', '/api/settings'),
       api('GET', '/api/devices'),
@@ -1268,6 +1269,8 @@ async function loadDevice() {
       optional('/api/spotify'),
       // Einschlafhörbücher für „Heute Abend“ (ältere Version: ohne)
       optional('/api/sleep'),
+      // Nachtlichter (404: ausgeschaltet oder ältere Version)
+      api('GET', '/api/lamps').catch((e) => (e.status === 401 ? Promise.reject(e) : { missing: e })),
     ]);
   } catch (e) {
     if (e.status !== 401) box.innerHTML = `<p class="err">${esc(e.message)}</p>`;
@@ -1313,6 +1316,7 @@ async function loadDevice() {
     ${wakeCard(s)}
     <div class="card night-card" id="night-card" hidden></div>
     ${lightCard(s.light)}
+    ${la.missing ? '' : '<div id="lamps"></div>'}
     <div class="card" id="vol-card">
       <h4>Lautstärke-Stufen</h4>
       ${lv
@@ -1383,6 +1387,18 @@ async function loadDevice() {
   );
   bindWake(box, s, sl ? sl.items : null);
   bindLight(box, s.light);
+  st.lamps = null;
+  if (!la.missing) {
+    showLamps(la);
+    clearTimeout(st.lampT);
+    st.lampT = setTimeout(loadLamps, LAMP_EVERY_MS);
+  }
+  if (st.lampCode) {
+    if (!la.missing) openLampAdd(st.lampCode);
+    else toast(la.missing.status === 404 ? 'Dieser Cassetto kennt noch kein Nachtlicht' : la.missing.message);
+    // bei einem Verbindungsfehler bis zum nächsten Laden behalten
+    if (!la.missing || la.missing.status === 404) st.lampCode = null;
+  }
   $$('[data-dev]', box).forEach((b) =>
     b.addEventListener('click', async () => {
       const self = b.dataset.self === '1';
@@ -1802,7 +1818,7 @@ function bindWake(box, s, items) {
   });
 }
 
-// ---------- Sockellicht ----------
+// ---------- Licht einstellen (Sockellicht und Nachtlicht) ----------
 
 const LIGHT_EFFECTS = [
   ['ruhig', 'Ruhig'],
@@ -1820,33 +1836,175 @@ const LIGHT_COLORS = [
   ['#0000ff', 'Blau'],
   ['#ba00ff', 'Violett'],
 ];
+// ohne Rot und Grün: Die gehören am Nachtlicht dem Aufstehen
+const LAMP_COLORS = [
+  ['#ffac5a', 'Warmweiß'],
+  ['#ff7b00', 'Orange'],
+  ['#ff5a8a', 'Rosa'],
+  ['#ba00ff', 'Violett'],
+  ['#0000ff', 'Blau'],
+];
+
+const lightSeg = (name, items) =>
+  `<div class="seg" data-lset="${name}">${items.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
+
+const press = (b, on) => {
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on);
+};
+
+function lookHtml(colors, o) {
+  const range = (key, label, [min, max]) =>
+    `<label class="slider wide-label"><span>${label}</span><input type="range" data-look="${key}" min="${min}" max="${max}"><output></output></label>`;
+  return `${lightSeg('effect', LIGHT_EFFECTS)}
+        <div class="swatches" role="group" aria-label="Farbe">
+          ${colors.map(([c, n]) => `<button type="button" class="swatch" data-c="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('')}
+          <label class="swatch free" title="Eigene Farbe"><input type="color" aria-label="Eigene Farbe"></label>
+        </div>
+        <p class="look-many">Mehrere Farben antippen, das Licht wechselt der Reihe nach.</p>
+        <button class="linkbtn look-free-off" type="button">Eigene Farbe entfernen</button>
+        ${range('level', 'Helligkeit', o.level_range)}
+        ${range('seconds', 'Durchgang', o.seconds_range)}`;
+}
+
+// `get`: aktueller Stand, `save(patch, warten)`. Zurück kommt die Funktion, die
+// den Stand zeigt.
+function bindLook(el, colors, max, get, save) {
+  const free = $('.free input', el);
+  const known = (c) => colors.some(([k]) => k === c);
+  const many = () => get().effect === 'wechsel';
+  const ownColor = () => get().colors.find((c) => !known(c));
+  // Farbe an- oder abwählen; beim Farbwechsel mehrere, mindestens eine bleibt
+  const pick = (c) => {
+    if (!many()) return save({ colors: [c] });
+    const cur = get().colors;
+    const list = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
+    if (!list.length) return;
+    if (list.length > max) return toast(`Höchstens ${max} Farben`);
+    save({ colors: list });
+  };
+  // eine neue eigene Farbe ersetzt die vorige eigene
+  const pickFree = (c) => {
+    const old = ownColor();
+    if (!many() || (!old && !get().colors.includes(c))) return pick(c);
+    if (old) save({ colors: [...new Set(get().colors.map((x) => (x === old ? c : x)))] });
+  };
+  $('[data-lset="effect"]', el).addEventListener('click', (e) => {
+    const effect = e.target.closest('[data-v]')?.dataset.v;
+    if (!effect) return;
+    const patch = { effect };
+    // ein Wechsel braucht zwei Farben
+    if (effect === 'wechsel' && get().colors.length < 2) {
+      const [c] = get().colors;
+      patch.colors = [c, colors.map(([k]) => k).find((k) => k !== c)];
+    }
+    save(patch);
+  });
+  $('.swatches', el).addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-c]');
+    if (b) pick(b.dataset.c);
+  });
+  free.addEventListener('change', () => pickFree(free.value));
+  $('.look-free-off', el).addEventListener('click', () => {
+    pick(ownColor());
+    // sonst meldet der Farbwähler dieselbe Farbe nicht noch einmal
+    free.value = '#808080';
+  });
+  $$('[data-look]', el).forEach((inp) => inp.addEventListener('input', () => save({ [inp.dataset.look]: +inp.value }, 250)));
+  return () => {
+    const cur = get();
+    $$('[data-lset="effect"] button', el).forEach((b) => press(b, b.dataset.v === cur.effect));
+    const sel = many() ? cur.colors : cur.colors.slice(0, 1);
+    $$('button.swatch', el).forEach((b) => press(b, sel.includes(b.dataset.c)));
+    const own = sel.find((c) => !known(c));
+    $('.free', el).classList.toggle('on', !!own);
+    $('.free', el).style.setProperty('--c', own || 'transparent');
+    // nicht unter dem offenen Farbwähler ändern
+    if (own && document.activeElement !== free) free.value = own;
+    $('.swatches', el).hidden = cur.effect === 'regenbogen';
+    $('.look-many', el).hidden = !many();
+    $('.look-free-off', el).hidden = !(many() && own && sel.length > 1);
+    $$('[data-look]', el).forEach((inp) => {
+      const key = inp.dataset.look;
+      // nicht unter dem Finger verschieben
+      if (document.activeElement !== inp) inp.value = cur[key];
+      inp.nextElementSibling.textContent = `${cur[key]} ${key === 'level' ? '%' : 's'}`;
+    });
+    $('[data-look="seconds"]', el).parentElement.hidden = cur.effect === 'ruhig';
+  };
+}
+
+// Änderungen sofort zeigen, dann speichern (`wait`: Schieber sammeln). Es gehen nur
+// die geänderten Felder hinaus: Ein zweites Handy oder das Rot kann das Licht
+// inzwischen geändert haben. Anfragen laufen nacheinander, nur die Antwort nach
+// der letzten Änderung zählt. `saved`: jede Antwort, auch eine schon überholte.
+function lightSaver({ show, apply, put, saved, done, failed }) {
+  let open = {};
+  let chain = Promise.resolve();
+  let seq = 0;
+  let busy = 0;
+  let timer;
+  const run = (job) => {
+    const my = seq;
+    busy++;
+    chain = chain.then(async () => {
+      try {
+        const r = await job();
+        saved?.(r);
+        if (my === seq) done(r);
+      } catch (err) {
+        toast(err.message);
+        if (my === seq) failed(err);
+      }
+      busy--;
+    });
+  };
+  const send = () => {
+    clearTimeout(timer);
+    if (!Object.keys(open).length) return;
+    const patch = open;
+    open = {};
+    run(() => put(patch));
+  };
+  return {
+    send,
+    save(patch, wait = 0) {
+      apply(patch);
+      open = { ...open, ...patch };
+      seq++;
+      show();
+      clearTimeout(timer);
+      if (wait) timer = setTimeout(send, wait);
+      else send();
+    },
+    // eigener Auftrag in derselben Reihe
+    then(job) {
+      send();
+      seq++;
+      run(job);
+    },
+    idle: () => chain,
+    // nichts offen und nichts unterwegs?
+    calm: () => !busy && !Object.keys(open).length,
+  };
+}
+
+// ---------- Sockellicht ----------
 
 // `null`: kein Lichtstreifen eingebaut, `undefined`: ältere Version
 function lightCard(l) {
   if (!l) return '';
-  const seg = (name, items) =>
-    `<div class="seg" data-lset="${name}">${items.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
-  const range = (id, label, [min, max]) =>
-    `<label class="slider" for="${id}"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}"><output></output></label>`;
   return `<div class="card" id="light-card">
       <h4>Sockellicht</h4>
       <p id="light-problem"><b class="bad"></b></p>
       <label class="toggle" for="light-auto">Leuchtet von selbst<input type="checkbox" id="light-auto"></label>
       <div class="wake-body" id="light-auto-body">
-        ${seg('auto_level', [[0, 'Dunkel'], [1, 'Mittel'], [2, 'Hell']])}
+        ${lightSeg('auto_level', [[0, 'Dunkel'], [1, 'Mittel'], [2, 'Hell']])}
         <p>Beim Einschlafhörbuch orange, danach dunkel. Zum Aufstehlicht rot und grün.</p>
       </div>
       <label class="toggle" for="light-on">Eigenes Licht<input type="checkbox" id="light-on"></label>
       <div class="wake-body" id="light-own">
-        ${seg('effect', LIGHT_EFFECTS)}
-        <div class="swatches" id="light-colors" role="group" aria-label="Farbe">
-          ${LIGHT_COLORS.map(([c, n]) => `<button type="button" class="swatch" data-c="${c}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('')}
-          <label class="swatch free" id="light-free" title="Eigene Farbe"><input type="color" aria-label="Eigene Farbe"></label>
-        </div>
-        <p id="light-many">Mehrere Farben antippen, das Licht wechselt der Reihe nach.</p>
-        <button class="linkbtn" type="button" id="light-free-off">Eigene Farbe entfernen</button>
-        ${range('light-level', 'Helligkeit', l.level_range)}
-        ${range('light-seconds', 'Durchgang', l.seconds_range)}
+        ${lookHtml(LIGHT_COLORS, l)}
         <p id="light-off-when"></p>
       </div>
     </div>`;
@@ -1856,17 +2014,7 @@ function bindLight(box, first) {
   const card = $('#light-card', box);
   if (!card) return;
   let cur = first;
-  // noch nicht gesendete Änderungen; nur diese Felder gehen an den Cassetto (ein
-  // zweites Handy oder das Rot kann das Licht inzwischen ausgeschaltet haben)
-  let open = {};
-  // Anfragen nacheinander; nur die Antwort nach der letzten Änderung zählt
-  let chain = Promise.resolve();
-  let seq = 0;
-  let timer;
-  const free = $('#light-free input', card);
-  const known = (c) => LIGHT_COLORS.some(([k]) => k === c);
-  const many = () => cur.effect === 'wechsel';
-  const ownColor = () => cur.colors.find((c) => !known(c));
+  let showLook;
   const show = () => {
     // soll nichts leuchten, stört auch nichts
     $('#light-problem', card).hidden = !cur.problem || !(cur.auto || cur.on);
@@ -1875,105 +2023,329 @@ function bindLight(box, first) {
     $('#light-auto-body', card).hidden = !cur.auto;
     $('#light-on', card).checked = cur.on;
     $('#light-own', card).hidden = !cur.on;
-    const press = (b, on) => {
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on);
-    };
-    $$('[data-lset] button', card).forEach((b) => press(b, b.dataset.v === String(cur[b.parentElement.dataset.lset])));
-    const sel = many() ? cur.colors : cur.colors.slice(0, 1);
-    $$('button.swatch', card).forEach((b) => press(b, sel.includes(b.dataset.c)));
-    const own = sel.find((c) => !known(c));
-    $('#light-free', card).classList.toggle('on', !!own);
-    $('#light-free', card).style.setProperty('--c', own || 'transparent');
-    if (own) free.value = own;
-    $('#light-colors', card).hidden = cur.effect === 'regenbogen';
-    $('#light-many', card).hidden = !many();
-    $('#light-free-off', card).hidden = !(many() && own && sel.length > 1);
-    for (const [id, key, unit] of [['#light-level', 'level', '%'], ['#light-seconds', 'seconds', 's']]) {
-      const inp = $(id, card);
-      // nicht unter dem Finger verschieben
-      if (document.activeElement !== inp) inp.value = cur[key];
-      inp.nextElementSibling.textContent = `${cur[key]} ${unit}`;
-    }
-    $('#light-seconds', card).parentElement.hidden = cur.effect === 'ruhig';
+    $$('[data-lset="auto_level"] button', card).forEach((b) => press(b, +b.dataset.v === cur.auto_level));
+    showLook();
     $('#light-off-when', card).textContent = cur.auto
       ? 'Rot und Grün vom Aufstehlicht gehen vor. Beim Rot und beim Ausschalten des Cassetto geht das eigene Licht aus.'
       : 'Geht beim Ausschalten des Cassetto aus.';
   };
-  const send = () => {
-    clearTimeout(timer);
-    if (!Object.keys(open).length) return;
-    const light = open;
-    open = {};
-    const my = seq;
-    chain = chain.then(async () => {
-      try {
-        const r = await api('PUT', '/api/settings', { light });
-        if (my !== seq || !r.light) return;
-        cur = r.light;
-        if (card.isConnected) show();
-      } catch (err) {
-        toast(err.message);
-        if (my === seq && card.isConnected) loadDevice();
-      }
-    });
-  };
-  // sofort zeigen, dann speichern (`wait`: Schieber sammeln)
-  const save = (patch, wait = 0) => {
-    cur = { ...cur, ...patch };
-    open = { ...open, ...patch };
-    seq++;
-    show();
-    clearTimeout(timer);
-    if (wait) timer = setTimeout(send, wait);
-    else send();
-  };
-  st.lightIdle = () => chain;
-  st.flushLight = send;
-  // Farbe an- oder abwählen; beim Farbwechsel mehrere, mindestens eine bleibt
-  const pick = (c) => {
-    if (!many()) return save({ colors: [c] });
-    const list = cur.colors.includes(c) ? cur.colors.filter((x) => x !== c) : [...cur.colors, c];
-    if (!list.length) return;
-    if (list.length > cur.colors_max) return toast(`Höchstens ${cur.colors_max} Farben`);
-    save({ colors: list });
-  };
-  // eine neue eigene Farbe ersetzt die vorige eigene
-  const pickFree = (c) => {
-    const old = ownColor();
-    if (!many() || (!old && !cur.colors.includes(c))) return pick(c);
-    if (old) save({ colors: [...new Set(cur.colors.map((x) => (x === old ? c : x)))] });
-  };
-  const onSeg = (name, fn) =>
-    $(`[data-lset="${name}"]`, card).addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]');
-      if (b) fn(b.dataset.v);
-    });
-  $('#light-auto', card).addEventListener('change', (e) => save({ auto: e.target.checked }));
-  $('#light-on', card).addEventListener('change', (e) => save({ on: e.target.checked }));
-  onSeg('auto_level', (v) => save({ auto_level: +v }));
-  onSeg('effect', (effect) => {
-    const patch = { effect };
-    // ein Wechsel braucht zwei Farben
-    if (effect === 'wechsel' && cur.colors.length < 2) {
-      const [c] = cur.colors;
-      patch.colors = [c, LIGHT_COLORS.map(([k]) => k).find((k) => k !== c)];
-    }
-    save(patch);
+  const saver = lightSaver({
+    show,
+    apply: (patch) => (cur = { ...cur, ...patch }),
+    put: (light) => api('PUT', '/api/settings', { light }),
+    done: (r) => {
+      if (!r.light) return;
+      cur = r.light;
+      if (card.isConnected) show();
+    },
+    failed: () => card.isConnected && loadDevice(),
   });
-  $('#light-colors', card).addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-c]');
-    if (b) pick(b.dataset.c);
+  st.lightIdle = saver.idle;
+  st.flushLight = saver.send;
+  showLook = bindLook($('#light-own', card), LIGHT_COLORS, cur.colors_max, () => cur, saver.save);
+  $('#light-auto', card).addEventListener('change', (e) => saver.save({ auto: e.target.checked }));
+  $('#light-on', card).addEventListener('change', (e) => saver.save({ on: e.target.checked }));
+  $('[data-lset="auto_level"]', card).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (b) saver.save({ auto_level: +b.dataset.v });
   });
-  free.addEventListener('change', () => pickFree(free.value));
-  $('#light-free-off', card).addEventListener('click', () => {
-    pick(ownColor());
-    // sonst meldet der Farbwähler dieselbe Farbe nicht noch einmal
-    free.value = '#808080';
-  });
-  $('#light-level', card).addEventListener('input', (e) => save({ level: +e.target.value }, 250));
-  $('#light-seconds', card).addEventListener('input', (e) => save({ seconds: +e.target.value }, 250));
   show();
+}
+
+// ---------- Nachtlicht ----------
+
+const LAMP_EVERY_MS = 3000;
+const LAMP_HELP_MS = 45000;
+
+function lampCard(l, o) {
+  const time = (key, label, small) =>
+    `<label class="timerow"><span>${label}<small>${small}</small></span><input type="time" data-ltime="${key}" required></label>`;
+  return `<div class="card lamp-card" data-lamp="${l.id}">
+      <h4></h4>
+      <div class="lamp-now"><i class="bulb" aria-hidden="true"></i><div role="status"><b></b><span></span></div></div>
+      <p class="lamp-problem"><b class="bad"></b></p>
+      <button class="pbtn ghost block lamp-switch" type="button"></button>
+      <label class="toggle">Folgt dem Aufstehlicht<input type="checkbox" data-lkey="follow"></label>
+      <div class="wake-body" data-if="follow">
+        <p class="lamp-wake">Das Aufstehlicht ist aus. Rot und Grün kommen erst, wenn du es oben einschaltest.</p>
+        ${time('night', 'Nacht ab', 'bis zum Aufstehen')}
+        <label class="toggle">Rot in der Nacht<input type="checkbox" data-lkey="red"></label>
+        <p class="lamp-dark">Grün kommt morgens trotzdem.</p>
+      </div>
+      <label class="toggle">Eigenes Licht<input type="checkbox" data-lkey="own"></label>
+      <div class="wake-body" data-if="own">
+        ${time('own_from', 'Leuchtet ab', 'bis die Nacht beginnt')}
+        ${time('own_until', 'Leuchtet bis', '')}
+        <p class="lamp-never">Um diese Zeit ist schon Nacht, das eigene Licht bleibt aus. Wähle eine frühere Uhrzeit.</p>
+        ${lookHtml(LAMP_COLORS, o)}
+      </div>
+      <button class="linkbtn lamp-edit" type="button">Name ändern oder entfernen</button>
+    </div>`;
+}
+
+// Farbe der Lampe jetzt
+function bulbColor(l) {
+  if (l.now === 'rot') return '#e02020';
+  if (l.now === 'gruen' || l.now === 'uebergang') return '#22b14c';
+  if (l.now !== 'eigen') return '';
+  if (l.effect === 'regenbogen') return 'conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)';
+  return l.effect === 'wechsel' ? `linear-gradient(120deg,${l.colors.join()})` : l.colors[0];
+}
+
+// Zählt jede Änderung mit: Eine ältere Abfrage zeigt sonst kurz den Stand davor.
+async function changeLamp(...args) {
+  st.lampEdits++;
+  try {
+    return await api(...args);
+  } finally {
+    st.lampEdits++;
+  }
+}
+
+function bindLamp(card, o, first) {
+  let cur = first;
+  // zuletzt vom Cassetto gehört; gilt wieder, wenn Speichern scheitert
+  let safe = first;
+  let trouble = '';
+  let showLook;
+  // nur Änderungen: Vorleseprogramme lesen die Zeile sonst dauernd neu
+  const text = (sel, t) => $(sel, card).textContent !== t && ($(sel, card).textContent = t);
+  const show = () => {
+    $('h4', card).textContent = cur.name === 'Nachtlicht' ? cur.name : `Nachtlicht „${cur.name}“`;
+    const head = { wartet: 'Noch nicht verbunden', getrennt: 'Nicht erreichbar' }[cur.state] || (cur.problem ? 'Aus wegen einer Störung' : '');
+    $('.bulb', card).style.background = head || trouble ? '' : bulbColor(cur);
+    text('.lamp-now b', head || cur.now_text);
+    text('.lamp-now span', trouble || cur.sync_text);
+    $('.lamp-problem', card).hidden = !cur.problem;
+    $('.lamp-problem b', card).textContent = cur.problem || '';
+    const sw = $('.lamp-switch', card);
+    sw.hidden = cur.state === 'wartet' || !!cur.problem;
+    sw.disabled = cur.switch === null;
+    sw.textContent = cur.switch_label;
+    $$('[data-lkey]', card).forEach((x) => (x.checked = cur[x.dataset.lkey]));
+    $$('[data-if]', card).forEach((x) => (x.hidden = !cur[x.dataset.if]));
+    $$('[data-ltime]', card).forEach((x) => document.activeElement !== x && (x.value = cur[x.dataset.ltime]));
+    $('.lamp-wake', card).hidden = cur.wake_enabled;
+    $('.lamp-dark', card).hidden = cur.red;
+    $('.lamp-never', card).hidden = !cur.own_never;
+    $('[data-ltime="own_from"]', card).previousElementSibling.lastElementChild.hidden = !cur.follow;
+    $('[data-ltime="own_until"]', card).parentElement.hidden = cur.follow;
+    showLook();
+  };
+  const path = `/api/lamps/${cur.id}`;
+  const saver = lightSaver({
+    show,
+    apply: (patch) => {
+      st.lampEdits++;
+      trouble = '';
+      cur = { ...cur, ...patch, sync_text: 'Wird gespeichert …' };
+    },
+    put: (patch) => changeLamp('PATCH', path, patch),
+    saved: (r) => (safe = r.lamps?.find((l) => l.id === first.id) || safe),
+    done: showLamps,
+    failed: (err) => {
+      cur = safe;
+      trouble = `Nicht gespeichert: ${err.message}`;
+      show();
+      // auch das Feld, in dem noch jemand steht
+      $$('[data-ltime],[data-look]', card).forEach((x) => (x.value = cur[x.dataset.ltime || x.dataset.look]));
+    },
+  });
+  showLook = bindLook($('[data-if="own"]', card), LAMP_COLORS, o.colors_max, () => cur, saver.save);
+  $$('[data-lkey]', card).forEach((x) => x.addEventListener('change', () => saver.save({ [x.dataset.lkey]: x.checked })));
+  $$('[data-ltime]', card).forEach((x) => {
+    // Safari meldet jede Raste des Uhrzeit-Rads
+    x.addEventListener('change', () => x.value && saver.save({ [x.dataset.ltime]: x.value }, 600));
+    x.addEventListener('blur', () => !x.value && (x.value = cur[x.dataset.ltime]));
+  });
+  $('.lamp-switch', card).addEventListener('click', () => {
+    if (cur.switch !== null) saver.then(() => changeLamp('POST', `${path}/switch`, { on: cur.switch }));
+  });
+  $('.lamp-edit', card).addEventListener('click', () => openLampEdit(cur));
+  show();
+  return {
+    id: cur.id,
+    saver,
+    // nicht über eine Eingabe hinweg, die noch unterwegs ist
+    update(l) {
+      if (!saver.calm()) return;
+      cur = safe = l;
+      trouble = '';
+      show();
+    },
+    // der Cassetto selbst antwortet nicht
+    offline() {
+      if (!saver.calm() || trouble) return;
+      trouble = 'Der Cassetto ist gerade nicht erreichbar.';
+      show();
+    },
+  };
+}
+
+// Lampen neu zeigen; bestehende Karten bleiben stehen (offene Eingaben)
+function showLamps(r) {
+  const box = $('#lamps');
+  if (!box || !r?.lamps) return;
+  const cards = st.lamps || [];
+  if (box.childElementCount && cards.map((c) => c.id).join() === r.lamps.map((l) => l.id).join()) {
+    // `done` läuft noch im Auftrag selbst, deshalb erst danach
+    setTimeout(() => r.lamps.forEach((l, i) => cards[i].update(l)));
+    return;
+  }
+  const add = (text) => `<button class="pbtn ghost block" id="lamp-add" type="button">${text}</button>`;
+  box.innerHTML = r.lamps.length
+    ? r.lamps.map((l) => lampCard(l, r)).join('') + (r.lamps.length < r.lamps_max ? add('Weiteres Nachtlicht hinzufügen') : '')
+    : `<div class="card"><h4>Nachtlicht</h4><p>Leuchtende Kugel für die Steckdose. Sie zeigt Rot und Grün wie das Aufstehlicht und abends deine Farbe.</p>${add('Nachtlicht hinzufügen')}</div>`;
+  st.lamps = r.lamps.map((l) => bindLamp($(`[data-lamp="${l.id}"]`, box), r, l));
+  $('#lamp-add')?.addEventListener('click', () => openLampAdd());
+}
+
+// Stand holen und dranbleiben, solange der Gerät-Tab offen ist
+async function loadLamps() {
+  clearTimeout(st.lampT);
+  const seq = (st.lampSeq = (st.lampSeq || 0) + 1);
+  const edits = st.lampEdits;
+  const r = await api('GET', '/api/lamps').catch(() => null);
+  if (seq !== st.lampSeq) return;
+  // inzwischen etwas geändert: Die Antwort ist schon veraltet
+  if (r && edits === st.lampEdits) showLamps(r);
+  if (!r) st.lamps?.forEach((l) => l.offline());
+  if (st.tab === 'dev' && document.visibilityState === 'visible') st.lampT = setTimeout(loadLamps, LAMP_EVERY_MS);
+}
+
+function lampSheet(title, body) {
+  const seq = sheetToken();
+  host().innerHTML = `<div class="sheet-bg" id="sheet-bg"><div class="sheet" role="dialog" aria-label="${title}">
+    <div class="sheet-top"><h3>${title}</h3><button class="x" type="button" id="lamp-x" aria-label="Schließen">✕</button></div>
+    ${body}</div></div>`;
+  $('#lamp-x').addEventListener('click', closeSheet);
+  $('#sheet-bg').addEventListener('click', (e) => e.target.id === 'sheet-bg' && closeSheet());
+  return () => st.sheetSeq === seq;
+}
+
+const lampName = (v) => `<label class="lfield" for="lamp-name">Name<input id="lamp-name" type="text" maxlength="30" value="${esc(v)}" autocomplete="off" required></label>`;
+
+// `code`: aus dem QR-Code. Hinzugefügt wird erst nach dem Tippen auf den Knopf.
+function openLampAdd(code = '') {
+  const live = lampSheet(
+    'Nachtlicht hinzufügen',
+    `<form id="lamp-form" class="lform">
+      <p class="hint">Lampe einstecken, sie atmet dann weiß. Der Code steht auf ihrer Rückseite. Am schnellsten geht es, wenn du dort den QR-Code mit der Kamera-App scannst.</p>
+      <label class="lfield" for="lamp-code">Code<input id="lamp-code" class="mono" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" required></label>
+      ${lampName('Nachtlicht')}
+      <p class="err" id="lamp-err" role="alert" hidden></p>
+      <button class="wide" id="lamp-go">Hinzufügen</button>
+    </form>`,
+  );
+  const inp = $('#lamp-code');
+  const groups = (v) => v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 16).replace(/(.{4})(?=.)/g, '$1-');
+  inp.value = groups(code);
+  // nur am Ende gliedern, sonst springt die Schreibmarke
+  inp.addEventListener('input', () => inp.selectionStart === inp.value.length && (inp.value = groups(inp.value)));
+  $('#lamp-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#lamp-err');
+    const go = $('#lamp-go');
+    err.hidden = true;
+    go.disabled = true;
+    try {
+      const r = await changeLamp('POST', '/api/lamps', { code: inp.value, name: $('#lamp-name').value });
+      if (!live()) return showLamps(r);
+      waitForLamp(r.added);
+      showLamps(r);
+    } catch (x) {
+      if (!live()) return;
+      err.textContent = x.message;
+      err.hidden = false;
+      go.disabled = false;
+    }
+  });
+  if (!code) inp.focus();
+}
+
+// Begleitet, bis die Lampe sich meldet
+function waitForLamp(id) {
+  const live = lampSheet(
+    'Nachtlicht hinzufügen',
+    `<div class="bar busy" id="lamp-bar"><b></b></div>
+    <p id="lamp-wait" role="status">Wartet auf die Lampe …</p>
+    <button class="wide ghost" type="button" id="lamp-done">Schließen</button>`,
+  );
+  $('#lamp-done').addEventListener('click', closeSheet);
+  const t0 = Date.now();
+  const tick = async () => {
+    const r = await api('GET', '/api/lamps').catch(() => null);
+    if (!live()) return;
+    if (r) showLamps(r);
+    const l = r?.lamps.find((x) => x.id === id);
+    if (r && !l) return closeSheet();
+    if (l?.state === 'verbunden') {
+      $('#lamp-bar').hidden = true;
+      $('#lamp-wait').textContent = `„${l.name}“ ist verbunden und leuchtet ab jetzt nach Plan.`;
+      const b = $('#lamp-done');
+      b.className = 'wide';
+      b.textContent = 'Fertig';
+      return;
+    }
+    if (Date.now() - t0 > LAMP_HELP_MS) {
+      $('#lamp-wait').textContent = 'Noch nichts gehört. Steckt die Lampe und atmet sie weiß? Wenn nicht: kurz herausziehen und wieder einstecken. Du kannst hier schließen, sie verbindet sich auch später.';
+    }
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+function openLampEdit(l) {
+  const live = lampSheet(
+    `Nachtlicht „${esc(l.name)}“`,
+    `<form id="lamp-form" class="lform">${lampName(l.name)}
+      <p class="err" id="lamp-err" role="alert" hidden></p>
+      <button class="wide">Speichern</button></form>
+    <p class="hint">Entfernen löscht die Einstellungen und den Plan, am Cassetto und auf der Lampe.${l.state === 'getrennt' ? ' Sie ist gerade nicht erreichbar und folgt noch ihrem letzten Plan, bis sie wieder da ist.' : ''}</p>
+    <button class="wide danger" type="button" id="lamp-del">Nachtlicht entfernen</button>`,
+  );
+  const fail = (x) => {
+    if (!live()) return;
+    $('#lamp-err').textContent = x.message;
+    $('#lamp-err').hidden = false;
+  };
+  $('#lamp-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      showLamps(await changeLamp('PATCH', `/api/lamps/${l.id}`, { name: $('#lamp-name').value }));
+      if (live()) closeSheet();
+    } catch (x) {
+      fail(x);
+    }
+  });
+  let armed = false;
+  $('#lamp-del').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    if (!armed) {
+      armed = true;
+      b.textContent = 'Wirklich entfernen?';
+      return;
+    }
+    b.disabled = true;
+    try {
+      showLamps(await changeLamp('DELETE', `/api/lamps/${l.id}`));
+      if (live()) closeSheet();
+      toast(`„${l.name}“ entfernt`);
+    } catch (x) {
+      b.disabled = false;
+      fail(x);
+    }
+  });
+}
+
+// QR-Code der Lampe: `#lampe=<Code>`. Der Code verschwindet gleich aus der
+// Adresse (Verlauf, geteilte Links).
+function takeLampCode() {
+  const m = location.hash.match(/^#lampe=([\w-]+)$/);
+  if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  st.lampCode = m[1];
+  return true;
 }
 
 async function requestUpdate() {
@@ -2160,6 +2532,7 @@ function sheetToken() {
 // ---------------------------------------------------------------- Start
 
 async function start() {
+  takeLampCode();
   let s;
   try {
     s = await api('GET', '/api/session');
@@ -2175,6 +2548,7 @@ async function start() {
   if (!['figs', 'search', 'dev'].includes(t)) t = 'figs';
   const hash = location.hash.slice(1);
   if (['figs', 'search', 'dev'].includes(hash)) t = hash;
+  if (st.lampCode) t = 'dev';
   st.tab = null;
   if (!hash.startsWith('sleep')) setTab(t);
   // nur für Screenshots: Einschlafhörbücher, Hinzufügen (Spotify bzw. Bibliothek, optional mit Figur)
@@ -2204,13 +2578,17 @@ async function start() {
 const flushDevice = () => {
   st.flushWake?.();
   st.flushLight?.();
+  st.lamps?.forEach((l) => l.saver.send());
 };
 window.addEventListener('pagehide', flushDevice);
+// Seite schon offen und der QR-Code landet im selben Tab
+window.addEventListener('hashchange', () => takeLampCode() && st.tab !== 'pair' && setTab('dev'));
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     flushDevice();
     clearTimeout(st.wakeT);
+    clearTimeout(st.lampT);
   }
   if (document.visibilityState === 'visible' && st.tab === 'figs') (st.figView === 'sleep' ? loadSleep : loadLibrary)();
   // Gerät-Tab: Zustand des Aufstehlichts („Heute aus“, Morgen) neu, außer ein
@@ -2218,7 +2596,7 @@ document.addEventListener('visibilitychange', () => {
   // laufende Speicherungen abwarten
   if (document.visibilityState === 'visible' && st.tab === 'dev' && !(st.update?.running || st.update?.requested)) {
     flushDevice();
-    Promise.all([st.wakeIdle?.(), st.lightIdle?.()]).then(loadDevice);
+    Promise.all([st.wakeIdle?.(), st.lightIdle?.(), ...(st.lamps || []).map((l) => l.saver.idle())]).then(loadDevice);
   }
   if (document.visibilityState === 'visible' && st.tab === 'pair') requestCode();
 });

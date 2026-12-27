@@ -5,6 +5,7 @@
 //! soloist_url = "ws://127.0.0.1:9090"   # WebSocket von Spotify Soloist
 //! web_port = 80                         # Eltern-App (Standard: 80 im Dienst, sonst 8080)
 //! light_max_ma = 150                    # Sockellicht: Stromgrenze, höchstens 150
+//! lamps = false                         # Nachtlicht in der Eltern-App (Entwurf)
 //! ```
 //!
 //! Quelle ohne Eintrag ([`resolve_source`]): Soloist, wenn
@@ -61,6 +62,9 @@ pub struct Config {
     /// Sockellicht: höchster Strom in mA. Mehr als `strip::LIMIT_MA` gilt nie;
     /// kleiner, wenn die gemessene Grundlast hoch ist (Bauanleitung)
     pub light_max_ma: f64,
+    /// Nachtlicht für die Steckdose in der Eltern-App zeigen. Aus, solange es
+    /// noch keine gebaute Lampe gibt.
+    pub lamps: bool,
     /// nur Tests: Auto-Pause in Sekunden statt der Einstellung in Minuten
     #[serde(skip)]
     pub auto_pause_override_s: Option<u64>,
@@ -79,6 +83,7 @@ impl Default for Config {
             sleep_after_s: 120,
             web_port: None,
             light_max_ma: crate::strip::LIMIT_MA,
+            lamps: false,
             auto_pause_override_s: None,
             app_dir: None,
         }

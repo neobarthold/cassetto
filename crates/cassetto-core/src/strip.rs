@@ -3,7 +3,8 @@
 //!
 //! - Eine [`Scene`] sagt, was leuchten soll (Bewegung, Farben, Helligkeit,
 //!   Tempo). [`Strip::show`] gibt sie an einen eigenen Thread, der die Bilder
-//!   rechnet und weich von der vorigen Szene überblendet.
+//!   rechnet und weich von der vorigen Szene überblendet. Gerechnet wird in
+//!   `cassetto-light`, genauso wie im Nachtlicht.
 //! - **Strom:** Jedes Bild geht durch [`limit`], es gibt keinen anderen Weg
 //!   zum Streifen. Der ganze Streifen bleibt im Mittel unter [`LIMIT_MA`]
 //!   (`light_max_ma` in `cassetto.toml` nur nach unten), sonst reicht der Strom
@@ -24,19 +25,16 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use cassetto_library::light::{Color, Effect};
+#[cfg(test)]
+use cassetto_library::light::Effect;
+pub use cassetto_light::scene::{Rgb, Scene, brightness, crossfade, linear};
+use cassetto_light::sk9822::{self, Full};
 
 pub const LEDS: usize = 22;
 /// höchster mittlerer Strom des ganzen Streifens in mA
 pub const LIMIT_MA: f64 = 150.0;
-/// mA je LED, auch dunkel
-const IDLE_MA: f64 = 1.0;
-/// mA je Farbe und LED bei voller Helligkeit
-const CHANNEL_MA: f64 = 20.0;
-
 pub const DEVICE: &str = "/dev/spidev0.0";
-/// Start (4), je LED 4, Ende (4 und ein halber Takt je LED)
-const FRAME_BYTES: usize = 4 + 4 * LEDS + 4 + LEDS.div_ceil(16);
+const FRAME_BYTES: usize = sk9822::frame_bytes(LEDS);
 
 /// Abstand der Bilder, solange sich etwas bewegt
 const TICK: Duration = Duration::from_millis(25);
@@ -47,207 +45,16 @@ const RETRY: Duration = Duration::from_secs(5);
 /// Programmende: so lange höchstens auf das dunkle Bild warten
 const STOP_WAIT: Duration = Duration::from_millis(500);
 
-/// Rot, Grün, Blau als Lichtmenge von 0 bis 1
-pub type Rgb = [f64; 3];
 pub type Frame = [Rgb; LEDS];
+#[cfg(test)]
 const DARK: Frame = [[0.0; 3]; LEDS];
-
-/// Farbe aus dem Browser als Lichtmenge
-pub fn linear(c: Color) -> Rgb {
-    c.map(|v| (v as f64 / 255.0).powf(2.2))
-}
-
-/// Prozent, wie das Auge sie sieht, als Lichtmenge
-pub fn brightness(percent: f64) -> f64 {
-    (percent / 100.0).clamp(0.0, 1.0).powf(2.2)
-}
-
-pub fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
-    std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
-}
-
-/// Was leuchten soll.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Scene {
-    pub effect: Effect,
-    pub colors: Vec<Rgb>,
-    /// Lichtmenge von 0 (aus) bis 1, siehe [`brightness`]
-    pub level: f64,
-    /// Sekunden je Durchgang
-    pub seconds: f64,
-    /// von der vorigen Szene so viele Sekunden überblenden
-    pub blend: f64,
-}
-
-impl Scene {
-    pub fn off(blend: f64) -> Self {
-        Self {
-            effect: Effect::Still,
-            colors: Vec::new(),
-            level: 0.0,
-            seconds: 1.0,
-            blend,
-        }
-    }
-
-    pub fn is_off(&self) -> bool {
-        self.level <= 0.0
-    }
-
-    /// Bild nach `t` Sekunden
-    pub fn frame(&self, t: f64) -> Frame {
-        use std::f64::consts::TAU;
-        let first = self.colors.first().copied().unwrap_or_default();
-        let pass = t / self.seconds.max(1.0);
-        let scale = |c: Rgb, v: f64| c.map(|w| w * v * self.level);
-        match self.effect {
-            Effect::Still => [scale(first, 1.0); LEDS],
-            // beginnt hell, wird dunkel und wieder hell
-            Effect::Pulse => {
-                let v = 0.03 + 0.97 * (0.5 + 0.5 * (TAU * pass).cos()).powf(2.2);
-                [scale(first, v); LEDS]
-            }
-            Effect::Change if self.colors.is_empty() => DARK,
-            // jede Farbe die halbe Zeit halten, dann überblenden
-            Effect::Change => {
-                let n = self.colors.len();
-                let i = pass.floor() as usize;
-                let v = (pass.fract() * 2.0 - 1.0).max(0.0);
-                let c = mix(self.colors[i % n], self.colors[(i + 1) % n], v);
-                [scale(c, 1.0); LEDS]
-            }
-            Effect::Run => std::array::from_fn(|i| {
-                let way = (i as f64 / LEDS as f64 - pass + 0.5).rem_euclid(1.0) - 0.5;
-                scale(first, 0.02 + 0.98 * (-way * way * 90.0).exp())
-            }),
-            Effect::Rainbow => std::array::from_fn(|i| {
-                let h = pass + i as f64 / LEDS as f64 * 0.25;
-                let part = |n: f64| {
-                    let v = ((h + n / 3.0).rem_euclid(1.0) * 6.0 - 3.0).abs() - 1.0;
-                    v.clamp(0.0, 1.0).powi(2)
-                };
-                scale([part(0.0), part(2.0), part(1.0)], 1.0)
-            }),
-        }
-    }
-}
-
-/// Fertiges Bild: Farbwerte je LED und die Helligkeitsstufe (0..=31) aller.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Output {
-    pub leds: [[u8; 3]; LEDS],
-    pub step: u8,
-}
-
-impl Output {
-    pub const DARK: Output = Output {
-        leds: [[0; 3]; LEDS],
-        step: 0,
-    };
-
-    /// geschätzter mittlerer Strom des Streifens
-    pub fn milliamps(&self) -> f64 {
-        let sum: u32 = self.leds.iter().flatten().map(|v| *v as u32).sum();
-        LEDS as f64 * IDLE_MA + CHANNEL_MA * self.step as f64 / 31.0 * sum as f64 / 255.0
-    }
-
-    /// Bytes für den Streifen: Start, je LED Stufe und Blau, Grün, Rot, dann
-    /// Nullen, damit alle LEDs das Bild übernehmen.
-    pub fn bytes(&self) -> [u8; FRAME_BYTES] {
-        let mut out = [0; FRAME_BYTES];
-        for (dst, [r, g, b]) in out[4..].as_chunks_mut::<4>().0.iter_mut().zip(self.leds) {
-            dst.copy_from_slice(&[0xE0 | self.step, b, g, r]);
-        }
-        out
-    }
-}
+type Mixer = cassetto_light::scene::Mixer<LEDS>;
+type Output = sk9822::Output<LEDS>;
 
 /// Bild unter die Stromgrenze bringen. `max_ma` gilt nur unterhalb von
 /// [`LIMIT_MA`].
 pub fn limit(frame: &Frame, max_ma: f64) -> Output {
-    let max_ma = max_ma.min(LIMIT_MA);
-    let free = max_ma - LEDS as f64 * IDLE_MA;
-    if free <= 0.0 || free.is_nan() {
-        return Output::DARK;
-    }
-    // Stufe, bei der eine Farbe auf allen LEDs das Budget gerade füllt
-    let full = free * 31.0 / (LEDS as f64 * CHANNEL_MA);
-    let values = frame.map(|c| c.map(|w| if w > 0.0 { w.min(1.0) } else { 0.0 }));
-    let sum: f64 = values.iter().flatten().sum();
-    let k = if sum > LEDS as f64 {
-        LEDS as f64 / sum
-    } else {
-        1.0
-    };
-    let peak = k * values.iter().flatten().copied().fold(0.0, f64::max);
-    // kleinste Stufe, die reicht: Farben bleiben auch dunkel fein abgestuft,
-    // Stromspitzen klein
-    let step = (full * peak).ceil().clamp(1.0, 31.0);
-    let exact = values.map(|c| c.map(|w| 255.0 * (w * k * full / step).min(1.0)));
-    let out = Output {
-        leds: exact.map(|c| c.map(|v| v.round_ties_even() as u8)),
-        step: step as u8,
-    };
-    if out.milliamps() <= max_ma {
-        return out;
-    }
-    // Runden darf die Grenze nie reißen
-    Output {
-        leds: exact.map(|c| c.map(|v| v as u8)),
-        ..out
-    }
-}
-
-/// Szenen über die Zeit (Sekunden seit Start des Threads).
-struct Mixer {
-    scene: Scene,
-    /// Beginn der Bewegung
-    since: f64,
-    /// Bild beim Wechsel der Szene und Zeitpunkt
-    from: Frame,
-    changed: f64,
-}
-
-impl Mixer {
-    fn new() -> Self {
-        Self {
-            scene: Scene::off(0.0),
-            since: 0.0,
-            from: DARK,
-            changed: 0.0,
-        }
-    }
-
-    fn set(&mut self, scene: Scene, now: f64) {
-        self.from = self.frame(now);
-        self.changed = now;
-        // gleiche Bewegung (nur Farbe, Helligkeit): läuft ohne Sprung weiter
-        if scene.effect != self.scene.effect || scene.seconds != self.scene.seconds {
-            self.since = now;
-        }
-        self.scene = scene;
-    }
-
-    fn blending(&self, now: f64) -> bool {
-        now - self.changed < self.scene.blend
-    }
-
-    fn moving(&self, now: f64) -> bool {
-        self.blending(now) || (!self.scene.is_off() && self.scene.effect != Effect::Still)
-    }
-
-    fn dark(&self, now: f64) -> bool {
-        self.scene.is_off() && !self.blending(now)
-    }
-
-    fn frame(&self, now: f64) -> Frame {
-        let to = self.scene.frame(now - self.since);
-        if !self.blending(now) {
-            return to;
-        }
-        let t = (now - self.changed) / self.scene.blend;
-        std::array::from_fn(|i| mix(self.from[i], to[i], t))
-    }
+    sk9822::limit(frame, max_ma.min(LIMIT_MA), Full::Strip)
 }
 
 enum Msg {
@@ -423,7 +230,7 @@ fn send(device: &mut Option<File>, path: &Path, out: &Output) -> std::io::Result
         None => device.insert(open(path)?),
     };
     // ein Aufruf = eine SPI-Übertragung; ein halbes Bild wäre ein Fehler
-    let bytes = out.bytes();
+    let bytes = out.bytes::<FRAME_BYTES>();
     match file.write(&bytes)? {
         n if n == bytes.len() => Ok(()),
         n => Err(std::io::Error::other(format!(
@@ -555,7 +362,7 @@ mod tests {
             step: 5,
         };
         out.leds[21] = [9, 8, 7];
-        let b = out.bytes();
+        let b = out.bytes::<FRAME_BYTES>();
         assert_eq!(b.len(), 98);
         assert_eq!(b[..8], [0, 0, 0, 0, 0xE5, 3, 2, 1]);
         assert_eq!(b[88..92], [0xE5, 7, 8, 9]);
@@ -564,7 +371,7 @@ mod tests {
 
     #[test]
     fn effects_move_as_described() {
-        let red = |s: &Scene, t: f64| s.frame(t)[0][0];
+        let red = |s: &Scene, t: f64| s.frame::<LEDS>(t)[0][0];
         let p = scene(Effect::Pulse, RED);
         assert!(red(&p, 0.0) > 0.99 && red(&p, 2.0) < 0.04 && red(&p, 4.0) > 0.99);
         // schneller als 1 s je Durchgang geht nicht (kein Blinken)
@@ -573,7 +380,7 @@ mod tests {
         // Punkt startet bei LED 0 und ist nach der halben Zeit gegenüber
         let r = scene(Effect::Run, RED);
         let at = |t: f64| {
-            let f = r.frame(t);
+            let f: Frame = r.frame(t);
             (0..LEDS)
                 .max_by(|a, b| f[*a][0].total_cmp(&f[*b][0]))
                 .unwrap()
@@ -581,12 +388,12 @@ mod tests {
         assert_eq!((at(0.0), at(2.0)), (0, 11));
         let mut c = scene(Effect::Change, RED);
         c.colors.push([0.0, 1.0, 0.0]);
-        assert_eq!(c.frame(1.0)[0], RED);
-        assert_eq!(c.frame(5.0)[0], [0.0, 1.0, 0.0]);
-        assert_eq!(c.frame(9.0)[0], RED);
+        assert_eq!(c.frame::<LEDS>(1.0)[0], RED);
+        assert_eq!(c.frame::<LEDS>(5.0)[0], [0.0, 1.0, 0.0]);
+        assert_eq!(c.frame::<LEDS>(9.0)[0], RED);
         c.colors.clear();
-        assert_eq!(c.frame(1.0), DARK);
-        let rainbow = scene(Effect::Rainbow, RED).frame(0.0);
+        assert_eq!(c.frame::<LEDS>(1.0), DARK);
+        let rainbow: Frame = scene(Effect::Rainbow, RED).frame(0.0);
         assert_ne!(rainbow[0], rainbow[21]);
     }
 
@@ -642,7 +449,7 @@ mod tests {
     #[test]
     fn thread_starts_dark_lights_up_and_ends_dark() {
         let p = device("run");
-        let dark = Output::DARK.bytes().to_vec();
+        let dark = Output::DARK.bytes::<FRAME_BYTES>().to_vec();
         let s = Strip::start(p.clone(), 150.0);
         // nach einem Absturz: der Streifen wird dunkel, dann freigegeben
         wait_for("dunkel beim Start", || frames(&p) == [dark.clone()]);
@@ -659,7 +466,7 @@ mod tests {
     #[test]
     fn switching_off_sends_one_dark_frame_and_releases() {
         let p = device("off");
-        let dark = Output::DARK.bytes().to_vec();
+        let dark = Output::DARK.bytes::<FRAME_BYTES>().to_vec();
         let s = Strip::start(p.clone(), 150.0);
         wait_for("dunkel beim Start", || frames(&p) == [dark.clone()]);
         s.show(scene(Effect::Still, RED));

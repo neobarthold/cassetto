@@ -11,6 +11,8 @@
 //! `POST /api/setup/connect` brauchen kein Token, antworten aber nur, solange
 //! der Hotspot läuft (am Gerät gestartet, höchstens 10 min), und nur Geräten
 //! im Hotspot-Netz (10.42.0.0/24).
+//!
+//! Nachtlichter: siehe [`crate::lamps`].
 
 use std::collections::HashSet;
 use std::net::{IpAddr, SocketAddr};
@@ -36,12 +38,13 @@ use cassetto_library::{
     CharacterPatch, Episode, Error as LibError, Library, Progress, VolumeLevel,
     settings as lib_settings,
 };
+use cassetto_light::plan::Look;
 
 use crate::pairing::{self, StartResult, VerifyResult};
 use crate::security::{self, COOKIE};
 use crate::{ImportRequest, JobState, Refused, Shared, Wake, WebEvent, assets, lock};
 
-type S = State<Arc<Shared>>;
+pub(crate) type S = State<Arc<Shared>>;
 
 /// Fehler als JSON: `{ "error": "…", "code": "…" }`
 #[derive(Debug)]
@@ -54,7 +57,7 @@ pub struct ApiError {
 }
 
 impl ApiError {
-    fn new(status: StatusCode, code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(status: StatusCode, code: &'static str, message: impl Into<String>) -> Self {
         Self {
             status,
             message: message.into(),
@@ -62,7 +65,7 @@ impl ApiError {
             retry_at: None,
         }
     }
-    fn bad(message: impl Into<String>) -> Self {
+    pub(crate) fn bad(message: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_REQUEST, "invalid", message)
     }
 }
@@ -136,7 +139,7 @@ pub(crate) fn retry_at(e: &CatalogError) -> Option<u64> {
     }
 }
 
-type ApiResult<T = Json<Value>> = Result<T, ApiError>;
+pub(crate) type ApiResult<T = Json<Value>> = Result<T, ApiError>;
 
 /// Gekoppeltes Handy (aus dem Cookie). Ohne gültiges Token: 401.
 pub struct Paired {
@@ -229,6 +232,11 @@ async fn guard(State(s): S, req: Request, next: Next) -> Response {
 }
 
 pub fn router(shared: Arc<Shared>) -> Router {
+    let lamps = if shared.cfg.lamps {
+        crate::lamps::routes()
+    } else {
+        Router::new()
+    };
     Router::new()
         .route("/", get(assets::index))
         .route("/assets/{file}", get(assets::asset))
@@ -272,6 +280,7 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/setup", get(assets::setup))
         .route("/api/setup", get(setup_state))
         .route("/api/setup/connect", post(setup_connect))
+        .merge(lamps)
         .layer(middleware::from_fn_with_state(shared.clone(), guard))
         .layer(axum::extract::DefaultBodyLimit::max(
             crate::server::BODY_LIMIT,
@@ -1764,6 +1773,13 @@ struct LightBody {
     auto: Option<bool>,
     auto_level: Option<u8>,
     on: Option<bool>,
+    #[serde(flatten)]
+    look: LookBody,
+}
+
+/// Aussehen des eigenen Lichts (Sockellicht und Nachtlicht)
+#[derive(Deserialize)]
+pub(crate) struct LookBody {
     effect: Option<String>,
     /// `#rrggbb`
     colors: Option<Vec<String>>,
@@ -1771,16 +1787,52 @@ struct LightBody {
     seconds: Option<u32>,
 }
 
+fn within(v: u32, r: (u32, u32), what: &str) -> Result<u32, ApiError> {
+    if (r.0..=r.1).contains(&v) {
+        Ok(v)
+    } else {
+        Err(ApiError::bad(format!("{what}: {} bis {}", r.0, r.1)))
+    }
+}
+
+impl LookBody {
+    /// Prüfen und in `l` übernehmen. `name` steht vor den Fehlern.
+    pub(crate) fn apply(
+        &self,
+        name: &str,
+        l: &mut Look,
+        seconds: (u32, u32),
+    ) -> Result<(), ApiError> {
+        if let Some(v) = &self.effect {
+            l.effect = light::Effect::parse(v)
+                .ok_or_else(|| ApiError::bad(format!("{name}: unbekannte Bewegung")))?;
+        }
+        if let Some(v) = &self.colors {
+            l.colors = v
+                .iter()
+                .map(|c| light::parse_color(c))
+                .collect::<Option<Vec<_>>>()
+                .filter(|c| (1..=light::COLORS_MAX).contains(&c.len()))
+                .ok_or_else(|| {
+                    ApiError::bad(format!(
+                        "{name}: 1 bis {} Farben als #rrggbb",
+                        light::COLORS_MAX
+                    ))
+                })?;
+        }
+        if let Some(v) = self.level {
+            l.level = within(v, light::LEVEL_RANGE, "Helligkeit in Prozent")?;
+        }
+        if let Some(v) = self.seconds {
+            l.seconds = within(v, seconds, "Sekunden je Durchgang")?;
+        }
+        Ok(())
+    }
+}
+
 impl LightBody {
     /// Prüfen und in `l` übernehmen.
     fn apply(&self, l: &mut LightSettings) -> Result<(), ApiError> {
-        let within = |v: u32, r: (u32, u32), what: &str| {
-            if (r.0..=r.1).contains(&v) {
-                Ok(v)
-            } else {
-                Err(ApiError::bad(format!("{what}: {} bis {}", r.0, r.1)))
-            }
-        };
         if let Some(v) = self.auto {
             l.auto = v;
         }
@@ -1791,29 +1843,18 @@ impl LightBody {
         if let Some(v) = self.on {
             l.on = v;
         }
-        if let Some(v) = &self.effect {
-            l.effect = light::Effect::parse(v)
-                .ok_or_else(|| ApiError::bad("Sockellicht: unbekannte Bewegung"))?;
-        }
-        if let Some(v) = &self.colors {
-            l.colors = v
-                .iter()
-                .map(|c| light::parse_color(c))
-                .collect::<Option<Vec<_>>>()
-                .filter(|c| (1..=light::COLORS_MAX).contains(&c.len()))
-                .ok_or_else(|| {
-                    ApiError::bad(format!(
-                        "Sockellicht: 1 bis {} Farben als #rrggbb",
-                        light::COLORS_MAX
-                    ))
-                })?;
-        }
-        if let Some(v) = self.level {
-            l.level = within(v, light::LEVEL_RANGE, "Helligkeit in Prozent")?;
-        }
-        if let Some(v) = self.seconds {
-            l.seconds = within(v, light::SECONDS_RANGE, "Sekunden je Durchgang")?;
-        }
+        let mut look = Look {
+            effect: l.effect,
+            colors: std::mem::take(&mut l.colors),
+            level: l.level,
+            seconds: l.seconds,
+        };
+        self.look
+            .apply("Sockellicht", &mut look, light::SECONDS_RANGE)?;
+        l.effect = look.effect;
+        l.colors = look.colors;
+        l.level = look.level;
+        l.seconds = look.seconds;
         Ok(())
     }
 }
@@ -2096,6 +2137,7 @@ async fn save_settings(State(s): S, _p: Paired, Json(b): Json<SettingsBody>) -> 
     };
     s.emit(WebEvent::SettingsChanged(st.clone()));
     if !wake.is_empty() {
+        s.lamps_changed();
         log::info!("Aufstehlicht in der Eltern-App geändert: {wake:?}");
         s.emit(WebEvent::WakeChanged(wake));
     }

@@ -110,14 +110,10 @@ pub fn scene(i: &Inputs) -> Scene {
                     ..still(GREEN, morning, BLEND_S)
                 };
             }
-            // für das Auge gleichmäßig: Rot verschwindet nicht sofort neben dem
-            // viel helleren Grün
-            let mix = mix.max(0.0) as f64;
-            let red = strip::brightness(night * (1.0 - mix));
-            let green = strip::brightness(morning * mix);
+            let color = strip::crossfade((RED, night), (GREEN, morning), mix as f64);
             Scene {
                 level: 1.0,
-                ..still([red, green, 0.0], 0.0, BLEND_S)
+                ..still(color, 0.0, BLEND_S)
             }
         };
         if let Some(mix) = i.preview {
@@ -365,7 +361,7 @@ mod tests {
     }
 
     fn color(s: &Scene) -> Rgb {
-        s.frame(0.0)[0]
+        s.frame::<{ strip::LEDS }>(0.0)[0]
     }
 
     #[test]

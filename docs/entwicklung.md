@@ -61,6 +61,7 @@ source = "fake"                       # "fake" (simuliert) oder "soloist"; fehlt
 soloist_url = "ws://127.0.0.1:9090"   # WebSocket von Spotify Soloist
 web_port = 80                         # Eltern-App (fehlt: 80 im Dienst, sonst 8080)
 light_max_ma = 150                    # Sockellicht: Stromgrenze in mA, höchstens 150
+lamps = false                         # Nachtlicht für die Steckdose (Entwurf, siehe „Nachtlicht“)
 ```
 
 Einstellungen der Eltern stehen in der Bibliothek (Tabelle `settings`, Standard in Klammern):
@@ -173,9 +174,10 @@ crates/cassetto-catalog/           Suche und Import (Phase 3), blockierend, ohne
   tests/                        Spotify gegen gespeicherte Antworten (fixtures/spotify), Import mit Beispielkatalog
 crates/cassetto-web/               Eltern-App: Web-Server im cassetto-core-Prozess (axum, eigener Thread)
   src/api.rs                    JSON-Schnittstelle, Token-Pflicht, Host-/Herkunftsprüfung
+  src/lamps.rs                  Nachtlichter: Karte und Gegenstelle der Lampen
   src/pairing.rs                Kopplungscode, Fehlversuch-Grenze, Token (nur SHA-256 gespeichert)
   src/security.rs               erlaubte Host-Namen, Origin/Referer, Cookie, Gerätename
-  src/tests.rs                  API-Tests gegen den Router (tower::ServiceExt)
+  src/tests.rs, src/tests/      API-Tests gegen den Router (tower::ServiceExt)
   assets/                       Oberfläche: index.html, app.css, app.js (ohne Build-Schritt), Schriften (OFL);
                                 setup.html/setup.js: Einrichtungsseite im Hotspot (Phase 4)
   examples/demo.rs              Eltern-App ohne Gerät (Mac, Screenshots)
@@ -185,7 +187,15 @@ crates/cassetto-library/           Bibliothek in SQLite (rusqlite, SQLite mitgeb
   src/settings.rs               Einstellungen der Eltern mit Standardwerten
   src/wake.rs                   Aufstehlicht: Zeitlogik (Rot/Übergang/Grün, „Heute aus“), lokale Uhr, Synchronisation (mit Tests)
   src/light.rs                  Sockellicht: Einstellungen (mit Tests)
+  src/lamp.rs, src/lamps.rs     Nachtlicht: Plan für 48 h aus den Aufstehzeiten; Lampen in der Datenbank (mit Tests)
   src/sample.rs                 Beispiel-Bibliothek aus dem Prototyp
+crates/cassetto-light/             Licht ohne Betriebssystem (`no_std`), für Sockellicht und Nachtlicht
+  src/scene.rs, src/sk9822.rs   Bewegungen, Überblenden; Farben und Strom für SK9822
+  src/plan.rs, src/lamp.rs      Plan des Nachtlichts; was die Lampe zeigt, Wärmeschutz, Speicher
+  src/link.rs, src/radio.rs     Funk: Code, Schlüssel, Unterschriften; was die Lampe fragt
+crates/cassetto-lamp/              virtuelles Nachtlicht am Rechner (nicht auf dem Gerät)
+  examples/nachtlicht.rs        Eltern-App und Lampe zusammen, mit Zeitraffer
+  tests/funk.rs                 Lampe gegen den echten Web-Server
 crates/cassetto-system/            WLAN, Bluetooth, Neustart, Herunterfahren (Phase 4), ohne Slint, zwei eigene Threads
   src/service.rs                SystemHandle: Befehle rein, Zustand raus (Oberfläche und Web-Server),
                                 Neustart der Threads nach Panic
@@ -923,6 +933,50 @@ Ohne Streifen ausprobieren: `CASSETTO_LIGHT_DEV=<leere Datei>`, die App hängt d
 22 × Stufe/Blau/Grün/Rot, 6 Null). `RUST_LOG=info,cassetto_core::light=debug` zeigt jede Änderung.
 Einschalten nachspielen: `CASSETTO_UPTIME_FILE` mit `25.0` als Inhalt, `CASSETTO_FAKE_CLOCK=…T02:00:00`, und die Datei aus
 `CASSETTO_TIMESYNC_FILE` erst nach ein paar Sekunden anlegen.
+
+### Nachtlicht
+
+Leuchtende Kugel für die Steckdose, noch **nicht gebaut** (Konzept: [nachtlicht.html](nachtlicht.html)). Fertig sind
+der Plan im Cassetto, die Karte in der Eltern-App und eine virtuelle Lampe. Auf dem Gerät ist alles aus, bis
+`lamps = true` in `cassetto.toml` steht: Dann erst gibt es die Karte und die Pfade `/api/lamps…` und `/api/lamp/…`.
+
+**Ausprobieren ohne Hardware:**
+
+```sh
+cargo run -p cassetto-lamp --example nachtlicht
+```
+
+Eltern-App auf http://localhost:8080 (auch vom Handy im selben WLAN), Lampe auf http://localhost:8090. Dort lassen
+sich die Zeit vorstellen und raffen, WLAN und Strom abschalten und der Temperaturfühler stören. Alles liegt in
+`/tmp/cassetto-probe`; ein anderer Ordner und andere Ports: `… -- <ordner> 8080 8090`. Gegen einen echten Cassetto (mit
+`lamps = true`): `cargo run -p cassetto-lamp -- http://<adresse> /tmp/nachtlicht 8090`.
+
+**Wer entscheidet was:** Der Cassetto rechnet aus Aufstehzeiten, Einstellungen der Lampe und „von Hand“ einen Plan
+für 48 h (`cassetto-library/src/lamp.rs`, Regeln dort im Kopf). Die Lampe führt ihn allein aus, auch ohne WLAN und nach
+einem Stromausfall, sobald sie die Uhrzeit wieder sicher kennt. Unsicher, abgelaufen, zu warm: dunkel. Sie fragt
+laufend nach (`POST /api/lamp/sync`, der Cassetto wartet bis zu 25 s auf eine Änderung). „Heute aus“ und „Jetzt
+starten“ am Gerät kommen so innerhalb von 2 s an, spätestens jede Stunde gibt es einen neuen Plan. Der Cassetto
+speichert, was die Lampe bestätigt hat; daher die Texte „gespeichert“, „übertragen“, „bestätigt“ in der Eltern-App.
+
+**Koppeln:** Der Code auf der Rückseite (16 Zeichen, 75 Bit Zufall, ein Prüfzeichen) geht nie über Funk. Der QR-Code
+daneben enthält `http://cassetto.local/#lampe=<Code>` und wird mit der Kamera-App gescannt, denn eine Seite ohne HTTPS
+darf die Kamera nicht benutzen. Lampe und Cassetto weisen sich damit gegenseitig aus und rechnen einen neuen
+Schlüssel aus. Danach ist jede Nachricht unterschrieben (HMAC-SHA256), Antworten gelten nur für genau eine Frage.
+Verschlüsselt ist nichts: Es sind Uhrzeiten und Farben. Nach „Entfernen“ bleibt die Lampe dunkel und atmet erst nach
+dem nächsten Einstecken wieder weiß. Kennt der Cassetto den Schlüssel nicht mehr (neu aufgesetzt), versucht die Lampe es
+von selbst wieder mit dem Code.
+
+**Datenbank:** Die Tabelle `lamps` entsteht erst mit der ersten Lampe und ohne neue Schema-Nummer. So kann eine ältere
+Version nach einem Rückfall die Bibliothek weiter schreiben. Der Schlüssel jeder Lampe liegt dort im Klartext.
+
+| Anfrage | Zweck |
+|---|---|
+| `GET /api/lamps` | alle Lampen mit Einstellungen, `state` (`wartet`/`verbunden`/`getrennt`), `sync`, fertigen Texten und `problem` |
+| `POST /api/lamps {code, name}` | hinzufügen; `added`: Nummer |
+| `PATCH /api/lamps/{id}` | `name`, `follow`, `red`, `night`, `own`, `own_from`, `own_until`, `effect`, `colors`, `level`, `seconds` |
+| `POST /api/lamps/{id}/switch {on}` | von Hand, bis zum nächsten Wechsel im Plan |
+| `DELETE /api/lamps/{id}` | entfernen; die Lampe löscht Schlüssel und Plan, sobald sie sich meldet |
+| `POST /api/lamp/hello` · `POST /api/lamp/sync` | nur für Lampen, ohne Token, mit Unterschrift |
 
 ### Neues WLAN (Hotspot „Cassetto-Setup“)
 
