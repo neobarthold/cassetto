@@ -6,6 +6,8 @@
 
 use std::collections::HashMap;
 
+pub use cassetto_light::scene::{Color, Effect, format_color, parse_color};
+
 pub const KEY_AUTO: &str = "light_auto";
 pub const KEY_AUTO_LEVEL: &str = "light_auto_level";
 pub const KEY_ON: &str = "light_on";
@@ -23,64 +25,6 @@ pub const LEVEL_RANGE: (u32, u32) = (5, 100);
 pub const SECONDS_RANGE: (u32, u32) = (1, 30);
 /// So viele Farben höchstens (nur der Farbwechsel nutzt mehr als eine)
 pub const COLORS_MAX: usize = 6;
-
-/// Bewegung des Lichts
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Effect {
-    /// steht still
-    #[default]
-    Still,
-    /// atmet
-    Pulse,
-    /// blendet reihum durch die Farben
-    Change,
-    /// ein Lichtpunkt wandert
-    Run,
-    /// alle Farben, ohne eigene Farbwahl
-    Rainbow,
-}
-
-impl Effect {
-    pub const ALL: [Effect; 5] = [
-        Effect::Still,
-        Effect::Pulse,
-        Effect::Change,
-        Effect::Run,
-        Effect::Rainbow,
-    ];
-
-    /// Wert in der Tabelle `settings` und in der Eltern-App
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Effect::Still => "ruhig",
-            Effect::Pulse => "puls",
-            Effect::Change => "wechsel",
-            Effect::Run => "lauf",
-            Effect::Rainbow => "regenbogen",
-        }
-    }
-
-    pub fn parse(v: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|e| e.as_str() == v.trim())
-    }
-}
-
-/// Farbe wie im Browser (sRGB)
-pub type Color = [u8; 3];
-
-/// `#rrggbb`
-pub fn parse_color(v: &str) -> Option<Color> {
-    let h = v.trim().strip_prefix('#')?;
-    if h.len() != 6 || !h.bytes().all(|c| c.is_ascii_hexdigit()) {
-        return None;
-    }
-    let part = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok();
-    Some([part(0)?, part(2)?, part(4)?])
-}
-
-pub fn format_color(c: Color) -> String {
-    format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2])
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LightSettings {
@@ -220,15 +164,6 @@ mod tests {
             (KEY_SECONDS, "0"),
         ] {
             assert_eq!(LightSettings::from_map(&map(&[(k, v)])), d, "{k}={v}");
-        }
-    }
-
-    #[test]
-    fn colors() {
-        assert_eq!(parse_color("#FF8800"), Some([255, 136, 0]));
-        assert_eq!(format_color([255, 136, 0]), "#ff8800");
-        for bad in ["ff8800", "#ff880", "#ff88000", "#gg8800", "#ä8800", ""] {
-            assert_eq!(parse_color(bad), None, "{bad}");
         }
     }
 }

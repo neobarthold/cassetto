@@ -2,7 +2,8 @@
 //! Beispiel-Bibliothek, Beispielkatalog, Ereignisse auf der Konsole
 //! (Kopplungscode erscheint als `CODE 1234`), WLAN/Bluetooth als Attrappe.
 //! Sockellicht eingebaut (`CASSETTO_LIGHT_PROBLEM=…`: mit dieser Störung).
-//! „Herunterfahren“ beendet das Programm.
+//! „Herunterfahren“ beendet das Programm. Mit Nachtlicht zum Ausprobieren:
+//! `cargo run -p cassetto-lamp --example nachtlicht`.
 //!
 //! ```sh
 //! cargo run -p cassetto-web --example demo -- /tmp/cassetto-web-demo 8080
@@ -34,6 +35,7 @@ fn main() {
     let opener: cassetto_web::Opener = Arc::new(move || Library::open(&db).ok());
     let mut cfg = WebConfig::new(port, dir.join("covers"), "0.3.0-demo");
     cfg.fallback_port = None;
+    cfg.lamps = true;
     cfg.paths = cassetto_common::paths::Paths::under(&dir.join("root"));
     let events: cassetto_web::EventSink = Arc::new(|e| match e {
         WebEvent::PairingCode(Some(c)) => println!("CODE {c}"),

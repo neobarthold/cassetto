@@ -1561,6 +1561,7 @@ fn start_web(
     web.fallback_port = (web.port != 8080).then_some(8080);
     // wartende Importe überstehen Neustarts
     web.pending_file = Some(app_dir.join("pending-imports.json"));
+    web.lamps = cfg.lamps;
     let events: cassetto_web::EventSink = Arc::new(|e| {
         let _ = slint::invoke_from_event_loop(move || with_app(|a| a.on_web_event(e)));
     });

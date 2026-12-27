@@ -18,6 +18,7 @@ test-crash-late = []
 cassetto-catalog = { path = "../cassetto-catalog" }
 cassetto-common = { path = "../cassetto-common" }
 cassetto-library = { path = "../cassetto-library" }
+cassetto-light = { path = "../cassetto-light" }
 cassetto-web = { path = "../cassetto-web" }
 cassetto-player = { path = "../cassetto-player" }
 cassetto-system = { path = "../cassetto-system" }

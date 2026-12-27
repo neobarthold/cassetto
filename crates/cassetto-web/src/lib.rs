@@ -28,6 +28,7 @@
 
 pub mod api;
 pub mod assets;
+pub mod lamps;
 pub mod pairing;
 pub mod security;
 pub mod server;
@@ -126,6 +127,9 @@ pub struct WebConfig {
     /// laufende und wartende Importe (übersteht Neustarts); ohne: nur im
     /// Speicher
     pub pending_file: Option<PathBuf>,
+    /// Nachtlichter (Karte und Gegenstelle, siehe [`lamps`]). Aus, solange es
+    /// keine gebaute Lampe gibt.
+    pub lamps: bool,
 }
 
 impl WebConfig {
@@ -140,6 +144,7 @@ impl WebConfig {
             sync_every: Duration::from_secs(3600),
             sync_first: Duration::from_secs(120),
             pending_file: None,
+            lamps: false,
         }
     }
 }
@@ -279,6 +284,10 @@ pub struct Shared {
     clock: OnceLock<(Clock, Sleeper)>,
     /// Uhr des Aufstehlichts (ohne: Systemuhr nur mit Synchronisation)
     wake_clock: OnceLock<WakeClock>,
+    /// Nachtlichter: wer gerade verbunden ist, und ihre Uhr (ohne: Systemuhr nur
+    /// mit Synchronisation)
+    lamps: lamps::Live,
+    lamp_clock: OnceLock<lamps::LampClock>,
     /// Programm endet: wartende Importe hören auf (bleiben gespeichert)
     stopping: AtomicBool,
     /// Einstellungen am Gerät offen (dann keine Vorschau des Aufstehlichts)
@@ -333,6 +342,8 @@ impl Shared {
             light: OnceLock::new(),
             clock: OnceLock::new(),
             wake_clock: OnceLock::new(),
+            lamps: lamps::Live::default(),
+            lamp_clock: OnceLock::new(),
             stopping: AtomicBool::new(false),
             device_settings_open: AtomicBool::new(false),
             pending: Mutex::new(BTreeMap::new()),

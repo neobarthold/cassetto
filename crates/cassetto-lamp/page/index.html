@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nachtlicht (virtuell)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lampe.css">
+</head>
+<body>
+<main>
+  <section class="room" aria-label="Nachtlicht an der Steckdose">
+    <canvas></canvas>
+    <p class="says"><b id="text">…</b><span id="sub"></span></p>
+  </section>
+  <section class="side">
+    <article class="card" id="app" hidden>
+      <h2>Code für die Eltern-App (steht sonst auf dem Cassetto)</h2>
+      <p class="big code" id="app-code"></p>
+    </article>
+    <article class="card" id="pair" hidden>
+      <h2>Rückseite der Lampe</h2>
+      <div class="back">
+        <svg id="qr" role="img" aria-label="QR-Code zum Koppeln"></svg>
+        <div>
+          <p class="code" id="code"></p>
+          <p>Mit der Kamera vom Handy scannen oder den Code in der Eltern-App eintippen.</p>
+          <a id="link" target="_blank" rel="noopener">Eltern-App mit diesem Code öffnen</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" id="time">
+      <h2>Zeit</h2>
+      <p class="big" id="now"></p>
+      <div class="seg" role="group" aria-label="Tempo">
+        <button data-speed="1">Echtzeit</button><button data-speed="60">1 Minute je Sekunde</button><button data-speed="600">10 Minuten je Sekunde</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="next">Kurz vor den nächsten Wechsel</button>
+        <form id="jump"><label>Vor auf <input type="time" value="18:25" required></label><button class="btn">Los</button></form>
+      </div>
+    </article>
+    <article class="card">
+      <h2>Plan auf der Lampe</h2>
+      <div class="plan"><div id="bar"></div><i id="mark"></i></div>
+      <div class="ticks" id="ticks"></div>
+      <p class="note" id="plan"></p>
+    </article>
+    <article class="card">
+      <h2>Was kann passieren?</h2>
+      <label class="switch"><span>WLAN<small id="radio"></small></span><input type="checkbox" role="switch" id="wlan"></label>
+      <label class="switch"><span>Strom<small>Aus: Die Uhr steht, der Plan bleibt gespeichert.</small></span><input type="checkbox" role="switch" id="power"></label>
+      <div class="field"><span>Temperaturfühler</span>
+        <div class="seg" role="group" aria-label="Temperaturfühler">
+          <button data-heat="gut">38 °C</button><button data-heat="zu_warm">Zu warm</button><button data-heat="kein_fuehler">Abgerissen</button>
+        </div>
+      </div>
+      <button class="btn" id="reset">Lampe zurücksetzen</button>
+    </article>
+    <article class="card">
+      <h2>Verlauf</h2>
+      <ol id="log"></ol>
+    </article>
+  </section>
+</main>
+<script src="three.js"></script>
+<script src="zimmer.js"></script>
+<script src="lampe.js"></script>
+</body>
+</html>

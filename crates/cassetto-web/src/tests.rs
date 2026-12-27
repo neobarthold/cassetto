@@ -1,6 +1,7 @@
 //! API-Tests gegen den Router (ohne Netz): Kopplung, Token-Pflicht,
 //! Fehlversuch-Grenze, Herkunft, Bibliothek, Import mit dem Beispielkatalog,
-//! Warten an der Spotify-Grenze, Einstellungen, Update-Anforderung, Handys.
+//! Warten an der Spotify-Grenze, Einstellungen, Update-Anforderung, Handys,
+//! Nachtlichter.
 
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
@@ -18,6 +19,8 @@ use cassetto_common::paths::Paths;
 use cassetto_library::{Library, sample as lib_sample};
 
 use crate::{Shared, WebConfig, WebEvent, api, pairing};
+
+mod lamps;
 
 const HOST: &str = "192.168.1.20";
 static SEQ: AtomicU32 = AtomicU32::new(0);

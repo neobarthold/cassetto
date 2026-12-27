@@ -11,6 +11,8 @@
 //! (z. B. nach einem Rückfall ohne Datenrestore), öffnet sie sie nur lesend
 //! und schreibt nichts ([`Library::is_read_only`]).
 
+pub mod lamp;
+pub mod lamps;
 pub mod light;
 pub mod sample;
 pub mod schema;
