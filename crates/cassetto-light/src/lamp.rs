@@ -61,6 +61,15 @@ const RISE_EVERY_S: f64 = 0.25;
 pub const TOO_WARM_PSU: f32 = 60.0;
 pub const TOO_WARM_CHIP: f32 = 95.0;
 
+/// Temperatur am Netzteil in °C: Fühler 10 kΩ (B 3950) gegen 10 kΩ, `v` ist der
+/// Anteil der Spannung in der Mitte (0 bis 1). `None`: abgerissen oder Kurzschluss.
+pub fn celsius(v: f32) -> Option<f32> {
+    if !(0.03..0.92).contains(&v) {
+        return None;
+    }
+    Some(1.0 / (1.0 / 298.15 + libm::logf(v / (1.0 - v)) / 3950.0) - 273.15)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fault {
     TooWarm,
@@ -503,6 +512,23 @@ mod tests {
         assert_eq!(settled(&mut l, 1001.0).leds, [[0; 3]; LEDS]);
         l.reset(1004.0);
         assert_eq!(l.show(1004.0, 1.0), unpaired(true, false));
+    }
+
+    #[test]
+    fn the_sensor_reads_right_and_notices_when_it_is_torn_off() {
+        // Widerstände aus der Tabelle eines 10-kΩ-Fühlers mit B 3950
+        for (ohm, want) in [
+            (27_600.0, 5.0),
+            (10_000.0, 25.0),
+            (3_588.0, 50.0),
+            (2_472.0, 60.0),
+        ] {
+            let t = celsius(ohm / (ohm + 10_000.0)).unwrap();
+            assert!((t - want).abs() < 1.5, "{ohm}: {t}");
+        }
+        for v in [0.0, 0.029, 0.93, 1.0, f32::NAN, -1.0] {
+            assert_eq!(celsius(v), None, "{v}");
+        }
     }
 
     #[test]

@@ -1,0 +1,8 @@
+# Aufteilung der 4 MB. Die ersten 32 KB gehören dem Startprogramm (Bootloader).
+# Zwei Plätze für das Programm: Ein Update landet im freien, der alte bleibt da.
+# Name,  Art,  Unterart,  Beginn,   Größe
+otadata, data, ota,       0x9000,   0x2000
+fest,    data, undefined, 0xb000,   0x1000
+ota_0,   app,  ota_0,     0x10000,  0x1f0000
+ota_1,   app,  ota_1,     0x200000, 0x1f0000
+stand,   data, undefined, 0x3f0000, 0x10000

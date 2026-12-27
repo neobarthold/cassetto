@@ -1,4 +1,5 @@
 /target/
+/firmware/*/target/
 /.sysroot/
 /dist/
 __pycache__/

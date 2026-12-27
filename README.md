@@ -32,7 +32,7 @@ Alles auf einen Blick: **[neobarthold.github.io/cassetto](https://neobarthold.gi
 
 ## Zubehör: Nachtlicht
 
-Eine leuchtende Kugel für die Steckdose, 3D-gedruckt, mit WLAN und Bluetooth. Sie soll Rot und Grün des Aufstehlichts mitmachen. **Entwurf, noch nie gedruckt oder gebaut.** Vorhanden sind Konstruktion, Bauanleitung, ein Testprogramm für die LEDs und eine virtuelle Lampe, mit der sich Plan und Karte in der Eltern-App [am Rechner ausprobieren](docs/entwicklung.md#nachtlicht) lassen. Das Programm für den Funkchip fehlt noch, auf dem Cassetto ist die Karte deshalb ausgeschaltet. Nachbauen geht bis zum Test mit 5 V auf dem Tisch.
+Eine leuchtende Kugel für die Steckdose, 3D-gedruckt, mit WLAN und Bluetooth. Sie soll Rot und Grün des Aufstehlichts mitmachen. **Entwurf, noch nie gedruckt oder gebaut.** Vorhanden sind Konstruktion, Bauanleitung, ein Testprogramm für die LEDs und eine virtuelle Lampe, mit der sich Plan und Karte in der Eltern-App [am Rechner ausprobieren](docs/entwicklung.md#nachtlicht) lassen. Das [Programm für den Funkchip](docs/entwicklung.md#firmware-des-nachtlichts) lief bisher nur im Emulator und noch ohne Bluetooth, auf dem Cassetto ist die Karte deshalb ausgeschaltet. Nachbauen geht bis zum Test mit 5 V auf dem Tisch.
 
 [Ausprobieren](https://neobarthold.github.io/cassetto/docs/bauanleitung-nachtlicht/#ausprobieren) · [Bauanleitung](https://neobarthold.github.io/cassetto/docs/bauanleitung-nachtlicht/) · [Konzept](https://neobarthold.github.io/cassetto/docs/nachtlicht.html) · [Druckdaten](hardware/nachtlicht/README.md)
 

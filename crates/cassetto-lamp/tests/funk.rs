@@ -1,68 +1,19 @@
 //! Virtuelle Lampe gegen den echten Web-Server, über echtes HTTP: koppeln, neuer
 //! Plan nach einer Änderung, WLAN aus, Strom weg, entfernen.
 
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+mod home;
 
-use cassetto_catalog::sample::SampleCatalog;
+use std::time::Duration;
+
 use cassetto_lamp::{Heat, Options, Virtual};
-use cassetto_library::{Library, unix_now};
-use cassetto_web::{Shared, WebConfig};
-
-fn wait(what: &str, ready: impl Fn() -> bool) {
-    let start = Instant::now();
-    while !ready() {
-        assert!(start.elapsed() < Duration::from_secs(15), "{what}");
-        std::thread::sleep(Duration::from_millis(20));
-    }
-}
-
-struct Home {
-    dir: PathBuf,
-    url: String,
-    lib: Library,
-    shared: Arc<Shared>,
-}
-
-fn home() -> Home {
-    let dir = std::env::temp_dir().join(format!("cassetto-lamp-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    let db = dir.join("library.db");
-    let lib = Library::open(&db).unwrap();
-    // freier Port
-    let port = std::net::TcpListener::bind("127.0.0.1:0")
-        .and_then(|l| l.local_addr())
-        .unwrap()
-        .port();
-    let mut cfg = WebConfig::new(port, dir.join("covers"), "test");
-    cfg.fallback_port = None;
-    cfg.lamps = true;
-    cfg.paths = cassetto_common::paths::Paths::under(&dir.join("root"));
-    let shared = Shared::new(
-        cfg,
-        Arc::new(move || Library::open(&db).ok()),
-        Arc::new(SampleCatalog::default()),
-        Arc::new(|_| {}),
-    )
-    .unwrap();
-    // unabhängig davon, ob der Rechner seine Uhr mit systemd-timesyncd stellt
-    shared.set_lamp_clock(Arc::new(cassetto_library::wake::now_unix));
-    cassetto_web::spawn(shared.clone()).unwrap();
-    let url = format!("http://127.0.0.1:{port}");
-    Home {
-        dir,
-        url,
-        lib,
-        shared,
-    }
-}
+use cassetto_library::unix_now;
+use home::{home, wait};
 
 #[test]
 fn over_real_http() {
-    let h = home();
-    let v = Virtual::start(Options::new(&h.url, &h.dir.join("lampe"))).unwrap();
+    let h = home("lamp");
+    let url = format!("http://127.0.0.1:{}", h.port);
+    let v = Virtual::start(Options::new(&url, &h.dir.join("lampe"))).unwrap();
     wait("startet", || v.shows() == "ungekoppelt");
     let code = v.code();
     let id = h.lib.add_lamp(&code, "Lina", unix_now()).unwrap();

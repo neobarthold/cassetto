@@ -8,6 +8,7 @@ Eine leuchtende Kugel für die Steckdose, die Rot und Grün des Aufstehlichts mi
 - [Bauanleitung](../../docs/bauanleitung-nachtlicht/index.html) mit 3D-Modell, Filmen, Teileliste und einer Vorschau zum Ausprobieren
 - [Konzept](../../docs/nachtlicht.html) mit Entscheidungen, Verbindung zum Cassetto und Quellen
 - [Testprogramm](../../firmware/nachtlicht-test/nachtlicht-test.ino) für den XIAO ESP32-C6, GPL-3.0
+- [Programm der Lampe](../../docs/entwicklung.md#firmware-des-nachtlichts), GPL-3.0, bisher nur im Emulator gelaufen
 
 Hardware und Anleitung stehen unter [CC BY-NC-SA 4.0](../../LICENSES/CC-BY-NC-SA-4.0.txt).
 

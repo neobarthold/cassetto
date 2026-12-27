@@ -13,7 +13,7 @@ use cassetto_light::lamp::{LEDS, PAIR_WAIT_S, PLACE, SHARE, Show};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{Heat, Virtual};
+use crate::{Heat, Virtual, qr};
 
 type S = State<Arc<Virtual>>;
 
@@ -97,24 +97,14 @@ async fn state(State(v): S) -> Json<Value> {
         "wait_minutes": PAIR_WAIT_S / 60.0,
         "code": code.grouped(),
         "link": link(&o.cassetto),
-        "qr": wait.map(|_| qr(&link(o.qr.as_deref().unwrap_or(&o.cassetto)))),
+        "qr": wait
+            .and_then(|_| qr(&link(o.qr.as_deref().unwrap_or(&o.cassetto))))
+            .map(|(size, path)| json!({ "size": size, "path": path })),
         "plan": plan,
         "heard": s.heard.map(|t| t.elapsed().as_secs()),
         "trouble": s.trouble,
         "log": s.log,
     }))
-}
-
-/// QR-Code als Pfad für `<path d>` und Kantenlänge
-fn qr(text: &str) -> Option<Value> {
-    let code = qrcode::QrCode::new(text.as_bytes()).ok()?;
-    let n = code.width();
-    let dark = code.to_colors();
-    let path: String = (0..n * n)
-        .filter(|i| dark[*i] == qrcode::Color::Dark)
-        .map(|i| format!("M{} {}h1v1h-1z", i % n, i / n))
-        .collect();
-    Some(json!({ "size": n, "path": path }))
 }
 
 #[derive(Deserialize)]
