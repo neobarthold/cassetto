@@ -54,3 +54,26 @@ jobs:
           toolchain: stable # nötig, weil per SHA gepinnt
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2 (v2.9.3)
       - run: cargo test --workspace
+
+  nachtlicht:
+    name: Nachtlicht (Firmware)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: firmware/nachtlicht
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (Branch, Stand 2026-11-23)
+        with:
+          toolchain: stable # nötig, weil per SHA gepinnt
+          targets: riscv32imac-unknown-none-elf
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2 (v2.9.3)
+        with:
+          workspaces: firmware/nachtlicht
+      - run: cargo fmt --check
+      - name: clippy (Chip)
+        run: cargo clippy --locked --release -- -D warnings
+      - name: clippy (Emulator)
+        run: cargo clippy --locked --release --no-default-features -- -D warnings
+      - run: cargo build --locked --release

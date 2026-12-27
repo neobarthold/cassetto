@@ -193,9 +193,14 @@ crates/cassetto-light/             Licht ohne Betriebssystem (`no_std`), für So
   src/scene.rs, src/sk9822.rs   Bewegungen, Überblenden; Farben und Strom für SK9822
   src/plan.rs, src/lamp.rs      Plan des Nachtlichts; was die Lampe zeigt, Wärmeschutz, Speicher
   src/link.rs, src/radio.rs     Funk: Code, Schlüssel, Unterschriften; was die Lampe fragt
+  src/http.rs                   Frage und Antwort als HTTP
+  src/store.rs, src/setup.rs    Speichern, das einen Stromausfall übersteht; Code und WLAN vom Rechner
 crates/cassetto-lamp/              virtuelles Nachtlicht am Rechner (nicht auf dem Gerät)
   examples/nachtlicht.rs        Eltern-App und Lampe zusammen, mit Zeitraffer
-  tests/funk.rs                 Lampe gegen den echten Web-Server
+  src/bin/nachtlicht-einrichten.rs  Code, Aufkleber und WLAN für eine echte Lampe vorbereiten
+  tests/funk.rs                 virtuelle Lampe gegen den echten Web-Server
+  tests/emulator.rs             echte Firmware im Emulator gegen den echten Web-Server
+firmware/nachtlicht/               Programm für den Funkchip, eigener Arbeitsbereich (siehe „Firmware des Nachtlichts“)
 crates/cassetto-system/            WLAN, Bluetooth, Neustart, Herunterfahren (Phase 4), ohne Slint, zwei eigene Threads
   src/service.rs                SystemHandle: Befehle rein, Zustand raus (Oberfläche und Web-Server),
                                 Neustart der Threads nach Panic
@@ -937,7 +942,8 @@ Einschalten nachspielen: `CASSETTO_UPTIME_FILE` mit `25.0` als Inhalt, `CASSETTO
 ### Nachtlicht
 
 Leuchtende Kugel für die Steckdose, noch **nicht gebaut** (Konzept: [nachtlicht.html](nachtlicht.html)). Fertig sind
-der Plan im Cassetto, die Karte in der Eltern-App und eine virtuelle Lampe. Auf dem Gerät ist alles aus, bis
+der Plan im Cassetto, die Karte in der Eltern-App, eine virtuelle Lampe und das [Programm für den
+Funkchip](#firmware-des-nachtlichts), noch ohne Bluetooth. Auf dem Gerät ist alles aus, bis
 `lamps = true` in `cassetto.toml` steht: Dann erst gibt es die Karte und die Pfade `/api/lamps…` und `/api/lamp/…`.
 
 **Ausprobieren ohne Hardware:**
@@ -977,6 +983,72 @@ Version nach einem Rückfall die Bibliothek weiter schreiben. Der Schlüssel jed
 | `POST /api/lamps/{id}/switch {on}` | von Hand, bis zum nächsten Wechsel im Plan |
 | `DELETE /api/lamps/{id}` | entfernen; die Lampe löscht Schlüssel und Plan, sobald sie sich meldet |
 | `POST /api/lamp/hello` · `POST /api/lamp/sync` | nur für Lampen, ohne Token, mit Unterschrift |
+
+### Firmware des Nachtlichts
+
+`firmware/nachtlicht` ist das Programm für den XIAO ESP32-C6 (Rust ohne Betriebssystem, `esp-hal`). Was die Lampe zeigt
+und fragt, kommt aus `cassetto-light`, genau wie bei der virtuellen Lampe. **Bisher lief es nur im Emulator, nie auf
+einem echten Chip.** Bluetooth und Updates über den Cassetto fehlen noch.
+
+**Bauen:** einmal `rustup target add riscv32imac-unknown-none-elf`, dann im Ordner `firmware/nachtlicht`:
+
+```sh
+cargo build --release                         # für den Chip
+cargo build --release --no-default-features   # für den Emulator: Netzwerkkarte statt WLAN, erdachte Fühler
+```
+
+**Im Emulator prüfen** (rund 20 s, ohne Chip): `scripts/nachtlicht-emulator.sh`. Dazu gehören
+[espflash](https://github.com/esp-rs/espflash) (geprüft mit 4.7.0) und [QEMU von
+Espressif](https://github.com/espressif/qemu/releases) (`qemu-riscv32-softmmu`, geprüft mit
+`esp-develop-9.2.2-20261109`); das übliche QEMU kennt den Chip nicht. Der Test koppelt, schaltet um, zieht mehrmals den
+Stecker, kurz nachdem ein neuer Plan kam, und entfernt die Lampe wieder. Nicht nachgebildet sind WLAN, Antenne, LEDs,
+Taste, Temperaturfühler, Zufall, der Wechsel zwischen Threads (das Licht läuft dort in einem Interrupt) und der Neustart
+im Betrieb.
+
+**Auf den Chip** (über USB-C, ohne Netzteil):
+
+```sh
+cargo run -p cassetto-lamp --bin nachtlicht-einrichten -- ~/nachtlicht   # im Hauptordner
+cd firmware/nachtlicht
+cargo build --release
+espflash erase-flash --chip esp32c6           # nur beim ersten Mal
+espflash write-bin --chip esp32c6 0xb000 ~/nachtlicht/fest.bin
+espflash flash --chip esp32c6 --flash-size 4mb --partition-table partitions.csv --target-app-partition ota_0 \
+  --monitor target/riscv32imac-unknown-none-elf/release/nachtlicht
+```
+
+`nachtlicht-einrichten` fragt nach dem WLAN (2,4 GHz) und schreibt `fest.bin` und `aufkleber.svg` für die Rückseite. In
+beiden steht der Code, in `fest.bin` auch das WLAN-Passwort: nicht weitergeben. Ein zweiter Aufruf mit demselben Ordner
+ändert nur das WLAN, Code und Adresse bleiben, der Aufkleber gilt weiter. Taste BOOT fünf Sekunden drücken: Schlüssel
+und Plan sind weg, Code und WLAN bleiben.
+
+**Speicher** (`partitions.csv`, 4 MB):
+
+| Bereich | Größe | Inhalt |
+|---|---|---|
+| `fest` | 4 KB | Code, WLAN, Adresse des Cassetto. Schreibt nur der Rechner |
+| `ota_0`, `ota_1` | je 2,03 MB | Programm und Platz für das nächste |
+| `stand` | 64 KB | Schlüssel und Plan, reihum in 8 Plätzen mit Zähler und Prüfsumme |
+
+Gemessen am 27.12.2026: Das Programm belegt 0,71 MB (35 %), mit Bluetooth und einem kleinen Probedienst wären es 1,16 MB
+(57 %). Ein Bild zu rechnen dauert geschätzt 1 ms (Befehle im Emulator gezählt), alle 40 ms ist eins fällig.
+
+**Sicherheit im Betrieb:** Nach dem Einschalten sind die LEDs dunkel, bis die Uhrzeit sicher ist (ungekoppelt atmen sie
+weiß). Das Licht hat Vorrang vor dem Funk und einen eigenen Stack von 16 KB: Im Interrupt nähme es sich den der gerade
+laufenden Aufgabe, und die des WLANs hat nur knapp 7 KB. Bleibt das Licht 8 s stehen oder der Funk 5 min, startet ein
+Wächter den Chip neu, ebenso nach einem Absturz. Temperaturen misst dagegen der Ablauf mit dem kleinsten Vorrang, weil
+sich Fühler und Funk eine Leitung im Chip teilen. Kommt 10 s lang keine, geht das Licht aus, nach 30 s bleibt es bis zum
+nächsten Einstecken aus. Meldet sich der Cassetto trotz WLAN 15 min nicht, verbindet sich die Lampe neu. Im Protokoll
+(USB) stehen nie Code, Schlüssel, WLAN-Name oder Passwort.
+
+**Auf dem echten Chip noch zu prüfen:** Empfang mit der eingebauten Antenne, Verbindung über Tage (auch mit nächtlicher
+WLAN-Pause), Suche nach `cassetto.local`, Farben und Ruhe der LEDs neben dem WLAN, beide Temperaturen gegen ein
+Thermometer (auch bei schlafendem Funk), Taste, Neustart durch den Wächter und freier Arbeitsspeicher (steht nach jedem
+Verbinden im Protokoll).
+
+**Vor Updates über den Cassetto:** Der Startcode, den `espflash` mitbringt, kehrt nach einem Fehlstart nicht zum vorigen
+Programm zurück (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` ist aus). Dafür braucht es einen eigenen, mit ESP-IDF gebauten,
+und der kommt nur über USB auf den Chip.
 
 ### Neues WLAN (Hotspot „Cassetto-Setup“)
 

@@ -7,15 +7,19 @@
 //! WLAN, Strom, Wärme und „Zurücksetzen“ lassen sich auf der Seite schalten.
 
 pub mod page;
+pub mod setup;
 
 use std::collections::VecDeque;
+use std::io::{Read, Write};
+use std::net::{TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use cassetto_light::http::{self, Answer, Reader};
 use cassetto_light::lamp::{Fault, LEDS, Lamp, Memory, PAIR_WAIT_S, Show};
-use cassetto_light::link::{Code, LAMP_HEADER, MAC_HEADER, Report};
+use cassetto_light::link::{Code, Report};
 use cassetto_light::plan::Kind;
 use cassetto_light::radio::{Heard, Radio, Request};
 use cassetto_light::sk9822::Output;
@@ -251,14 +255,6 @@ impl Virtual {
     // ------------------------------------------------------------ Funk
 
     fn talk(&self) {
-        let agent: ureq::Agent = ureq::Agent::config_builder()
-            .http_status_as_error(false)
-            .user_agent("cassetto-nachtlicht")
-            .timeout_connect(Some(Duration::from_secs(5)))
-            .timeout_global(Some(Duration::from_secs(40)))
-            .max_redirects(0)
-            .build()
-            .into();
         loop {
             let asked = {
                 let mut s = self.lock();
@@ -287,9 +283,9 @@ impl Virtual {
             };
             // eigener Faden, damit „WLAN aus“ das Warten auf die Antwort beendet
             let (tx, rx) = mpsc::channel();
-            let (agent, base) = (agent.clone(), self.options.cassetto.clone());
+            let base = self.options.cassetto.clone();
             std::thread::spawn(move || {
-                let _ = tx.send(send(&agent, &base, &name, &request));
+                let _ = tx.send(send(&base, &name, &request));
             });
             let answer = loop {
                 match rx.recv_timeout(Duration::from_millis(50)) {
@@ -435,37 +431,49 @@ fn random<const N: usize>() -> [u8; N] {
     b
 }
 
-struct Answer {
-    status: u16,
-    mac: String,
-    body: Vec<u8>,
+/// QR-Code: Kantenlänge und Pfad für `<path d>`
+fn qr(text: &str) -> Option<(usize, String)> {
+    let code = qrcode::QrCode::new(text.as_bytes()).ok()?;
+    let n = code.width();
+    let dark = code.to_colors();
+    let path = (0..n * n)
+        .filter(|i| dark[*i] == qrcode::Color::Dark)
+        .map(|i| format!("M{} {}h1v1h-1z", i % n, i / n))
+        .collect();
+    Some((n, path))
 }
 
-fn send(agent: &ureq::Agent, base: &str, lamp: &str, q: &Request) -> Result<Answer, &'static str> {
-    let mut r = agent
-        .post(format!("{base}{}", q.path))
-        .header("content-type", "application/json")
-        // wie jede schreibende Anfrage an die Eltern-App
-        .header("origin", base)
-        .header(LAMP_HEADER, lamp);
-    if let Some(m) = &q.mac {
-        r = r.header(MAC_HEADER, m);
+fn send(base: &str, lamp: &str, q: &Request) -> Result<Answer, &'static str> {
+    const LOST: &str = "Verbindung abgerissen";
+    let host = base.trim_start_matches("http://");
+    let address = if host.contains(':') {
+        host.to_string()
+    } else {
+        format!("{host}:80")
+    };
+    let mut stream = address
+        .to_socket_addrs()
+        .ok()
+        .and_then(|mut all| {
+            all.find_map(|a| TcpStream::connect_timeout(&a, Duration::from_secs(5)).ok())
+        })
+        .ok_or("Cassetto nicht erreichbar")?;
+    let timeout = Some(Duration::from_secs(40));
+    stream.set_read_timeout(timeout).map_err(|_| LOST)?;
+    stream
+        .write_all(&http::request(host, lamp, q))
+        .map_err(|_| LOST)?;
+    let (mut reader, mut chunk) = (Reader::default(), [0; 512]);
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(n) if n > 0 => {
+                if let Some(answer) = reader.push(&chunk[..n])? {
+                    return Ok(answer);
+                }
+            }
+            _ => return Err(LOST),
+        }
     }
-    let mut a = r.send(&q.body).map_err(|e| {
-        log::debug!("Funk: {e}");
-        "Cassetto nicht erreichbar"
-    })?;
-    let mac = a.headers().get(MAC_HEADER).and_then(|v| v.to_str().ok());
-    Ok(Answer {
-        status: a.status().as_u16(),
-        mac: mac.unwrap_or_default().into(),
-        body: a
-            .body_mut()
-            .with_config()
-            .limit(64 * 1024)
-            .read_to_vec()
-            .map_err(|_| "Antwort abgerissen")?,
-    })
 }
 
 /// Was sie zeigt, als Satz

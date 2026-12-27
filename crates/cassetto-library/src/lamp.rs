@@ -856,6 +856,36 @@ mod tests {
         }
     }
 
+    /// Die Lampe hat wenig Arbeitsspeicher und liest nur kurze Antworten.
+    #[test]
+    fn the_longest_plan_fits_into_the_lamp() {
+        use cassetto_light::http::ANSWER_MAX;
+        use cassetto_light::link::Reply;
+
+        let mut l = LampSettings::default();
+        l.look.colors = vec![[255; 3]; crate::light::COLORS_MAX];
+        l.look.effect = Effect::Rainbow;
+        (l.look.level, l.look.seconds) = (100, 30);
+        let mut w = wake_on();
+        w.red_minutes = 60;
+        let longest = (0..24)
+            .map(|h| {
+                let now = format!("2026-12-24T{h:02}:00");
+                let t = run(&now, &w, &l, None);
+                let now = at(&now, Twice::First);
+                let reply = Reply {
+                    ticket: "f".repeat(64),
+                    now: Some(now as f64 + 0.123_456),
+                    plan: Some(plan(u64::MAX, now, t.steps)),
+                    forget: true,
+                };
+                serde_json::to_vec(&reply).unwrap().len()
+            })
+            .max()
+            .unwrap();
+        assert!(longest * 2 < ANSWER_MAX, "{longest} von {ANSWER_MAX}");
+    }
+
     #[test]
     fn plans_are_renewed_every_hour() {
         let p = plan(1, 1000, vec![Step::dark(0, Kind::Off)]);

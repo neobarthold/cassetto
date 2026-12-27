@@ -1,0 +1,11 @@
+[build]
+target = "riscv32imac-unknown-none-elf"
+
+[target.riscv32imac-unknown-none-elf]
+rustflags = ["-C", "link-arg=-Tlinkall.x"]
+
+[env]
+# Fremde Bausteine melden nur Warnungen: Im Protokoll soll nie etwas aus dem WLAN
+# stehen, das dort nicht hingehört.
+ESP_LOG = "warn,nachtlicht=info"
+ESP_RADIO_CONFIG_WIFI_SOFTAP_SUPPORT = "false"
