@@ -22,12 +22,12 @@ def _start():
     k, x, y = 1.7, 170, 226  # Mitte der Steckdose
     q = lambda b, h, my, r: box(round(x - b * k / 2, 1), round(y - my * k - h * k / 2, 1), round(b * k, 1), round(h * k, 1), r)
     vorn = q(80.7, 151.8, 35.5, 8) + q(55.2, 55.2, 71, 3) + line(f"M{x - 20} {y - 71 * k}H{x + 20}", 2) + q(55.2, 55.2, 0, 3)
-    ball = kreis(x, y + 9 * k, round(48 * k, 1), "white", 3.4)
+    ball = kreis(x, y + 9 * k, round(50 * k, 1), "white", 3.4)
     glanz = line(f"M{x - 56} {y - 6}Q{x - 44} {y - 38} {x - 14} {y - 48}", 2)
     w, my = 420, y + 9 * k  # Wand und Kugelmitte in der Seitenansicht
-    r, mz = 48 * k, w + 30 * k
+    r, mz = 50 * k, w + 32 * k
     import math
-    rand = math.sqrt(r * r - (30 * k - 2.2 * k) ** 2)
+    rand = math.sqrt(r * r - (32 * k - 2.2 * k) ** 2)
     seite = (
         line(f"M{w} 40V{y + 130}", 3.4) + "".join(line(f"M{w} {yy}L{w - 16} {yy + 16}", 1.6) for yy in range(52, y + 118, 22))
         + box(w, y - 111.4 * k, 1.4 * k, 151.8 * k, 1)
@@ -38,9 +38,9 @@ def _start():
     )
     return (
         vorn + ball + glanz + seite
-        + mass(w, y + 112, w + 78 * k, y + 112, "78 mm", 0, 26)
-        + mass(round(x - 48 * k, 1), y + 112, round(x + 48 * k, 1), y + 112, "96 mm", 0, 26)
-        + t(x, 392, "von vorn", 17) + t(w + 39 * k, 392, "von der Seite", 17)
+        + mass(w, y + 112, w + 82 * k, y + 112, "82 mm", 0, 26)
+        + mass(round(x - 50 * k, 1), y + 112, round(x + 50 * k, 1), y + 112, "100 mm", 0, 26)
+        + t(x, 392, "von vorn", 17) + t(w + 41 * k, 392, "von der Seite", 17)
     )
 
 
@@ -244,9 +244,9 @@ def _anschluesse():
 ANSCHLUESSE = _anschluesse()
 
 # ---------------------------------------------------------------- USB-Kabel und Sicherung
-_stecker = box(40, 150, 74, 46, 3) + line("M52 164h14M52 182h14", 2.4) + box(114, 136, 74, 74, 8)
+_stecker = box(40, 150, 74, 46, 3) + line("M52 164h14M52 182h14", 2.4) + box(114, 136, 74, 74, 8) + box(133, 210, 36, 22, 5) + line("M133 217H169M133 225H169", 2)
 _mantel = lambda bis: f'<path d="M151 210V238Q151 262 176 262H{bis}" fill="none" stroke-width="24"/><path d="M151 212V238Q151 262 176 262H{bis}" fill="none" stroke="white" stroke-width="18"/>'
-KABEL_1 = _stecker + _mantel(330) + line("M330 226V298", 2.4).replace("<path", '<path stroke-dasharray="6 5"') + icon("seitenschneider", 344, 182, 1.7) + mass(151, 330, 330, 330, "4 cm", 0, 28) + t(420, 330, "Rest weglegen", 20, "start")
+KABEL_1 = _stecker + _mantel(330) + line("M330 226V298", 2.4).replace("<path", '<path stroke-dasharray="6 5"') + icon("seitenschneider", 344, 182, 1.7) + mass(151, 330, 330, 330, "4,5 cm", 0, 28) + line("M151 236V320", 1.6).replace("<path", '<path stroke-dasharray="3 5"') + t(204, 156, "Knickschutz bleibt dran", 18, "start") + line("M202 160L170 214", 2) + t(420, 330, "Rest weglegen", 20, "start")
 _adern4 = "".join(line(f"M300 {254 + 6 * i}Q340 {254 + 6 * i} 380 {190 + 48 * i}H{446 if i in (0, 3) else 404}", 4) for i in range(4))
 KABEL_2 = (
     _stecker + _mantel(300) + "".join(line(f"M300 {254 + 6 * i}Q340 {254 + 6 * i} 380 {150 + 62 * i}H440", 4) + line(f"M440 {150 + 62 * i}H466", 7) for i in range(4))
@@ -343,7 +343,7 @@ AMPERE = _kiste(24, 118, 170, 116, "", "") + t(109, 152, "Labornetzteil", 19) + 
 
 
 # ---------------------------------------------------------------- Vorderseite des Trägers mit den Klebemaßen, 1 mm = 5,4
-def _kleben(ab=26.25, halb=16.25, usb=10.0, vornoben=14.8):
+def _kleben(ab=26.25, halb=16.25, usb=10.0, vornoben=14.3):
     k, x, o = 5.4, 300, 52
     y = lambda v: round(o + (ab - v) * k, 1)
     feld = lambda b, oben, unten, r=2, **_: box(round(x - b * k, 1), y(oben), round(2 * b * k, 1), round((oben - unten) * k, 1), r)
@@ -352,10 +352,10 @@ def _kleben(ab=26.25, halb=16.25, usb=10.0, vornoben=14.8):
         b = zahl * 3.472
         out += feld(b, oben, unten) + "".join(box(round(x + (i + .5 - zahl / 2) * 6.944 * k - 13, 1), y((oben + unten) / 2) - 13, 26, 26, 2) for i in range(zahl))
     rechts, links = x + halb * k, x - halb * k
-    out += line(f"M{rechts + 6} {y(ab)}H{rechts + 150}", 1.6) + line(f"M{rechts + 6} {y(vornoben)}H{rechts + 60}", 1.6) + mass(rechts + 44, y(ab), rechts + 44, y(vornoben), "11,5", 12, 6, "start")
+    out += line(f"M{rechts + 6} {y(ab)}H{rechts + 150}", 1.6) + line(f"M{rechts + 6} {y(vornoben)}H{rechts + 60}", 1.6) + mass(rechts + 44, y(ab), rechts + 44, y(vornoben), "12", 12, 6, "start")
     out += line(f"M{rechts + 6} {y(-2)}H{rechts + 150}", 1.6) + mass(rechts + 130, y(ab), rechts + 130, y(-2), "28,3", 12, 6, "start")
     out += line(f"M{links - 6} {y(-14)}H{links - 60}", 1.6) + line(f"M{links - 6} {y(ab)}H{links - 60}", 1.6) + mass(links - 44, y(ab), links - 44, y(-14), "40,3", -12, 6, "end")
-    return out + t(links - 20, y(20.8) + 6, "Streifen 6", 17, "end").replace(f'x="{links - 20}"', 'x="150"') + t(x, 372, "Streifen 6 steht oben 0,5 mm über. Beide sitzen in der Mitte.", 18) + t(x, 398, "Alle Maße ab Oberkante der Hülse", 16)
+    return out + t(links - 20, y(20.3) + 6, "Streifen 6", 17, "end").replace(f'x="{links - 20}"', 'x="150"') + t(x, 372, "Streifen 6 schließt oben bündig ab. Beide sitzen in der Mitte.", 18) + t(x, 398, "Alle Maße ab Oberkante der Hülse", 16)
 
 
 KLEBEN = _kleben()

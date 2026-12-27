@@ -18,12 +18,12 @@ Hardware und Anleitung stehen unter [CC BY-NC-SA 4.0](../../LICENSES/CC-BY-NC-SA
 
 | Datei in `druck/` | Was | Größe in mm | PETG |
 |---|---|---|---|
-| `00-probe-fuss`, `00-probe-haube` | Passprobe: die hinteren Scheiben von Träger und Haube | 73 × 73 × 8,5 und 90 × 90 × 10,8 | 21 g |
-| `00-probe-kuppe` | der vorderste Teil der Haube: Druckbild und Licht | 75 × 75 × 18 | 10 g |
+| `00-probe-fuss`, `00-probe-haube` | Passprobe: die hinteren Scheiben von Träger und Haube | 73 × 73 × 8,5 und 93 × 93 × 10,8 | 21 g |
+| `00-probe-kuppe` | der vorderste Teil der Haube: Druckbild und Licht | 77 × 77 × 18 | 11 g |
 | `00-attrappe` | ersetzt beim Falltest das Netzteil, mit 85 % Füllung gleich schwer | 28 × 48 × 59,4 | 86 g |
 | `01-traeger` | umschließt das Netzteil, trägt LEDs und Elektronik | 73 × 73 × 58 | 33 g |
 | `02-boden` | hält das Netzteil von hinten | 66 × 67 × 2,5 | 7 g |
-| `03-haube-kugel` | die Kugel | 96 × 96 × 75,8 | 46 g |
+| `03-haube-kugel` | die Kugel | 100 × 100 × 79,8 | 51 g |
 
 Jedes Teil gibt es als 3MF zum Drucken und als STEP zum Bearbeiten. `baugruppe.step` zeigt alles eingebaut, `pruefung.json` enthält die Prüfwerte, `modell.js` die Netze für Bauanleitung und Konzept. Druckeinstellungen stehen in den 3MF nur als Text, im Druckprogramm stellst du sie selbst ein.
 
@@ -46,7 +46,10 @@ Eigene Maße brauchen einen eigenen Ordner, damit die fertigen Dateien in `druck
 | Netzteil, Länge ohne Stecker | `laenge` | 55 | 54,3 bis 55,5 |
 | Platte zwischen Stecker und Netzteil | `platte_t` | 4,4 | 4,3 bis 4,5 |
 | Schalterrahmen, Überstand vor der Steckdose | `rahmen` | 1,4 | bis 1,5 |
-| USB-Winkelstecker, Höhe über der Buchse | `stecker_t` | 11 | bis 11 |
+| USB-Winkelstecker, Höhe über der Buchse | `stecker_t` | 15 | bis 15,5 |
+| USB-Winkelstecker, Länge mit Knickschutz | `knick_l` | 24 | bis 24,5 |
+| Knickschutz, Durchmesser | `knick_d` | 8,4 | bis 9 |
+| Knickschutz, Mitte über der Buchse | `knick_z` | 10,5 | bis 11 |
 
 Alle weiteren Maße mit Grenzen stehen auf der Seite [„Messwerte eintragen“](../../docs/bauanleitung-nachtlicht/index.html#werte), die auch den Befehl schreibt. Manche Maße stören nur zusammen, das prüft die Seite ebenfalls. Platte und Länge dürfen zusammen höchstens 59,9 mm ergeben, sonst braucht es eine größere Kugel. Ob es wirklich passt, zeigt erst die Passprobe.
 
@@ -85,7 +88,7 @@ Das Testprogramm hält die LEDs rechnerisch unter 350 mA. Es macht sie erst nach
 - Unmögliche Maße werden vor dem Rechnen abgelehnt.
 - Geschriebene Dateien werden neu eingelesen und verglichen.
 
-Gewicht und Drehmoment sind Schätzungen aus Volumen und Datenblatt: rund 200 g und 0,07 bis 0,11 Nm. IEC 60598-2-12 erlaubt 0,25 Nm. Nicht geprüft sind Festigkeit, Wärme, Fall und Funk, das geht nur am gebauten Stück.
+Gewicht und Drehmoment sind Schätzungen aus Volumen und Datenblatt: rund 205 g und 0,08 bis 0,11 Nm. IEC 60598-2-12 erlaubt 0,25 Nm. Nicht geprüft sind Festigkeit, Wärme, Fall und Funk, das geht nur am gebauten Stück.
 
 ## Bauanleitung ändern
 

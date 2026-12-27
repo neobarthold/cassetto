@@ -20,7 +20,7 @@ import manifold3d as mf
 import numpy as np
 import trimesh
 from build123d import (
-    Axis, Box, Compound, Cone, Cylinder, Edge, Face, Plane, Pos, Sphere, Vector, Wire,
+    Axis, Box, Circle, Compound, Cone, Cylinder, Edge, Face, Plane, Pos, Sphere, Vector, Wire,
     export_step, extrude, fillet, import_step, revolve,
 )
 
@@ -48,20 +48,24 @@ class Netzteil:
 
 @dataclass(frozen=True)
 class Umgebung:
-    """Steckdose und USB-Stecker. Angenommen, nicht gemessen."""
+    """Steckdose und USB-Stecker. Angenommen, nicht gemessen. Vom Händler des Kabels CU-AL-03-BK bemaßt sind nur
+    stecker_t, knick_l und kabel_d, alles Übrige am Stecker ist aus seinen Fotos zurückgerechnet."""
     rahmen: float = 1.4  # so weit steht der Rahmen vor der Fläche, auf der das Netzteil aufliegt
     wippe: float = 43.5  # Unterkante der Schalterwippe über der Steckachse
     wippe_t: float = 2.5
-    stecker_b: float = 18.0  # USB-Winkelstecker, größte Außenmaße
-    stecker_h: float = 9.0
-    stecker_t: float = 11.0  # so weit steht er vor dem Netzteil
+    stecker_b: float = 16.0  # USB-Winkelstecker, größte Außenmaße des Kopfes
+    stecker_h: float = 8.0
+    stecker_t: float = 15.0  # so weit steht er vor dem Netzteil
+    knick_l: float = 24.0  # Kopf und Knickschutz zusammen, in Richtung des Kabels
+    knick_d: float = 8.4
+    knick_z: float = 10.5  # Mitte des Knickschutzes vor dem Netzteil
     kabel_d: float = 5.0
 
 
 @dataclass(frozen=True)
 class Kugel:
-    radius: float = 48.0
-    mitte_z: float = 30.0
+    radius: float = 50.0
+    mitte_z: float = 32.0
     wand: float = 1.6
     hinten: float = 2.2  # Hinterkante der Haube vor der Steckdose
 
@@ -313,8 +317,14 @@ def einbauten():
     e["treiber"] = span((AB + 1, AB + 14.2), (-13.2, 13.2), (FLANSCH_V + 0.5, FLANSCH_V + 12))
     e["sicherung"] = span((AB + 0.3, AB + 5), (3, 17), (33, 50))
     e["fuehler"] = span((-AB - 1.6, -N.breite / 2 - 0.01), (-3.5, 3.5), (38.5, 43.5))  # liegt am Netzteil an
-    # Kabel: gerade aus dem Stecker, um die Kante der Hülse und an der rechten Seite nach hinten
-    e["kabel"] = span((b + 0.1, AB + 0.2), (N.usb_y - k, N.usb_y + k), (VORN + 0.1, VORN + 0.1 + 2 * k)) + span((AB + 0.2, AB + 0.2 + 2 * k), (N.usb_y - k, N.usb_y + k), (50.1, VORN + 0.1 + 2 * k))
+    # Knickschutz, dahinter das Kabel: über die Kante der Hülse, dann im engsten zumutbaren Bogen
+    # (1,5-facher Durchmesser) an der rechten Seite nach hinten
+    zk, xk, bogen = N.platte_t + N.laenge + U.knick_z, U.knick_l - b, 3 * k
+    quer = lambda r, x0, x1, z: Pos((x0 + x1) / 2, N.usb_y, z) * Cylinder(r, x1 - x0, rotation=(0, 90, 0))
+    e["knickschutz"] = quer(U.knick_d / 2, b, xk, zk)
+    xb, zb = max(xk, AB) + 0.1, max(zk, VORN + 0.1 + k)
+    kreis = Plane(origin=(xb, N.usb_y, zb), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Circle(k)
+    e["kabel"] = quer(k, xk, xb, zb) + revolve(kreis, Axis((xb, N.usb_y, zb - bogen), (0, 1, 0)), 90) + zyl(k, (50.1, zb - bogen), xb + bogen, N.usb_y)
     e["kondensator"] = span((-AB - 0.5, -AB - 9), (-8, 8), (FLANSCH_V + 0.5, FLANSCH_V + 10))
     return {k: solide(v, k) for k, v in e.items()}
 
@@ -398,7 +408,7 @@ def pruefen(teile, kauf):
     auf = lambda grad, z: zu.rotate((0, 0, grad)).translate((0, 0, z))
     offen = [*fuss.values(), auf_stift]
     stoss = lambda h: sum(schnitt(h, v) for v in offen)
-    for z in np.arange(0, 78, 1.5):
+    for z in np.arange(0, 82, 1.5):
         assert (v := stoss(auf(M.dreh, z))) < 0.02, f"Beim Aufsetzen stößt die Haube {z:g} mm vor dem Ziel an ({v:.2f} mm³)"
     for w in np.arange(0, M.dreh + 0.1, 2):
         assert (v := stoss(auf(w, 0))) < 0.02, f"Beim Drehen stößt die Haube {w:g} Grad vor dem Ziel an ({v:.2f} mm³)"
@@ -467,7 +477,7 @@ def pruefen(teile, kauf):
     bericht["kleben_mm"] = {"streifen_5": [round(AH + 2, 2), round(AH + 14, 2)], "streifen_6": [round(AH - VORNOBEN - 12, 2), round(AH - VORNOBEN, 2)]}
     bericht["steckdose"]["platz_unter_der_wippe_mm"] = round(U.wippe - bericht["aussen_mm"]["ueber_steckachse"], 2)
     assert bericht["steckdose"]["platz_unter_der_wippe_mm"] >= 2, "Unter der Schalterwippe bleiben weniger als 2 mm Platz"
-    assert bericht["aussen_mm"]["tiefe"] <= 80, "Die Lampe wird tiefer als 80 mm"
+    assert bericht["aussen_mm"]["tiefe"] <= 83, "Die Lampe wird tiefer als 83 mm"
     return bericht
 
 
@@ -522,6 +532,7 @@ def ansicht(gruppe, out):
         "schrauben": SCHRAUBEN, "schloss": SCHLOSS, "R": K.radius, "MZ": MITTE_Z, "hinten": K.hinten,
         **{k: getattr(N, k) for k in ("breite", "hoehe", "laenge", "platte_t", "hals_t", "stift_y", "usb_y")},
         "trag_z": TRAG, "stift_zu": STIFT_ZU, "stift_auf": STIFT_AUF, "vornoben": VORNOBEN, "stecker_t": U.stecker_t,
+        **{k: getattr(U, k) for k in ("stecker_b", "stecker_h", "knick_l", "knick_d", "knick_z", "kabel_d")},
         **{k: getattr(M, k) for k in ("boden_z", "funk_luft", "flansch_r", "band_z", "band_unten", "band_t", "band_b", "dreh")},
     }
     kurz = lambda v: [kurz(x) for x in v] if isinstance(v, (list, tuple)) else round(v, 3)
@@ -562,7 +573,7 @@ def main():
     druck = {
         "00-probe-fuss": (teile["traeger"] & flach(13), FUSS),
         "00-probe-haube": (teile["haube"] & flach(13), HAUBE),
-        "00-probe-kuppe": (teile["haube"] & span((-90, 90), (-90, 90), (60, 90)), KUPPE),
+        "00-probe-kuppe": (teile["haube"] & span((-90, 90), (-90, 90), (64, 90)), KUPPE),
         "00-attrappe": (attrappe().rotate(Axis.X, 180), ATTRAPPE),
         "01-traeger": (teile["traeger"], FUSS),
         "02-boden": (teile["boden"], FUSS),

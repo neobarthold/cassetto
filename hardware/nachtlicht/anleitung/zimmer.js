@@ -134,7 +134,7 @@ window.nachtlichtZimmer = () => {
     f.addColorStop(0, 'rgba(255,255,255,.55)'); f.addColorStop(.35, 'rgba(255,255,255,.2)'); f.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = f; g.fillRect(0, 0, 256, 256);
     const s = new T.Sprite(new T.SpriteMaterial({map: new T.CanvasTexture(c), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true}));
-    s.position.set(0, -9, 30); s.scale.setScalar(300); scene.add(s); return s;
+    s.position.set(0, -9, 32); s.scale.setScalar(300); scene.add(s); return s;
   })();
   const uni = {uPass: {value: 0}, uMode: {value: 0}, uMid: {value: new T.Vector2(0, -9)}};
   const glow = new T.MeshStandardMaterial({color: '#f3eee2', roughness: .5, emissive: '#fff', side: T.DoubleSide, clippingPlanes: [new T.Plane(new T.Vector3(0, 0, 1), -2.2)]});
@@ -149,7 +149,7 @@ window.nachtlichtZimmer = () => {
         if(uMode==2){vec3 h=clamp(abs(fract(vec3(uPass+.125*(1.-cos(w*6.28318)))+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);totalEmissiveRadiance*=h*h*.85;}
         totalEmissiveRadiance*=.5+.62*pow(ndv,.7);`);
   };
-  scene.add(new T.Mesh(new T.SphereGeometry(48, 96, 64).translate(0, -9, 30), glow));
+  scene.add(new T.Mesh(new T.SphereGeometry(50, 96, 64).translate(0, -9, 32), glow));
 
   // ---------------------------------------------------------------- Bild
   let yaw = .32, pitch = .1, amb = null, drag = null, an = false, pending = 0, last = 0;
