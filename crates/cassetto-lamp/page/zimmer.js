@@ -33,7 +33,7 @@ window.zimmer = (box, canvas) => {
     f.addColorStop(0, 'rgba(255,255,255,.55)'); f.addColorStop(.35, 'rgba(255,255,255,.2)'); f.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = f; g.fillRect(0, 0, 256, 256);
     const s = new T.Sprite(new T.SpriteMaterial({map: new T.CanvasTexture(c), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true}));
-    s.position.set(0, MITTE, 30); s.scale.setScalar(300); scene.add(s); return s;
+    s.position.set(0, MITTE, 32); s.scale.setScalar(300); scene.add(s); return s;
   })();
   // Die Haube streut: Jeder Punkt sieht die LEDs in seiner Nähe
   const uni = {uLed: {value: Array.from({length: LEDS}, () => new T.Vector3())}, uOrt: {value: Array.from({length: LEDS}, () => new T.Vector3())}};
@@ -48,7 +48,7 @@ window.zimmer = (box, canvas) => {
         float ndv=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);
         totalEmissiveRadiance=sum/n*1.55*(.5+.62*pow(ndv,.7));`);
   };
-  scene.add(new T.Mesh(new T.SphereGeometry(48, 96, 64).translate(0, MITTE, 30), glow));
+  scene.add(new T.Mesh(new T.SphereGeometry(50, 96, 64).translate(0, MITTE, 32), glow));
 
   let yaw = .32, pitch = .1, drag = null, amb = null;
   canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });

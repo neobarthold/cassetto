@@ -7,18 +7,19 @@
   "led-links": 12.35,
   "led-rechts": 16.85,
   "led-oben": 11.03,
-  "led-unten": 13.14,
-  "led-vorn": 6.28,
-  "led-vorn-oben": 1.14,
-  "usb-stecker": 2.52,
+  "led-unten": 15.93,
+  "led-vorn": 9.99,
+  "led-vorn-oben": 4.96,
+  "usb-stecker": 2.99,
   "funkplatine": 4.96,
   "treiber": 3.96,
-  "sicherung": 12.58,
-  "fuehler": 23.7,
-  "kabel": 1.32,
+  "sicherung": 15.73,
+  "fuehler": 26.83,
+  "knickschutz": 2.11,
+  "kabel": 2.66,
   "kondensator": 4.41,
   "schraube-0": 5.21,
-  "schraube-1": 5.29,
+  "schraube-1": 6.0,
   "schraube-2": 3.26,
   "schraube-3": 3.26
  },
@@ -71,26 +72,26 @@
  "steckdose": {
   "luft_zum_rahmen_mm": 0.6,
   "wippe_richtig_mm3": 0.0,
-  "wippe_verkehrt_herum_mm3": 120.9,
-  "platz_unter_der_wippe_mm": 4.5
+  "wippe_verkehrt_herum_mm3": 143.0,
+  "platz_unter_der_wippe_mm": 2.5
  },
  "gewicht_geschaetzt_g": {
   "traeger": 32.8,
   "boden": 6.5,
-  "haube": 46.4,
+  "haube": 51.1,
   "netzteil": 86,
   "elektronik_und_schrauben": 30,
-  "zusammen": 201.7
+  "zusammen": 206.4
  },
  "moment_geschaetzt_nm": {
-  "anlage_an_der_flaeche": 0.073,
-  "anlage_in_der_mulde": 0.108
+  "anlage_an_der_flaeche": 0.076,
+  "anlage_in_der_mulde": 0.112
  },
  "aussen_mm": {
-  "breite": 96.0,
-  "ueber_steckachse": 39.0,
-  "unter_steckachse": 57.0,
-  "tiefe": 78.0
+  "breite": 100.0,
+  "ueber_steckachse": 41.0,
+  "unter_steckachse": 59.0,
+  "tiefe": 82.0
  },
  "kleben_mm": {
   "streifen_5": [
@@ -98,8 +99,8 @@
    40.25
   ],
   "streifen_6": [
-   -0.55,
-   11.45
+   -0.05,
+   11.95
   ]
  },
  "druckteile": {
@@ -114,21 +115,21 @@
   },
   "00-probe-haube": {
    "masse": [
-    89.78,
-    89.78,
+    92.5,
+    92.5,
     10.8
    ],
-   "volumen_cm3": 6.06,
-   "dreiecke": 7268
+   "volumen_cm3": 6.53,
+   "dreiecke": 7018
   },
   "00-probe-kuppe": {
    "masse": [
-    74.94,
-    74.94,
+    76.84,
+    76.84,
     18.0
    ],
-   "volumen_cm3": 8.16,
-   "dreiecke": 13212
+   "volumen_cm3": 8.51,
+   "dreiecke": 12914
   },
   "00-attrappe": {
    "masse": [
@@ -159,12 +160,12 @@
   },
   "03-haube-kugel": {
    "masse": [
-    96.0,
-    96.0,
-    75.8
+    100.0,
+    100.0,
+    79.8
    ],
-   "volumen_cm3": 36.53,
-   "dreiecke": 34230
+   "volumen_cm3": 40.26,
+   "dreiecke": 34580
   }
  },
  "werte": {
@@ -186,14 +187,17 @@
    "rahmen": 1.4,
    "wippe": 43.5,
    "wippe_t": 2.5,
-   "stecker_b": 18.0,
-   "stecker_h": 9.0,
-   "stecker_t": 11.0,
+   "stecker_b": 16.0,
+   "stecker_h": 8.0,
+   "stecker_t": 15.0,
+   "knick_l": 24.0,
+   "knick_d": 8.4,
+   "knick_z": 10.5,
    "kabel_d": 5.0
   },
   "kugel": {
-   "radius": 48.0,
-   "mitte_z": 30.0,
+   "radius": 50.0,
+   "mitte_z": 32.0,
    "wand": 1.6,
    "hinten": 2.2
   },

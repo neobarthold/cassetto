@@ -73,15 +73,17 @@ window.nachtlichtNetze = () => {
     [quader([xl - 8.3, -6.05, m.FL + 4.1], [xl - 7.6, 6.05, m.FL + 6.3]), 1, '#f4f2ea']];  // heller Streifen = Minus, auf der Seite der schwarzen Ader
 
   // ---------------------------------------------------------------- USB-Winkelstecker und Leitungen
-  const zb = m.platte_t + m.laenge, uy = m.usb_y;
+  const zb = m.platte_t + m.laenge, uy = m.usb_y, sb = m.stecker_b / 2, zk = zb + m.knick_z, kl = m.knick_l - m.stecker_b, xk = sb + kl;
   const stecker = [
     [quader([-6, uy - 2.25, zb - 11.7], [6, uy + 2.25, zb]), 1, '#c9ced3'],
-    [quader([-8.4, uy - 4.6, zb], [8.4, uy + 4.6, zb + 10.4]), .6, '#4a4a50'],
-    [quader([8.4, uy - 3, zb + 2.4], [12, uy + 3, zb + 8]), .55, '#4a4a50'],
+    [quader([-sb, uy - m.stecker_h / 2, zb], [sb, uy + m.stecker_h / 2, zb + m.stecker_t]), .6, '#4a4a50'],
+    // Knickschutz mit drei Rillen, geht rechts aus dem Kopf
+    ...[0, 1, 2, 3].map(i => [stab([sb + i * kl / 4, uy, zk], [1, 0, 0], m.knick_d / 2, kl / 4 - .6), .55, '#4a4a50']),
+    [stab([sb, uy, zk], [1, 0, 0], m.knick_d / 2 - 1, kl), .5, '#3e3e44'],
   ];
   const ROT = '#cf4a35', SCHWARZ = '#3b3b3d', GELB = '#e2b53c', BLAU = '#3f6fc4', GRUEN = '#4f9d69';
-  // Vom USB-Kabel bleiben 4 cm, dann kommt die Schmelzsicherung in die rote Ader, unter Schrumpfschlauch
-  const kabel = [[draht([[11, uy, zb + 5.2], [15, uy, zb + 5.6], [17.9, uy, zb + 4.6], [18.7, uy, zb + 1], [18.6, uy, zb - 4], [18.6, uy, 50]], 1.7, 60), .6, '#4a4a50']];
+  // Vom USB-Kabel bleiben 4,5 cm, 2,5 davon mit Mantel. Dann kommt die Schmelzsicherung in die rote Ader, unter Schrumpfschlauch
+  const kabel = [[draht([[xk - 1, uy, zk], [xk + 1.6, uy, zk - .2], [xk + 5.2, uy, zk - 2.3], [xk + 7.3, uy, zk - 6.4], [xk + 6.6, uy, zk - 12.5], [xk + 4.6, uy, 50]], m.kabel_d / 2, 60), .6, '#4a4a50']];
   // Körper 7 mm, dazu beidseits 5 mm bis zur Lötstelle: unter dem Schrumpfschlauch 16 mm lang
   const sicherung = [[stab([18.7, uy - 1.2, 33.6], [0, 0, 1], 1.9, 16), .95, '#e0b03a']];
   // Temperaturfühler: flache Perle im Fenster der linken Wand, liegt am Netzteil an. Polyimidband drückt sie an.
@@ -94,7 +96,7 @@ window.nachtlichtNetze = () => {
   const adern = {
     strom: [
       ader(ROT, [18.7, uy - 1.2, 33.8], [19.2, uy + 1.5, 32.9], [19.6, 18.5, 32.8], [19.7, 22.8, 29], [19.4, 22.8, 20], [xr - .1, 15, 15], [xr - .1, -6, 14.6], [xr - .1, -9.6, 13.6], an('A', 1)),
-      ader(SCHWARZ, [18.8, uy + .9, 50], [19.2, uy + 3, 45], [19.8, uy + 6, 37.5], [21, 23.8, 31], [21, 24.2, 20], [xr + 8, 18.6, 13.4], an('E', 10)),
+      ader(SCHWARZ, [20.8, uy + .9, 50.4], [20, uy + 3, 45], [19.8, uy + 6, 37.5], [21, 23.8, 31], [21, 24.2, 20], [xr + 8, 18.6, 13.4], an('E', 10)),
     ],
     funk: [
       ader(ROT, xiao(6), [12.4, y0 - 1.2, 24.6], [18, -25.4, 20], [20.6, -17.5, 18.2], an('B', 1, 6.6)),

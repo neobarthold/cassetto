@@ -59,7 +59,7 @@ def film(slug, *texte):
 
 TEILE_NEU = [
     ("01", "Strom", "stecknetzteil", "Netzteil Mean Well NGE12E05-USB", "5 V, 2,4 A, USB-A nach vorn, Eurostecker. Nur genau dieses Modell passt in den Träger", "1×", 10.80, "https://www.reichelt.com/de/en/shop/product/usb_charger_12_w_5_v_usb-a_euro_plug-386108"),
-    ("07", "Strom", "winkelusb", "USB-Kabel mit Winkelstecker", "USB-A, seitlich abgewinkelt, 30 cm. Du brauchst nur den Stecker und 4 cm Kabel", "1×", 5.45, "https://partsdata.de/usb-2.0/usb-2.0-kabel-ab-gewinkelt/usb-a-rechts-gewinkelt/cu-ar-03-bk/usb-kabel-stecker-a-abgewinkelt-rechts-30cm"),
+    ("07", "Strom", "winkelusb", "USB-Kabel mit Winkelstecker", "USB-A, nach links abgewinkelt, 30 cm. Der Stecker steht höchstens 15,5 mm vor. Du brauchst nur ihn und 4,5 cm Kabel", "1×", 5.45, "https://partsdata.de/USB-Kabel-Stecker-A-abgewinkelt-LINKS-30cm/CU-AL-03-BK"),
     ("13", "Strom", "sicherung", "Schmelzsicherung 750 mA flink", "Axial mit Drahtenden, 125 V, 7 × 2,4 mm. Eine als Ersatz", "2×", 0.68, "https://www.smdv.de/products/59297/ESKA-823616-Picofuse-Kleinstsicherung-axial-bedrahtet-rund-750mA-125V-Flink-F-1St..html"),
     ("15", "Strom", "diode", "Schottky-Diode 1N5817", "Lässt keinen Strom vom Computer zu den LEDs", "1×", 0.05, "https://www.reichelt.com/de/en/shop/product/schottky_diode_do41_20_v_1_a-41848"),
     ("02", "Elektronik", "xiao", "Seeed XIAO ESP32-C6", "Funkplatine, 21 × 17,8 mm. Ohne angelötete Stiftleisten kaufen", "1×", 8.50, "https://www.berrybase.de/en/seeed-xiao-esp32-c6-wi-fi-6-ble-5.0-zigbee-thread-512kb-sram-4mb-flash-uart-spi-risc-v"),
@@ -79,7 +79,7 @@ TEILE_NEU = [
     ("18", "Mechanik", "mutter", "Einpressmutter M3", "ruthex RX-M3x5.7. Fünf für die Lampe, fünf für die Passprobe", "10×", 8.99, "https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m3-100-stuck-rx-m3x5-7-messing-gewindebuchsen"),
     ("20", "Mechanik", "moos", "Silikonschaum 2 oder 3 mm", "Weich, bis mindestens 100 °C, 25 × 45 mm. Welche Dicke du brauchst, zeigt „Messwerte eintragen“", "1×", None, None),
     ("21", "Mechanik", "band", "Klebeband", "Montageband 1 mm dick, weißes Gewebeband, Polyimidband. Dazu ein Stück schwarzes", "Reste", None, None),
-    ("22", "Mechanik", "filament", "Filament in Weiß", "PETG, rund 120 g mit allen Proben, dazu 90 g in beliebiger Farbe für die Attrappe. Mehr auf der Seite „Drucken“", "210 g", None, None),
+    ("22", "Mechanik", "filament", "Filament in Weiß", "PETG, rund 125 g mit allen Proben, dazu 90 g in beliebiger Farbe für die Attrappe. Mehr auf der Seite „Drucken“", "215 g", None, None),
 ]
 KURZ = {
     "01": "Netzteil", "02": "Funkplatine", "03": "LED-Streifen", "04": "Treiber", "05": "100 nF", "06": "Elko", "07": "USB-Kabel", "08": "10 kΩ",
@@ -89,10 +89,10 @@ KURZ = {
 DRUCKTEILE = [
     ("D01", "01-traeger", "Träger", "Umschließt das Netzteil, trägt LEDs und Elektronik. 73 × 73 × 58 mm, rund 33 g", "1×"),
     ("D02", "02-boden", "Boden", "Hält das Netzteil von hinten. 66 × 67 × 2,5 mm, rund 7 g", "1×"),
-    ("D03", "03-haube-kugel", "Haube", "Die Kugel. 96 × 96 × 76 mm, rund 46 g", "1×"),
+    ("D03", "03-haube-kugel", "Haube", "Die Kugel. 100 × 100 × 80 mm, rund 51 g", "1×"),
     ("D04", "00-probe-fuss", "Probe Fuß", "Hinterer Rand des Trägers, zum Probieren. Rund 13 g", "1×"),
     ("D05", "00-probe-haube", "Probe Haube", "Hinterer Rand der Haube, zum Probieren. Rund 8 g", "1×"),
-    ("D06", "00-probe-kuppe", "Probe Kuppe", "Vorderster Teil der Haube, zeigt Druckbild und Licht. Rund 10 g", "1×"),
+    ("D06", "00-probe-kuppe", "Probe Kuppe", "Vorderster Teil der Haube, zeigt Druckbild und Licht. Rund 11 g", "1×"),
     ("D07", "00-attrappe", "Attrappe", "Ersetzt das Netzteil im Falltest. 28 × 48 × 59 mm, gewogen rund 86 g", "1×"),
 ]
 SZENEN = {
@@ -116,7 +116,7 @@ BEGRIFFE = [
 def preise(summen, gesamt):
     return [
         ("Alle", f"{gesamt} in ganzen Packungen"), ("Strom", summen["Strom"]), ("Elektronik", summen["Elektronik"]),
-        ("Mechanik", summen["Mechanik"] + " + Filament"), ("Druckteile", "rund 210 g Filament"),
+        ("Mechanik", summen["Mechanik"] + " + Filament"), ("Druckteile", "rund 215 g Filament"),
     ]
 
 
@@ -208,10 +208,13 @@ WERTE = [
         ("usb_y", "USB über der Mitte", 10.0, 9.7, 10.3, "Mitte der USB-Buchse bis Mitte des Gehäuses"),
     ]),
     ("USB-Winkelstecker", [
-        ("stecker_t", "Höhe über der Buchse", 11.0, 5.0, 11.0, "eingesteckt gemessen"),
-        ("stecker_b", "Breite", 18.0, 8.0, 18.0, "in Richtung des Kabels, ohne Kabel"),
-        ("stecker_h", "Dicke", 9.0, 5.0, 9.0, "quer zum Kabel"),
-        ("kabel_d", "Kabel, Durchmesser", 5.0, 2.5, 5.0, "dort, wo es aus dem Stecker kommt"),
+        ("stecker_t", "Kopf, Höhe über der Buchse", 15.0, 6.0, 15.5, "eingesteckt gemessen"),
+        ("stecker_b", "Kopf, Breite", 16.0, 7.0, 16.5, "in Richtung des Kabels, ohne Knickschutz"),
+        ("stecker_h", "Kopf, Dicke", 8.0, 4.0, 9.0, "quer zum Kabel"),
+        ("knick_l", "Kopf mit Knickschutz, Länge", 24.0, 10.0, 24.5, "in Richtung des Kabels, bis es beweglich wird"),
+        ("knick_d", "Knickschutz, Durchmesser", 8.4, 4.0, 9.0, "an der dicksten Stelle"),
+        ("knick_z", "Knickschutz, Mitte über der Buchse", 10.5, 5.0, 11.0, "eingesteckt gemessen, bis zur Mitte des Kabels"),
+        ("kabel_d", "Kabel, Durchmesser", 5.0, 2.5, 5.5, "hinter dem Knickschutz"),
     ]),
     ("Steckdose", [("rahmen", "Überstand des Rahmens", 1.4, 0.0, 1.5, "so weit steht der Rahmen vor der Steckdose")]),
 ]
@@ -267,7 +270,7 @@ LOCHPLAN = tafel(("Pin", "Loch", "Verbunden mit"), [
 _ampere = lambda v: f"{v:g}".replace(".", ",") + " A"
 STROMTAFEL = tafel(("Einstellung", "LEDs gerechnet", "Lampe erwartet", "Stopp über"), [
     (name, f"{ma}&nbsp;mA", ("rund " if soll < 0.15 else "bis ") + _ampere(soll).replace(" ", "&nbsp;"), _ampere(halt).replace(" ", "&nbsp;")) for name, ma, soll, halt in Z.STROM_WERTE], "Strom bei 5,0 V, gerechnet mit den Startwerten der sechs Regler")
-KLEBEBILD = f'<svg class="drawing kleben" viewBox="0 0 640 410" role="img" aria-label="Trägervorderseite. Streifen 6: Unterkante 11,5 mm unter der Oberkante der Hülse, er steht oben 0,5 mm über. Streifen 5: Oberkante 28,3 mm, Unterkante 40,3 mm unter der Oberkante. Beide mittig.">{Z.KLEBEN}</svg>'
+KLEBEBILD = f'<svg class="drawing kleben" viewBox="0 0 640 410" role="img" aria-label="Trägervorderseite. Streifen 6: Unterkante 12 mm unter der Oberkante der Hülse, er schließt oben bündig ab. Streifen 5: Oberkante 28,3 mm, Unterkante 40,3 mm unter der Oberkante. Beide mittig.">{Z.KLEBEN}</svg>'
 
 V, M, D, E, B, F, A = "Vorbereiten", "Messen", "Drucken", "Elektronik", "Zusammenbau", "Nur mit Fachkraft", "Alltag"
 
@@ -275,7 +278,7 @@ OFFEN = [
     ("Vor dem Bau", "zuerst klären und messen", [
         ("fachkraft", "Elektrofachkraft finden", "Sie beurteilt Konstruktion, Leitung, Sicherung und Material und ist beim ersten Einstecken dabei.", "halt"),
         ("dose", "Steckdose prüfen lassen", "Fester Sitz, Kinderschutz, Überstand des Rahmens. Bei Zweifeln durch eine Elektrofachkraft.", "steckdose"),
-        ("masse", "Netzteil und USB-Stecker messen", "Mean Well nennt nur Breite, Höhe und Länge. Platte und Stecker sind aus der Zeichnung abgegriffen.", "werte"),
+        ("masse", "Netzteil und USB-Stecker messen", "Mean Well nennt nur Breite, Höhe und Länge. Der Rest ist aus der Zeichnung abgegriffen, beim USB-Stecker zum Teil aus Fotos.", "werte"),
     ]),
     ("Beim ersten Bau", "bisher nur gerechnet, noch nie gebaut", [
         ("passung", "Passprobe drucken", "Zeigt, ob Netzteil, Muttern und Drehverschluss passen.", "passprobe"),
@@ -295,7 +298,7 @@ SEITEN = [
     neu(
         "start", V, "Cassetto Nachtlicht", bild=Z.BILD_START,
         text="Eine Kugel für die Steckdose. Rot heißt liegen bleiben, Grün heißt aufstehen.",
-        hinweis="Entwurf vom 26.12.2026. Fertig sind Konstruktion, Druckdaten, Filme und ein Testprogramm. Gedruckt und gebaut wurde die Lampe noch nicht, alle Werte sind gerechnet. „3D-Modell“ zeigt sie zum Drehen und Zerlegen.",
+        hinweis="Entwurf vom 27.12.2026. Fertig sind Konstruktion, Druckdaten, Filme und ein Testprogramm. Gedruckt und gebaut wurde die Lampe noch nicht, alle Werte sind gerechnet. „3D-Modell“ zeigt sie zum Drehen und Zerlegen.",
         warnung="Für Erwachsene mit Löterfahrung. Nachbauen kannst du die Lampe bis 5 V auf dem Tisch. An die Steckdose kommt sie nur zusammen mit einer Elektrofachkraft.",
     ),
     neu("ausprobieren", V, "Ausprobieren"),
@@ -338,17 +341,17 @@ SEITEN = [
         hinweis="Drehen und auseinanderziehen kannst du alles im 3D-Modell auf der ersten Seite. In echt drehst du die Haube zuerst um 28°, bevor sie sich abziehen lässt.",
         bilder=film("ueberblick", "A · Das fertige Netzteil.", "B · Träger und Boden aus dem Drucker.", "C · LEDs und Elektronik.", "D · Die Haube als Kugel."),
     ),
-    neu("offen", V, "Offene Punkte", text="Die Lampe ist fertig konstruiert, aber noch nicht erprobt. Diese Punkte fehlen, Stand 26.12.2026.", punkte=OFFEN),
+    neu("offen", V, "Offene Punkte", text="Die Lampe ist fertig konstruiert, aber noch nicht erprobt. Diese Punkte fehlen, Stand 27.12.2026.", punkte=OFFEN),
     # ---------------------------------------------------------------- Messen
     neu(
         "steckdose", M, "Steckdose prüfen", "Stopp", werkzeug=("Prüfen",),
         punkte=[
             "Einen gewöhnlichen Stecker ein- und ausstecken. Die Steckdose bewegt sich nicht, der Stecker sitzt fest. Nirgends dunkle Stellen oder Risse.",
             "In die beiden Löcher schauen, ohne etwas hineinzustecken. Dahinter muss ein fest eingebauter Kinderschutz sitzen. Er schützt auch dann, wenn die Lampe einmal nicht steckt. Eingeklebte Schutzscheiben passen nicht, sie halten den Stecker auf Abstand.",
-            "Platz messen, von der Mitte zwischen den Löchern aus: 39 mm nach oben, 57 mm nach unten, 48 mm nach links und rechts müssen frei sein. Das Lineal liegt außen auf dem Rahmen und ist aus Kunststoff. Kein Metall kommt in die Nähe der Löcher.",
-            "78 mm vor der Steckdose bleibt alles frei, von der Wand aus sind das rund 88 mm: kein Vorhang, kein Bett, keine Tür, die dagegen schlägt.",
+            "Platz messen, von der Mitte zwischen den Löchern aus: 41 mm nach oben, 59 mm nach unten, 50 mm nach links und rechts müssen frei sein. Das Lineal liegt außen auf dem Rahmen und ist aus Kunststoff. Kein Metall kommt in die Nähe der Löcher.",
+            "82 mm vor der Steckdose bleibt alles frei, von der Wand aus sind das rund 92 mm: kein Vorhang, kein Bett, keine Tür, die dagegen schlägt.",
         ],
-        hinweis="Eine Schalterwippe über der Steckdose muss mindestens 41 mm über der Mitte beginnen. In unserem Beispiel sind es 43,5 mm. Miss deine nach, und zwar in beiden Stellungen der Wippe.",
+        hinweis="Eine Schalterwippe über der Steckdose muss mindestens 43 mm über der Mitte beginnen. In unserem Beispiel sind es 43,5 mm. Miss deine nach, und zwar in beiden Stellungen der Wippe.",
         warnung="Fehlt der Kinderschutz oder wackelt etwas, tauscht eine Elektrofachkraft die Steckdose. Keine Mehrfachsteckdose und kein Zwischenstecker.",
         bilder=film("steckdose", "Fest, sauber, unbeschädigt.", "Der Kinderschutz sitzt in der Steckdose selbst.", "So viel Platz braucht die Kugel.", "Nichts darf davor hängen."),
     ),
@@ -359,9 +362,9 @@ SEITEN = [
             "Länge messen: von der Rückseite des Gehäuses bis ganz nach vorn. Platte und Stecker zählen nicht mit.",
             "Dicke der Platte zwischen Stecker und Gehäuse messen. Auf 0,1 mm genau, dieses Maß entscheidet über den festen Sitz.",
             "An der Steckdose messen, wie weit der Rahmen vor der Fläche steht, auf der das Netzteil später aufliegt. Das Tiefenmaß berührt nur den Kunststoff ganz außen, nie die Mulde mit den Löchern.",
-            "USB-Winkelstecker einstecken und messen, wie weit er vorsteht und wie dick er ist. Das Kabel zeigt von vorn gesehen nach rechts.",
+            "USB-Winkelstecker einstecken und Kopf und Knickschutz messen. Der Knickschutz ist die steife Tülle, aus der das Kabel kommt. Das Kabel zeigt von vorn gesehen nach rechts.",
         ],
-        hinweis="Alle Werte trägst du auf der nächsten Seite ein. Dort steht auch, welche weiteren Maße am Stecker noch fehlen.",
+        hinweis="Alle Werte trägst du auf der nächsten Seite ein. Dort steht auch, welche weiteren Maße noch fehlen. Zeigt das Kabel nach links, ist es das falsche: Die Buchse dieses Netzteils sitzt verkehrt herum, deshalb heißt das passende im Laden „links abgewinkelt“.",
         bilder=film("netzteil", "Breite und Höhe.", "Länge ohne Stecker.", "Die Platte ist rund 4,4 mm dick.", "Überstand des Rahmens.", "Der Winkelstecker bestimmt die Tiefe der Kugel."),
     ),
     neu("werte", M, "Messwerte eintragen", "Pflicht", werkzeug=("Aufmaß", "Terminal"),
@@ -385,7 +388,7 @@ SEITEN = [
             "Innen dürfen Fäden hängen. Außen muss die Kuppe glatt und geschlossen sein. Sonst langsamer oder kühler drucken und noch einmal probieren.",
             "Mit dem Handylicht von innen gegen die Kuppe leuchten, 4 cm Abstand. Der Lichtfleck soll weich sein. Siehst du einzelne Punkte, ist das Weiß zu durchsichtig.",
         ],
-        hinweis="Diese Probe kostet rund 10 g und eine knappe Stunde. Die ganze Haube dauert mehrere Stunden.",
+        hinweis="Diese Probe kostet rund 11 g und eine knappe Stunde. Die ganze Haube dauert mehrere Stunden.",
         bilder=[(Z.KUPPE, "Der schwierigste Teil des Drucks."), 0, 0],
     ),
     neu(
@@ -465,7 +468,7 @@ SEITEN = [
     neu(
         "kabel", E, "USB-Kabel mit Sicherung", "Pflicht", werkzeug=("Schneiden", "Löten", "Messen"), teile=("07", "13", "17", "19"),
         punkte=[
-            "Kabel 4 cm hinter dem Winkelstecker abschneiden.",
+            "Kabel 4,5 cm hinter dem Knickschutz abschneiden. Der Knickschutz bleibt dran.",
             "Mantel 2 cm weit entfernen und den Schirm zurückschieben. Alle vier Adern 3 mm abisolieren und auffächern. Keine berührt eine andere oder den Schirm.",
             "USB-Buchse ans Labornetzteil klemmen: 5,0 V, höchstens 0,1 A. Stecker einstecken und mit dem Multimeter die zwei Adern suchen, zwischen denen 5 V liegen. Meist sind es Rot und Schwarz, aber nur die Messung zählt. Plus und Minus beschriften, ausschalten, Stecker ziehen.",
             "Die zwei anderen Adern und den Schirm kürzen und jeden für sich mit Schrumpfschlauch isolieren.",
@@ -476,7 +479,7 @@ SEITEN = [
                 "Eine Kennlinie des Herstellers haben wir für diesen Typ nicht gefunden.",
         warnung="Die Sicherung nur kurz erhitzen und ihre Drähte 5 mm vom Körper entfernt löten. Nie durch Draht oder einen stärkeren Wert ersetzen.",
         bilder=[
-            (Z.KABEL_1, "Nur der Stecker und 4 cm Kabel."), (Z.KABEL_2, "Alle vier Adern offen, bevor etwas abgeschnitten wird."), (Z.KABEL_MESS, "Messen, welche Ader Plus ist."),
+            (Z.KABEL_1, "Nur der Stecker und 4,5 cm Kabel."), (Z.KABEL_2, "Alle vier Adern offen, bevor etwas abgeschnitten wird."), (Z.KABEL_MESS, "Messen, welche Ader Plus ist."),
             (Z.KABEL_ISO, "Zwei Adern bleiben, zwei enden hier."), (Z.KABEL_3, "Die Schmelzsicherung liegt in der Plus-Ader."), (Z.KABEL_4, "Fertig zum Anlöten."),
         ],
     ),
@@ -531,10 +534,10 @@ SEITEN = [
             "Streifen 1 rechts in die flache Führung kleben, 6 LEDs. Der Anfang liegt unten, die Daten laufen nach oben.",
             "Streifen 2 oben, 3 LEDs von rechts nach links. Streifen 3 links, 6 LEDs von oben nach unten.",
             "Streifen 4 unten, 3 LEDs von links nach rechts. Er sitzt 12 mm weiter vorn als die anderen.",
-            "Streifen 5 vorn unter der Öffnung, 4 LEDs von rechts nach links. Streifen 6 darüber, 3 LEDs von links nach rechts. Beide genau nach der Zeichnung ausmessen und anzeichnen, oben zählt jeder halbe Millimeter.",
+            "Streifen 5 vorn unter der Öffnung, 4 LEDs von rechts nach links. Streifen 6 darüber, 3 LEDs von links nach rechts. Beide genau nach der Zeichnung ausmessen und anzeichnen.",
         ],
         befehl=KLEBEBILD,
-        hinweis="Rechts und links gelten von vorn gesehen. Zwischen Streifen 6 und der Haube bleiben gerechnet 1,1 mm. Kein dickes Klebeband darunter und keine hohen Lötstellen. Hast du die Teile neu gerechnet, stehen deine Maße im Terminal unter „kleben_mm“.",
+        hinweis="Rechts und links gelten von vorn gesehen. Direkt unter Streifen 6 sitzt später der USB-Stecker, dort zählt jeder halbe Millimeter. Bis zur Haube bleiben gerechnet 5 mm. Hast du die Teile neu gerechnet, stehen deine Maße im Terminal unter „kleben_mm“.",
         bilder=film("leds", "Streifen 1, rechts.", "Streifen 2 oben, Streifen 3 links.", "Streifen 4, unten.", "Streifen 5 und 6, vorn."),
     ),
     neu(
@@ -554,11 +557,11 @@ SEITEN = [
         punkte=[
             "Boden ohne Netzteil anschrauben. USB-Verlängerung von hinten durch die leere Hülse schieben und vorn auf den Winkelstecker stecken. Haube aufsetzen, drehen und verriegeln wie bei der Passprobe.",
             "Labornetzteil mit 5,0 V und höchstens 0,7 A anschließen. Im dunklen Zimmer Warmweiß mit 40 % zeigen und die sechs Regler verstellen, bis Rand und Mitte gleich hell wirken. Die Lampe merkt sich die Werte.",
-            "Von beiden Seiten, von oben und vom Bett aus ansehen. Kein heller Punkt blendet, der Stecker in der Mitte ist nicht als Schatten zu sehen.",
+            "Von beiden Seiten, von oben und vom Bett aus ansehen. Kein heller Punkt blendet, der Stecker rechts neben der Mitte ist nicht als Schatten zu sehen.",
             "Rot mit 10 % zeigen und zehn Minuten im Dunkeln warten. Ist es noch zu hell, 5 % nehmen. Danach auch Grün ansehen.",
             "Die Werte aufschreiben. Sie gelten nur für dieses Filament und diese Haube. Dann „Aus“, Stecker ziehen und die Haube wieder abnehmen.",
         ],
-        hinweis="Startwerte: rechts und links 70 %, oben 100 %, unten 45 %, vorn 14 %, vorn oben 8 %. Diese sechs Regler rechnen direkt in Lichtmenge, nur der Regler für die ganze Lampe in empfundener Helligkeit. Ganz gleichmäßig wird die Kugel nicht. Bei 5 % Rot bleibt Streifen 6 ganz dunkel.",
+        hinweis="Startwerte: rechts und links 70 %, oben 100 %, unten 45 %, vorn 14 %, vorn oben 8 %. Diese sechs Regler rechnen direkt in Lichtmenge, nur der Regler für die ganze Lampe in empfundener Helligkeit. Ganz gleichmäßig wird die Kugel nicht: Vor dem Knickschutz des USB-Kabels ist sie gerechnet gut halb so hell wie im Durchschnitt. Bei 5 % Rot bleibt Streifen 6 ganz dunkel.",
         warnung="Die Lampe liegt dabei auf dem Tisch. Das Netzteil ist noch nicht eingebaut. Eine Powerbank geht hier auch, sie begrenzt den Strom bei einem Fehler aber nicht zuverlässig.",
         bilder=[(Z.LICHT_AUFBAU, "5 V kommen von hinten durch die leere Hülse."), (Z.REGLER, "Ein Regler je Streifen."), (Z.BLICKE, "Aus allen Richtungen ansehen."), (Z.AUGE, "Erst die Augen gewöhnen."), (Z.NOTIZ, "Werte notieren.")],
     ),
@@ -590,9 +593,9 @@ SEITEN = [
     neu(
         "stecker", B, "USB-Stecker verbinden", werkzeug=("Schneiden", "Prüfen"), teile=("07", "13", "21"),
         punkte=[
-            "Winkelstecker bis zum Anschlag in die Buchse stecken. Das Kabel zeigt nach rechts.",
-            "Kabel mit der Sicherung um die Ecke nach hinten legen, zur Treiberplatine. Nichts steht unter Zug, nichts kommt näher als 1 mm an die Haube.",
-            "Stecker und Kabel vorn mit weißem Gewebeband umwickeln. Schwarz würde in der Kugel einen dunklen Fleck machen.",
+            "Winkelstecker bis zum Anschlag in die Buchse stecken. Das Kabel zeigt von vorn gesehen nach rechts.",
+            "Kabel hinter dem Knickschutz in einem engen Bogen nach hinten legen, zur Treiberplatine. Seitlich steht es höchstens 1 cm über die Hülse hinaus. Nichts steht unter Zug.",
+            "Stecker, Knickschutz und Kabel vorn mit einer Lage weißem Gewebeband umwickeln. Schwarz würde in der Kugel einen dunklen Fleck machen.",
         ],
         hinweis="Willst du später ein neues Programm aufspielen, ziehst du zuerst diesen Stecker und dann erst das USB-C-Kabel an.",
         bilder=film("stecker", "Bis zum Anschlag.", "Die Sicherung liegt hinter den LEDs.", "Weiß statt schwarz."),
@@ -638,7 +641,7 @@ SEITEN = [
             "Am Handy nacheinander Rot, Grün und Warmweiß zeigen, je eine Minute.",
             "Zehn Minuten danebenbleiben. Es summt nicht, riecht nicht, und die Haube berührt den Rahmen der Steckdose nicht. Dann „Aus“, Raumsicherung aus, ausstecken.",
         ],
-        hinweis="Verkehrt herum sitzt die Kugel 18 mm höher und kann an einen Schalter stoßen. Sie ragt 78 mm vor die Steckdose, vor die Wand also rund 88 mm.",
+        hinweis="Verkehrt herum sitzt die Kugel 18 mm höher und kann an einen Schalter stoßen. Sie ragt 82 mm vor die Steckdose, vor die Wand also rund 92 mm.",
         warnung="Nie mit offener Haube einstecken, auch nicht „nur kurz“.",
         bilder=film("einschalten", "Erst die Rückseite.", "Gerade einstecken.", "Farben am Handy wechseln.", "Zuhören, riechen, hinsehen."),
     ),
@@ -785,7 +788,7 @@ SKRIPT_EIGEN = """// Ausprobieren: Das Zimmer rechnet nur, solange die Seite off
  state.werte=state.werte||{};
  const zahl=v=>Number(v.trim().replace(',','.')),feld=n=>felder.find(f=>f.name===n),w=n=>feld(n).value.trim()?zahl(feld(n).value):+feld(n).dataset.vor,komma=v=>String(Math.round(v*100)/100).replace('.',',');
  // Steckdose, Stecker und Kabel dürfen kleiner sein als in der Zeichnung, das Netzteil nicht
- const lose=n=>/^(stecker|kabel|rahmen)/.test(n);
+ const lose=n=>/^(stecker|knick|kabel|rahmen)/.test(n);
  const links=[...document.querySelectorAll('a[href$=".3mf"]')].map(a=>[a,a.getAttribute('href')]);
  function sperre(zu){for(const [a,href] of links){a.classList.toggle('gesperrt',zu);if(zu){a.removeAttribute('href');a.title='Passt nicht zu deinen Messwerten'}else{a.setAttribute('href',href);a.removeAttribute('title')}}}
  function rechne(){
@@ -806,6 +809,10 @@ SKRIPT_EIGEN = """// Ausprobieren: Das Zimmer rechnet nur, solange die Seite off
    if(w('hoehe')/2-w('platte_h')<-7.001)grund.push('Die Platte reicht zusammen mit der Höhe zu weit nach unten.');
    if(w('stift_y')+w('hals_h')/2>16.701||w('stift_y')-w('hals_h')/2<1.299)grund.push('Der Eurostecker stößt am Ausschnitt im Boden an.');
    if(w('usb_y')+w('stecker_h')/2>14.601)grund.push('Der USB-Stecker kommt dem oberen LED-Streifen zu nahe.');
+   // Abstand zur Haube wie im CAD-Skript: Innenradius 48,4 mm. Ein längeres Netzteil schiebt die neu gerechnete Kugel nach vorn
+   const vorn=w('platte_t')+w('laenge'),b=w('stecker_b')/2,abstand=mitte=>48.4-Math.max(Math.hypot(b,w('usb_y')+w('stecker_h')/2,vorn+w('stecker_t')-mitte),Math.hypot(w('knick_l')-b,Math.hypot(w('usb_y'),vorn+w('knick_z')-mitte)+w('knick_d')/2));
+   if(!ende&&abstand(32+Math.max(0,vorn-59.4))<1.045)ende='Dieses USB-Kabel ist zu groß für die Kugel. Zwischen Stecker und Haube bliebe weniger als 1 mm. Nimm das Kabel aus der Teileliste.';
+   else if(abstand(32)<1.045)grund.push('Der USB-Stecker kommt der Haube zu nahe.');
   }
   const rest=leer.length?' Noch offen: '+leer.length+' von '+felder.length+' Maßen.':'';
   befehl.hidden=schaum.hidden=true;let gut=false,eigene=false;

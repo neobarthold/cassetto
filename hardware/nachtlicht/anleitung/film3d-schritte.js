@@ -28,7 +28,7 @@ window.nachtlichtKoerper = ({T, shape, plain, rod, slab, screwset}) => {
   // Pfeile vor der Kugel, zeigen die Drehrichtung von vorn
   for (const [n, um, ende, d] of [['rechts', 58, 58, 1], ['links', 58, 122, -1]]) {
     const w = ende * Math.PI / 180, r = 33;
-    shape('pfeil' + n, plain(new T.TorusGeometry(r, 1.5, 10, 40, 64 * Math.PI / 180).rotateZ(um * Math.PI / 180).translate(0, 0, 69), rod([r * Math.cos(w), r * Math.sin(w), 69], [d * Math.sin(w), -d * Math.cos(w), 0], 4.6, 10, .1)), {color: '#2b2b2b', cap: '#2b2b2b'});
+    shape('pfeil' + n, plain(new T.TorusGeometry(r, 1.5, 10, 40, 64 * Math.PI / 180).rotateZ(um * Math.PI / 180).translate(0, 0, 74), rod([r * Math.cos(w), r * Math.sin(w), 74], [d * Math.sin(w), -d * Math.cos(w), 0], 4.6, 10, .1)), {color: '#2b2b2b', cap: '#2b2b2b'});
   }
   // Muttern sitzen von hinten im Träger, die Schrauben kommen von hinten
   [...m.schrauben, m.schloss].forEach(([x, y], i) => shape('mutter' + i, plain(rod([x, y, m.trag_z + .05], Z, 2.3, 5.7), rod([x, y, m.trag_z], Z, 1.5, .1)), {color: '#d9d9d5'}));
@@ -39,7 +39,7 @@ window.nachtlichtKoerper = ({T, shape, plain, rod, slab, screwset}) => {
   screwset('probeschraube', [[...m.schrauben[3], m.trag_z - 3]], Z, 8, {r: 1.5, head: 2.9, flat: true});
   // Moosgummi innen auf den Stegen vorn, weißes Band über dem Stecker
   shape('moos', plain(slab([-m.HB + 1, -m.HH + 2, m.STEG - 1.5], [m.HB - 1, 3.4, m.STEG - .02]), slab([-m.HB + 1, m.usb_y + 6.6, m.STEG - 1.5], [m.HB - 1, m.HH - 2, m.STEG - .02])), {color: '#a9a9a4', tone: 2});
-  shape('band', plain(slab([-9, N.uy - 5.2, N.zb + 3.2], [9, N.uy + 5.2, N.zb + 11])), {color: '#ffffff', tone: 0});
+  shape('band', plain(slab([-8.4, N.uy - 4.8, N.zb + 3.2], [m.knick_l - 7.6, N.uy + 4.8, N.zb + m.stecker_t + .4])), {color: '#ffffff', tone: 0});
 };
 
 window.cassettoFilme = (P, g) => {
@@ -70,14 +70,14 @@ window.cassettoFilme = (P, g) => {
       marken: [{t: 'Träger', am: 'traeger', an: [B, 10, 50], zu: [.1, -.26]}, {t: 'Boden', am: 'boden', an: [10, -31, 3], zu: [.06, .16]}]},
     {s: 7, da: 'traeger boden netzteil', neu: technik + ' ' + strom, blick: vorn({schwenk: 40}), marken: [{t: '25 LEDs', an: [B, 8, 26], zu: [.22, -.12]}, {t: 'Elektronik hinter dem Lichtband', an: [26, -4, 13], zu: [.16, .22], ab: .3}]},
     {s: 7, da: fuss, neu: 'haube', blick: vorn({mit: [0, 0, 44], r: 92}), dazu(x, f) { const q = part(x, .05, .6), w = part(x, .64, .9); haube(f, 'haube', 84 * (1 - ease(q)), auf * (1 - ease(w))); f.neu('haube'); if (x > .62) f.zeig('pfeilrechts'); },
-      marken: [{t: 'Haube', am: 'haube', an: [-20, 30, 60], zu: [-.18, -.12]}, {t: 'aufsetzen und drehen', an: [18, 28, 69], zu: [.2, -.16], ab: .62}]},
+      marken: [{t: 'Haube', am: 'haube', an: [-20, 30, 66], zu: [-.18, -.12]}, {t: 'aufsetzen und drehen', an: [18, 28, 74], zu: [.2, -.16], ab: .62}]},
   ],
   steckdose: [
     {s: 6, neu: 'dose', da: 'rahmen', blick: vorn({mit: [0, 20, -4], r: 72, schwenk: 24}), marken: [{t: 'sitzt fest, keine dunklen Stellen', an: [20, 2, 0], zu: [.1, .28], ab: .1}, {t: 'Schutzkontakte gerade', an: [0, 26, -4], zu: [-.26, -.14], ab: .35}]},
     {s: 6, da: 'rahmen dose', blick: {von: [.12, .1, 1], oben: UP, mit: [0, 9, -8], r: 34}, dazu(x, f) { for (const s of [-1, 1]) if (x > .15) f.kreis([s * 9.5, 9, -17], Z, 4.2); }, marken: [{t: 'Kinderschutz in beiden Löchern', an: [9.5, 9, -17], zu: [.12, .34], ab: .2}]},
-    {s: 7, da: 'rahmen dose', blick: {von: [0, .02, 1], oben: UP, mit: [0, 20, 0], r: 84}, masse: [{von: [0, 9, 2], bis: [0, 48, 2], t: '39 mm', zu: [.09, 0], ab: .1}, {von: [0, 9, 2], bis: [0, -48, 2], t: '57 mm', zu: [.09, 0], ab: .3}, {von: [0, 9, 2], bis: [48, 9, 2], t: '48 mm', zu: [.03, .05], ab: .5}],
+    {s: 7, da: 'rahmen dose', blick: {von: [0, .02, 1], oben: UP, mit: [0, 20, 0], r: 84}, masse: [{von: [0, 9, 2], bis: [0, 50, 2], t: '41 mm', zu: [.09, 0], ab: .1}, {von: [0, 9, 2], bis: [0, -50, 2], t: '59 mm', zu: [.09, 0], ab: .3}, {von: [0, 9, 2], bis: [50, 9, 2], t: '50 mm', zu: [.03, .05], ab: .5}],
       dazu(x, f) { if (x > .1) f.kreis([0, 9, 1], Z, 2.4); }},
-    {s: 6, da: 'rahmen dose', neu: 'haube', blick: {von: [1, .3, .5], oben: UP, mit: [0, 16, 26], r: 92}, masse: [{von: [0, -49, 0], bis: [0, -49, 78], t: '78 mm', zu: [0, .07], ab: .2}], marken: [{t: 'nichts hängt davor', an: [10, 20, 76], zu: [.18, -.2], ab: .4}]},
+    {s: 6, da: 'rahmen dose', neu: 'haube', blick: {von: [1, .3, .5], oben: UP, mit: [0, 16, 26], r: 92}, masse: [{von: [0, -51, 0], bis: [0, -51, 82], t: '82 mm', zu: [0, .07], ab: .2}], marken: [{t: 'nichts hängt davor', an: [10, 20, 78], zu: [.18, -.2], ab: .4}]},
   ],
   netzteil: [
     {s: 7, neu: 'netzteil', blick: {von: [.35, -.2, 1], oben: UP, mit: [0, 0, 40], r: 46}, masse: [{von: [-14, -26, 59], bis: [14, -26, 59], t: 'Breite', zu: [0, .07], ab: .1}, {von: [16.5, -24, 59], bis: [16.5, 24, 59], t: 'Höhe', zu: [.09, 0], ab: .4}]},
@@ -86,7 +86,7 @@ window.cassettoFilme = (P, g) => {
     {s: 7, da: 'dose', neu: 'rahmen', blick: {von: [1, .35, .5], oben: UP, mit: [20, 9, 0], r: 60}, marken: [{t: 'Rahmen steht vor', an: [40, 6, 1.4], zu: [.02, .28], ab: .15}],
       lupe: {an: [27, 9, 0], n: [0, 1, 0], oben: Z, r: 9, t: 'Schnitt von oben: Überstand', ab: .3}},
     {s: 7, da: 'netzteil', neu: 'stecker', blick: {von: [.5, .75, .7], oben: UP, mit: [2, 8, 58], r: 40}, bewegt: [{was: 'stecker', k: ein([0, 0, 26], .05, .45)}],
-      masse: [{von: [-9.6, 15, 59.4], bis: [-9.6, 15, 69.8], t: '11 mm', zu: [-.08, 0], ab: .5}, {von: [-10, 5.4, 70], bis: [-10, 14.6, 70], t: '9 mm', zu: [-.08, .04], ab: .65}]},
+      masse: [{von: [-9.4, 14.6, 59.4], bis: [-9.4, 14.6, 74.4], t: '15 mm', zu: [-.08, 0], ab: .5}, {von: [-9.4, 6, 74.6], bis: [-9.4, 14, 74.6], t: '8 mm', zu: [-.08, .04], ab: .62}, {von: [-8, 4.6, 74.6], bis: [16, 4.6, 74.6], t: '24 mm mit Knickschutz', zu: [0, .09], ab: .74}]},
   ],
   passprobe: [
     {s: 6, da: 'bettbreit', blick: flach({mit: [12, 0, 0], r: 96}), dazu(x, f) { f.setze('probefuss', [-32, 0, -m.trag_z]); f.setze('probehaube', [54, 0, -m.hinten]); f.neu('probefuss probehaube'); }, marken: [{t: 'Probe Fuß', an: [-32, -30, 5], zu: [-.08, .24]}, {t: 'Probe Haube', an: [54, -36, 8], zu: [.02, .22], ab: .2}]},
@@ -100,7 +100,7 @@ window.cassettoFilme = (P, g) => {
   drucken: [
     {s: 5, neu: 'traeger', blick: flach({r: 74, schwenk: 26}), dazu(x, f) { f.setze('bett', [0, 0, m.trag_z]); f.neu('bett', false); }, marken: [{t: '01-traeger', an: [0, -26, 40], zu: [-.26, -.1]}, {t: 'Platte unten', an: [20, -30, 5], zu: [.2, .12], ab: .2}]},
     {s: 5, neu: 'boden', blick: flach({mit: [0, 0, 4], r: 62, schwenk: 26}), dazu(x, f) { f.setze('bett', [0, 0, m.boden_z]); f.neu('bett', false); }, marken: [{t: '02-boden', an: [-24, -20, 4.5], zu: [-.12, .24]}]},
-    {s: 5, neu: 'haube', blick: flach({mit: [0, 0, 36], r: 78, schwenk: 26}), dazu(x, f) { f.setze('bett', [0, 0, m.hinten]); f.neu('bett', false); }, marken: [{t: '03-haube-kugel', an: [-30, -30, 50], zu: [-.18, -.14]}, {t: 'Öffnung unten', an: [26, -26, 3], zu: [.2, .1], ab: .2}, {t: 'feine Schichten', an: [0, 0, 78], zu: [.22, -.06], ab: .4}],
+    {s: 5, neu: 'haube', blick: flach({mit: [0, 0, 36], r: 78, schwenk: 26}), dazu(x, f) { f.setze('bett', [0, 0, m.hinten]); f.neu('bett', false); }, marken: [{t: '03-haube-kugel', an: [-30, -30, 57], zu: [-.18, -.14]}, {t: 'Öffnung unten', an: [26, -26, 3], zu: [.2, .1], ab: .2}, {t: 'feine Schichten', an: [0, 0, 82], zu: [.22, -.06], ab: .4}],
       lupe: {an: [0, 0, 40], n: [1, 0, 0], oben: Z, r: 50, t: 'Schnitt: innen hohl', ab: .5}},
   ],
   muttern: [
@@ -138,9 +138,9 @@ window.cassettoFilme = (P, g) => {
     {s: 11, da: kern + ' moos netzteil boden', blick: hinten({von: [-.45, .35, -1], mit: [0, 0, 2], r: 58}), dazu(x, f) { f.schrauben('bodenschrauben', x, {bis: .94, weg: 34}); }, marken: [{t: 'über Kreuz', an: [m.schrauben[0][0], m.schrauben[0][1], 2], zu: [.2, .2], ab: .5}]},
   ],
   stecker: [
-    {s: 7, da: `${kern} netzteil boden bodenschrauben`, neu: 'stecker kabel sicherung', blick: vorn({von: [.9, .4, 1], mit: [6, 6, 46], r: 48}), bewegt: [{was: 'stecker kabel sicherung', k: ein([0, 0, 34], .05, .7)}], dazu(x, f) { if (x > .7) { f.zeig('astrom0 astrom1'); f.neu('astrom0 astrom1'); } }, marken: [{t: 'bis zum Anschlag', am: 'stecker', an: [0, 12, 69], zu: [-.2, -.2]}]},
+    {s: 7, da: `${kern} netzteil boden bodenschrauben`, neu: 'stecker kabel sicherung', blick: vorn({von: [.9, .4, 1], mit: [6, 6, 46], r: 48}), bewegt: [{was: 'stecker kabel sicherung', k: ein([0, 0, 34], .05, .7)}], dazu(x, f) { if (x > .7) { f.zeig('astrom0 astrom1'); f.neu('astrom0 astrom1'); } }, marken: [{t: 'bis zum Anschlag', am: 'stecker', an: [0, 13, 73], zu: [-.2, -.2]}]},
     {s: 7, da: `${kern} netzteil boden bodenschrauben stecker kabel`, neu: 'sicherung astrom0 astrom1', blick: {von: [1, .3, .45], oben: UP, mit: [12, 6, 36], r: 40, schwenk: 20}, marken: [{t: 'Sicherung in der roten Ader', an: [B + 4, 10, 43], zu: [.12, .28], ab: .1}, {t: 'über die Ecke nach hinten', an: [20, 23, 26], zu: [.1, -.24], ab: .35}]},
-    {s: 6, da: `${kern} netzteil boden bodenschrauben ${strom}`, neu: 'band', blick: vorn({von: [.35, .25, 1], mit: [0, 4, 56], r: 40}), bewegt: [{was: 'band', k: ein([0, 0, 24], .05, .6)}], marken: [{t: 'weißes Band', am: 'band', an: [-4, 10, 70], zu: [-.24, -.16]}]},
+    {s: 6, da: `${kern} netzteil boden bodenschrauben ${strom}`, neu: 'band', blick: vorn({von: [.35, .25, 1], mit: [0, 4, 56], r: 40}), bewegt: [{was: 'band', k: ein([0, 0, 24], .05, .6)}], marken: [{t: 'weißes Band', am: 'band', an: [-4, 10, 75], zu: [-.24, -.16]}]},
   ],
   kontrolle: [
     {s: 8, da: `${kern} netzteil boden bodenschrauben ${strom} band`, blick: vorn({schwenk: 150, mit: [0, 0, 30]}), marken: [{t: 'nichts Blankes, nichts lose', an: [0, 0, 62], zu: [-.1, .34], ab: .1}]},
@@ -148,25 +148,25 @@ window.cassettoFilme = (P, g) => {
     {s: 7, da: fuss, blick: hinten({von: [-.35, .25, -1], mit: [0, 0, 0], r: 56}), dazu(x, f) { m.schrauben.forEach(([a, b], i) => { if (x > .1 + i * .1) f.kreis([a, b, 1.8], NZ, 4.2); }); }, marken: [{t: 'vier Schrauben fest', an: [m.schrauben[3][0], m.schrauben[3][1], 1], zu: [-.18, -.12], ab: .45}, {t: 'Netzteil wackelt nicht', an: [0, 3, -17], zu: [.22, .28], ab: .55}]},
   ],
   haube: [
-    {s: 7, da: fuss, neu: 'haube', blick: vorn({mit: [0, 0, 46], r: 94}), dazu(x, f) { haube(f, 'haube', 88 - 70 * ease(part(x, .1, .8)), auf); f.neu('haube'); }, marken: [{t: 'gerade von vorn', am: 'haube', an: [-20, 30, 60], zu: [-.18, -.12]}]},
+    {s: 7, da: fuss, neu: 'haube', blick: vorn({mit: [0, 0, 46], r: 94}), dazu(x, f) { haube(f, 'haube', 88 - 70 * ease(part(x, .1, .8)), auf); f.neu('haube'); }, marken: [{t: 'gerade von vorn', am: 'haube', an: [-20, 30, 66], zu: [-.18, -.12]}]},
     {s: 6, da: fuss, neu: 'haube', blick: {von: [-.75, .3, -1], oben: UP, mit: [0, 0, 24], r: 70}, dazu(x, f) { haube(f, 'haube', 18 * (1 - ease(part(x, .08, .7))), auf); f.neu('haube'); }, marken: [{t: 'drei Nasen in drei Lücken', an: [-20, 27, 4], zu: [-.16, -.2], ab: .3}, {t: 'liegt rundum an', an: [28, -22, 4], zu: [.14, .2], ab: .72}]},
-    {s: 6, da: fuss, neu: 'haube', blick: {von: [.1, .15, 1], oben: UP, mit: [0, 0, 30], r: 64}, dazu(x, f) { haube(f, 'haube', 0, auf * (1 - ease(part(x, .2, .75)))); f.neu('haube'); f.zeig('pfeilrechts'); }, marken: [{t: '28° nach rechts, bis zum Anschlag', an: [17, 28, 69], zu: [.2, -.2], ab: .3}]},
+    {s: 6, da: fuss, neu: 'haube', blick: {von: [.1, .15, 1], oben: UP, mit: [0, 0, 30], r: 64}, dazu(x, f) { haube(f, 'haube', 0, auf * (1 - ease(part(x, .2, .75)))); f.neu('haube'); f.zeig('pfeilrechts'); }, marken: [{t: '28° nach rechts, bis zum Anschlag', an: [17, 28, 74], zu: [.2, -.2], ab: .3}]},
     {s: 8, da: fuss + ' haube', blick: hinten({von: [.25, .2, -1], mit: [-8, 0, 0], r: 62}), dazu(x, f) { riegel(f, ease(part(x, .25, .85)), {weg: 24 * (1 - ease(part(x, .02, .2)))}); }, marken: [{t: 'links herum, bis es ansteht', an: [sx, sy, 1], zu: [.14, .26], ab: .1}],
       lupe: {an: [sx, sy, 7], n: [0, 1, 0], oben: NZ, r: 12, t: 'Schnitt von oben: Stift in der Tasche', ab: .3}},
   ],
   einschalten: [
     {s: 6, da: fuss + ' haube riegel', blick: hinten({von: [-.6, .35, -1], mit: [0, 0, 10], r: 68, schwenk: 30}), marken: [{t: 'Riegel zu', an: [sx, sy, 1], zu: [.1, .28], ab: .1}, {t: '„OBEN“ zeigt nach oben', an: [0, -12, 1.8], zu: [-.3, .3], ab: .3}]},
-    {s: 8, still: .5, da: 'rahmen dose', neu: fuss + ' haube riegel', blick: {von: [1, .35, .6], oben: UP, mit: [0, 16, 20], r: 96}, bewegt: [{was: fuss + ' haube riegel', k: ein([0, 0, 58], .1, .75)}], marken: [{t: 'gerade einstecken', am: 'haube', an: [20, 20, 70], zu: [.12, -.2], bis: .8}]},
-    {s: 6, da: 'rahmen dose', neu: 'haube', blick: {von: [.4, .15, 1], oben: UP, mit: [0, 16, 20], r: 90}, marken: [{t: 'Aus, Rot, Grün, Warmweiß', an: [10, 4, 77], zu: [.2, .22], ab: .1}]},
+    {s: 8, still: .5, da: 'rahmen dose', neu: fuss + ' haube riegel', blick: {von: [1, .35, .6], oben: UP, mit: [0, 16, 20], r: 96}, bewegt: [{was: fuss + ' haube riegel', k: ein([0, 0, 58], .1, .75)}], marken: [{t: 'gerade einstecken', am: 'haube', an: [20, 20, 73], zu: [.12, -.2], bis: .8}]},
+    {s: 6, da: 'rahmen dose', neu: 'haube', blick: {von: [.4, .15, 1], oben: UP, mit: [0, 16, 20], r: 90}, marken: [{t: 'Aus, Rot, Grün, Warmweiß', an: [10, 4, 81], zu: [.2, .22], ab: .1}]},
     {s: 6, da: 'rahmen dose', neu: 'haube', blick: {von: [1, .2, .35], oben: UP, mit: [0, 16, 20], r: 90}, marken: [{t: 'kein Summen, kein Geruch', an: [20, -30, 40], zu: [.16, .18], ab: .1}, {t: 'berührt den Rahmen nicht', an: [30, 0, 3], zu: [-.05, -.34], ab: .35}]},
   ],
   wechseln: [
-    {s: 6, da: 'rahmen dose', neu: fuss + ' haube riegel', blick: {von: [1, .35, .6], oben: UP, mit: [0, 16, 20], r: 96}, bewegt: [{was: fuss + ' haube riegel', k: [[.1, [0, 0, 0]], [.75, [0, 0, 58]]]}], marken: [{t: 'zuerst ausstecken', am: 'haube', an: [20, 20, 70], zu: [.12, -.2], ab: .15}]},
+    {s: 6, da: 'rahmen dose', neu: fuss + ' haube riegel', blick: {von: [1, .35, .6], oben: UP, mit: [0, 16, 20], r: 96}, bewegt: [{was: fuss + ' haube riegel', k: [[.1, [0, 0, 0]], [.75, [0, 0, 58]]]}], marken: [{t: 'zuerst ausstecken', am: 'haube', an: [20, 20, 73], zu: [.12, -.2], ab: .15}]},
     {s: 7, da: fuss + ' haube', blick: hinten({von: [.25, .2, -1], mit: [-8, 0, 0], r: 62}), dazu(x, f) { riegel(f, 1 - ease(part(x, .25, .85)), {weg: 24 * (1 - ease(part(x, .02, .2)))}); }, marken: [{t: 'rechts herum, bis es ansteht', an: [sx, sy, 1], zu: [.14, .26], ab: .1}],
       lupe: {an: [sx, sy, 7], n: [0, 1, 0], oben: NZ, r: 12, t: 'Schnitt von oben: Stift ganz im Fuß', ab: .3}},
-    {s: 8, da: fuss, neu: 'haube', blick: vorn({mit: [0, 0, 46], r: 94}), dazu(x, f) { haube(f, 'haube', 84 * ease(part(x, .45, .9)), auf * ease(part(x, .08, .38))); f.neu('haube'); if (x < .44) f.zeig('pfeillinks'); }, marken: [{t: '28° nach links, dann abziehen', am: 'haube', an: [-20, 30, 60], zu: [-.12, -.12], ab: .1}]},
+    {s: 8, da: fuss, neu: 'haube', blick: vorn({mit: [0, 0, 46], r: 94}), dazu(x, f) { haube(f, 'haube', 84 * ease(part(x, .45, .9)), auf * ease(part(x, .08, .38))); f.neu('haube'); if (x < .44) f.zeig('pfeillinks'); }, marken: [{t: '28° nach links, dann abziehen', am: 'haube', an: [-20, 30, 66], zu: [-.12, -.12], ab: .1}]},
     {s: 12, da: fuss, neu: 'haube', blick(x) { return x < .66 ? vorn({mit: [0, 0, 46], r: 94}) : hinten({von: [.25, .2, -1], mit: [-8, 0, 0], r: 62}); }, dazu(x, f) { haube(f, 'haube', 84 * (1 - ease(part(x, .04, .36))), auf * (1 - ease(part(x, .42, .6)))); f.neu('haube'); if (x > .4 && x < .64) f.zeig('pfeilrechts'); if (x > .66) riegel(f, ease(part(x, .74, .95)), {weg: 24 * (1 - ease(part(x, .66, .74)))}); else riegel(f, 0); },
-      marken: [{t: 'nach rechts bis zum Anschlag', an: [17, 28, 69], zu: [.16, -.2], ab: .4, bis: .64}, {t: 'Riegel links herum zu', an: [sx, sy, 1], zu: [.12, .26], ab: .7}]},
+      marken: [{t: 'nach rechts bis zum Anschlag', an: [17, 28, 74], zu: [.16, -.2], ab: .4, bis: .64}, {t: 'Riegel links herum zu', an: [sx, sy, 1], zu: [.12, .26], ab: .7}]},
   ],
   // Keine Seite, sondern die Bilder für die Teileliste: jedes Druckteil so, wie es auf dem Bett liegt
   druckteile: [
