@@ -77,7 +77,7 @@ TEILE_NEU = [
     ("11", "Mechanik", "schraube", "Senkschraube M3 × 8", "Innensechskant 2 mm, Edelstahl. Packung mit 100", "4×", 1.24, "https://www.schraubenhandel24.de/schrauben/gewindeschrauben/senkschrauben/iso-10642/iso-10642-senkschrauben-isk-edelstahl-a2/iso-10642-senkschrauben-edelstahl-a2-m3x8-100st"),
     ("12", "Mechanik", "gewindestift", "Gewindestift M3 × 6", "DIN 913, Innensechskant 1,5 mm. Er ist der Riegel der Haube", "1×", 0.49, "https://www.v2a-schrauben-billiger.de/Gewindestaebe-Stifte-Muffen/InnenSechskant-Gewindestifte/Gewindestifte-DIN-913-Kegelkuppe/Gewindestifte-M3x6-DIN913-A2::51.html"),
     ("18", "Mechanik", "mutter", "Einpressmutter M3", "ruthex RX-M3x5.7. Fünf für die Lampe, fünf für die Passprobe", "10×", 8.99, "https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m3-100-stuck-rx-m3x5-7-messing-gewindebuchsen"),
-    ("20", "Mechanik", "moos", "Silikonschaum 2 oder 3 mm", "Weich, bis mindestens 100 °C, 25 × 45 mm. Welche Dicke du brauchst, zeigt „Messwerte eintragen“", "1×", None, None),
+    ("20", "Mechanik", "moos", "Silikonschaum 2 oder 3 mm", "Weich, bis mindestens 100 °C, 25 × 45 mm. Erst nach dem Messen kaufen: Welche Dicke du brauchst, zeigt „Messwerte eintragen“", "1×", None, None),
     ("21", "Mechanik", "band", "Klebeband", "Montageband 1 mm dick, weißes Gewebeband, Polyimidband. Dazu ein Stück schwarzes", "Reste", None, None),
     ("22", "Mechanik", "filament", "Filament in Weiß", "PETG, rund 125 g mit allen Proben, dazu 90 g in beliebiger Farbe für die Attrappe. Mehr auf der Seite „Drucken“", "215 g", None, None),
 ]
@@ -287,9 +287,9 @@ OFFEN = [
         ("waerme", "Wärme messen", "Wie warm Netzteil und Haube werden, ist offen.", "waerme"),
         ("fall", "Falltest", "Ob die Haube einen Sturz aushält, ist offen.", "fall"),
     ]),
-    ("In der Software", "noch nicht gebaut", [
-        ("firmware", "Endgültiges Programm der Lampe", "Heute gibt es nur das Testprogramm. Rot und Grün zur Aufstehzeit, WLAN zum Cassetto und Bluetooth fehlen noch.", "verbinden"),
-        ("app", "Karte in der Eltern-App", "Die Seite „Ausprobieren“ zeigt, wie sie sich verhalten soll.", "ausprobieren"),
+    ("In der Software", "noch nicht auf einer echten Lampe erprobt", [
+        ("firmware", "Endgültiges Programm der Lampe", "Ein erstes Programm mit WLAN, Rot und Grün gibt es, es lief aber nur im Emulator. Bluetooth und Updates fehlen noch. Gebaut wird deshalb mit dem Testprogramm.", "verbinden"),
+        ("app", "Karte in der Eltern-App", "Sie ist gebaut, aber ausgeschaltet, bis eine echte Lampe damit läuft. „Ausprobieren“ zeigt, wie sie sich verhält.", "ausprobieren"),
         ("freigabe", "Freigabe für Nacht und Kinderzimmer", "Kommt erst, wenn alle Prüfungen bestanden sind und eine fachkundige Person die Lampe geprüft hat.", "freigabe"),
     ]),
 ]
@@ -298,7 +298,7 @@ SEITEN = [
     neu(
         "start", V, "Cassetto Nachtlicht", bild=Z.BILD_START,
         text="Eine Kugel für die Steckdose. Rot heißt liegen bleiben, Grün heißt aufstehen.",
-        hinweis="Entwurf vom 27.12.2026. Fertig sind Konstruktion, Druckdaten, Filme und ein Testprogramm. Gedruckt und gebaut wurde die Lampe noch nicht, alle Werte sind gerechnet. „3D-Modell“ zeigt sie zum Drehen und Zerlegen.",
+        hinweis="Entwurf vom 29.12.2026. Fertig sind Konstruktion, Druckdaten, Filme und ein Testprogramm. Gedruckt und gebaut wurde die Lampe noch nicht, alle Werte sind gerechnet. „3D-Modell“ zeigt sie zum Drehen und Zerlegen.",
         warnung="Für Erwachsene mit Löterfahrung. Nachbauen kannst du die Lampe bis 5 V auf dem Tisch. An die Steckdose kommt sie nur zusammen mit einer Elektrofachkraft.",
     ),
     neu("ausprobieren", V, "Ausprobieren"),
@@ -341,7 +341,7 @@ SEITEN = [
         hinweis="Drehen und auseinanderziehen kannst du alles im 3D-Modell auf der ersten Seite. In echt drehst du die Haube zuerst um 28°, bevor sie sich abziehen lässt.",
         bilder=film("ueberblick", "A · Das fertige Netzteil.", "B · Träger und Boden aus dem Drucker.", "C · LEDs und Elektronik.", "D · Die Haube als Kugel."),
     ),
-    neu("offen", V, "Offene Punkte", text="Die Lampe ist fertig konstruiert, aber noch nicht erprobt. Diese Punkte fehlen, Stand 27.12.2026.", punkte=OFFEN),
+    neu("offen", V, "Offene Punkte", text="Die Lampe ist fertig konstruiert, aber noch nicht erprobt. Diese Punkte fehlen, Stand 29.12.2026.", punkte=OFFEN),
     # ---------------------------------------------------------------- Messen
     neu(
         "steckdose", M, "Steckdose prüfen", "Stopp", werkzeug=("Prüfen",),
@@ -434,7 +434,7 @@ SEITEN = [
             "arduino-cli board list\n"
             "arduino-cli compile --upload --port PORT --fqbn esp32:esp32:XIAO_ESP32C6 firmware/nachtlicht-test\n"
             "arduino-cli monitor --port PORT --config baudrate=115200", "Oder im Terminal · PORT ersetzen, vorhandenen Ordner nicht noch einmal laden"),
-        hinweis="Das Programm ist fehlerfrei übersetzt, Stromgrenze und Abschaltung sind am Rechner durchgespielt. Auf einer echten Lampe lief es noch nie. Es kennt nur Testfarben, keine Aufstehzeit.",
+        hinweis="Das Programm ist fehlerfrei übersetzt, Stromgrenze und Abschaltung sind am Rechner durchgespielt. Auf einer echten Lampe lief es noch nie. Es kennt nur Testfarben, keine Aufstehzeit. Das Paket für die Funkplatine braucht rund 9 GB freien Platz, danach belegt es 7 GB.",
         warnung="Ist die Elektronik angelötet, nie Computer und Netzteil gleichzeitig anstecken.",
     ),
     neu(
@@ -476,7 +476,8 @@ SEITEN = [
             "Minus-Ader mit 6,5 cm schwarzer Litze verlängern und isolieren. Am Mantelende eine Lage Schrumpfschlauch. Dann noch einmal messen wie vorhin: An der roten Litze liegen +5 V.",
         ],
         hinweis="Die Sicherung sitzt so nah wie möglich am Stecker. Sie ist ein zusätzlicher Schutz bei sehr hohem Strom, keine sichere Abschaltung: Bei wenig zu viel Strom kann sie lange halten, und bei einem harten Kurzschluss schaltet meist zuerst das Netzteil ab und versucht es immer wieder. "
-                "Eine Kennlinie des Herstellers haben wir für diesen Typ nicht gefunden.",
+                "Leuchten durch einen Fehler alle LEDs voll, fließen gerechnet 1,5 A. Die Littelfuse 0251.750 trennt dann laut "
+                + extern("https://www.ideadigitalcontent.com/files/11468/ID-SPE-v1-littelfuse_fuse_251_253_datasheet.pdf", "Datenblatt ↗") + " nach höchstens einer Sekunde. Für die ESKA haben wir keine Kennlinie gefunden.",
         warnung="Die Sicherung nur kurz erhitzen und ihre Drähte 5 mm vom Körper entfernt löten. Nie durch Draht oder einen stärkeren Wert ersetzen.",
         bilder=[
             (Z.KABEL_1, "Nur der Stecker und 4,5 cm Kabel."), (Z.KABEL_2, "Alle vier Adern offen, bevor etwas abgeschnitten wird."), (Z.KABEL_MESS, "Messen, welche Ader Plus ist."),
@@ -697,7 +698,7 @@ SEITEN = [
             "Geplant: WLAN im Alltag, Bluetooth zum Einrichten und wenn das WLAN ausfällt. Den Plan für die nächste Nacht speichert die Lampe selbst.",
             "Geplant: Farbe, Helligkeit, Bewegung und „Rot in der Nacht“ in der Eltern-App. Auf „Ausprobieren“ kannst du das schon durchspielen.",
         ],
-        hinweis="Noch gibt es weder dieses Programm noch die Karte in der Eltern-App. Bis dahin steuerst du die Lampe über ihre Testseite. Wie alles zusammenspielen soll, steht im "
+        hinweis="Das geht noch nicht. Ein erstes Programm mit WLAN und die Karte in der Eltern-App gibt es, beide liefen aber nur am Rechner, und die Karte ist ausgeschaltet. Bluetooth und Updates fehlen. Bis dahin steuerst du die Lampe über ihre Testseite. Wie alles zusammenspielen soll, steht im "
                 '<a href="../nachtlicht.html#funk">Konzept</a>.',
     ),
     neu("fehler", A, "Fehler finden", werkzeug=("Stromlos", "Messen"),
