@@ -735,7 +735,7 @@ DAUERLAST = _befehl(
     "sudo systemd-run --collect --unit=waermelicht -p RuntimeMaxSec=12h python3 $HOME/licht.py regenbogen --grenze $G",
     "Volle Last starten · Pi · SSH",
 ) + _befehl("date; systemctl is-active waermelast waermelicht\npaste /sys/class/backlight/*/brightness /sys/class/backlight/*/max_brightness\nvcgencmd get_throttled", "Alle 30 Minuten prüfen · Pi · SSH") + _befehl(
-    "sudo systemctl stop waermelast waermelicht\nsudo rm -f /run/systemd/system/cassetto.service.d/waermetest.conf \\\n"
+    "sudo systemctl stop waermelast waermelicht\n! systemctl is-active --quiet waermelast waermelicht \\\n  && sudo rm -f /run/systemd/system/cassetto.service.d/waermetest.conf \\\n"
     "  && sudo systemctl daemon-reload \\\n  && sudo systemctl restart cassetto \\\n  && echo wieder normal",
     "Nach dem Durchgang beenden · Pi · SSH",
 )
@@ -1635,7 +1635,7 @@ SEITEN = [
         text="Ab jetzt steuert die App das Licht.",
         punkte=[
             "Am Handy unter „Gerät“ „Jetzt aktualisieren“ tippen. Das Licht braucht mindestens Version 0.13.0, sie steht dort bei „Installiert“.",
-            "Den ersten Block einfügen. Er meldet „gespeichert“ mit der neuen Grenze, dann startet der Cassetto neu. Fehlt „gespeichert“, gilt weiter die alte Grenze: hier stoppen. Steht es da und er startet trotzdem nicht neu, <code>sudo reboot</code> eingeben. Lag die Grundlast zwischen 1,75 und 1,85 A, vorher <code>G=50</code> setzen. Danach zeigt der zweite Block „gefunden (höchstens 150 mA)“, mit <code>G=50</code> steht dort 50. Steht dort etwas anderes, nicht weitermachen.",
+            "Den ersten Block einfügen. Er meldet „gespeichert“ mit der neuen Grenze, dann startet der Cassetto neu. Fehlt „gespeichert“, den Block noch einmal einfügen. Fehlt es wieder, hier stoppen. Steht es da und er startet trotzdem nicht neu, <code>sudo reboot</code> eingeben. Lag die Grundlast zwischen 1,75 und 1,85 A, vorher <code>G=50</code> setzen. Danach zeigt der zweite Block „gefunden (höchstens 150 mA)“, mit <code>G=50</code> steht dort 50. Steht dort etwas anderes, nicht weitermachen.",
             "Unter „Gerät“ bei „Sockellicht“ das eigene Licht einschalten, Farbe und Bewegung wählen, dann wieder ausschalten. Fehlt die Karte, Version und ersten Block prüfen.",
             "Beim Aufstehlicht „10 s am Cassetto zeigen“ tippen. Der Sockel leuchtet erst rot, dann grün, zusammen mit dem Display.",
         ],
@@ -1785,7 +1785,7 @@ SEITEN = [
             "Alle sieben Fühler von der Seite „Fühler anbringen“ sitzen noch und zeichnen auf. Im Gerät sind wieder die Zellen, der Deckel ist verschraubt.",
             "Geschlossen, unter Aufsicht, auf harter feuerfester Fläche. Die Lautsprecherbox verdeckt den größten Teil des Gitters, deshalb zählt dieser Test besonders. Es sind vier Durchgänge: liegend und auf dem Rücken, je einmal ausgeschaltet und einmal unter voller Last. Jedes Mal mit fast leeren Zellen anfangen, bis zum Ende laden und noch 30 Minuten warten.",
             "Volle Last heißt: Display ganz hell, lauter Ton, Rechenlast und Licht. In der Eltern-App das Aufstehlicht ausschalten und beim Sockellicht beide Schalter. Dann den ersten Block einfügen, die App startet dabei neu. Lag die Grundlast über 1,75 A, vorher <code>G=50</code> setzen. Danach laute Musik starten. Nach drei Minuten muss das Display noch leuchten. Ohne den Block schläft es nach zwei Minuten ein.",
-            "Alles muss bis 30 Minuten nach dem Laden durchhalten. Alle 30 Minuten den zweiten Block einfügen und mit Uhrzeit notieren: zweimal „active“, zwei gleiche Zahlen für die volle Helligkeit, Display hell, Ton läuft. Fehlt etwas davon, zählt der Durchgang nicht. Danach den dritten Block einfügen. Steht am Ende nicht „wieder normal“, den Cassetto neu starten. Zum Schluss Aufstehlicht und Sockellicht wieder einstellen.",
+            "Alles muss bis 30 Minuten nach dem Laden durchhalten. Alle 30 Minuten den zweiten Block einfügen und mit Uhrzeit notieren: zweimal „active“, zwei gleiche Zahlen für die volle Helligkeit, Display hell, Ton läuft. Fehlt etwas davon, zählt der Durchgang nicht. Danach den dritten Block einfügen. Steht am Ende nicht „wieder normal“, den Cassetto neu starten, das beendet alles. Zum Schluss Aufstehlicht und Sockellicht wieder einstellen.",
             "Bei zu viel Wärme Ursache klären, Deckel mit Schlitzen drucken (<code>--vents</code>) und alles wiederholen.",
         ],
         warnung="Abbruch bei 40 °C an Zelle oder Außenfläche, 45 °C am Stecker, 70 °C am Wandler, schnellem Anstieg, Geruch, Verformung oder Ausfall eines Fühlers. Nur laden, solange die Zellen zwischen 5 und unter 40 °C haben. Nichts schaltet von selbst ab.",
