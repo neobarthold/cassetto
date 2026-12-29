@@ -409,5 +409,5 @@ STUFEN = "".join(
 VERBINDEN = (
     icon("handy", 26, 96, 2.1) + t(102, 246, "Eltern-App", 20) + line("M182 150H232", 4, True) + '<g transform="translate(232 72) scale(.3)"><use href="#shell-closed"/></g>' + t(322, 246, "Cassetto", 20)
     + line("M424 132H480", 4, True) + line("M424 170H480", 3, True).replace("<path", '<path stroke-dasharray="7 6"') + _kugel(548, 150, 58) + t(548, 246, "Nachtlicht", 20) + t(452, 118, "WLAN", 15) + t(452, 194, "Bluetooth", 15)
-    + t(320, 318, "Geplant, noch nicht programmiert", 24)
+    + t(320, 318, "Geplant, noch nicht fertig", 24)
 )

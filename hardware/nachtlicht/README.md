@@ -70,7 +70,7 @@ Noch nicht erprobt. Lochplan, Tabelle aller Pins und Bilder stehen in der [Bauan
 
 Reihenfolge der 25 LEDs, von vorn gesehen: rechts von unten nach oben (6), oben (3), links nach unten (6), unten (3), vorn (4), vorn oben (3). SK9822 über SPI, Modus 0, 1 MHz, 110 Bytes je Bild. Die Diode verhindert, dass ein Computer am USB-C-Anschluss die LEDs speist. Trotzdem nie Computer und Netzteil gleichzeitig anstecken.
 
-Die Schmelzsicherung ist zusätzlicher Schutz für den Fall, dass alle LEDs voll leuchten: gerechnet 1,5 A. Wie schnell sie dann auslöst, ist nicht belegt. Bei einem harten Kurzschluss schaltet voraussichtlich zuerst das Netzteil ab und versucht es immer wieder.
+Die Schmelzsicherung ist zusätzlicher Schutz für den Fall, dass alle LEDs voll leuchten: gerechnet 1,5 A. Das ist das Doppelte ihres Nennstroms: Die Littelfuse 0251.750 trennt dann laut Datenblatt nach höchstens 1 s, für die ESKA 823616 haben wir keine Kennlinie gefunden. Bei einem harten Kurzschluss schaltet voraussichtlich zuerst das Netzteil ab und versucht es immer wieder.
 
 Das Testprogramm hält die LEDs rechnerisch unter 350 mA. Es macht sie erst nach drei guten Temperaturmessungen an und sofort dunkel, wenn der Fühler fehlt, das Netzteil 60 °C oder der Chip 95 °C erreicht. Nach drei schlechten Messungen bleibt es dunkel, bis die Lampe neu startet. Das trennt keinen Strom: Das Netzteil bleibt unter Spannung.
 
