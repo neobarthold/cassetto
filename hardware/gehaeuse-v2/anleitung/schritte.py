@@ -128,19 +128,15 @@ BILD_START = (
 )
 
 BILD_STROMLOS = (
-    icon("handy", 22, 66, 1.75)
-    + icon("netzteil", 178, 66, 1.75)
-    + icon("usv", 334, 66, 1.75)
-    + icon("winkel", 490, 66, 1.75)
-    + "".join(nummer(85 + 156 * i, 40, str(i + 1)) for i in range(4))
-    + "".join(line(f"M{149 + 156 * i} 112H{170 + 156 * i}", 3.4, True) for i in range(3))
-    + t(85, 190, "Herunterfahren", 16)
-    + t(241, 190, "Kabel ab", 16)
-    + t(397, 190, "Schalter OFF", 16)
-    + t(553, 190, "USB-A ziehen", 16)
-    + box(60, 236, 520, 126, 12)
-    + t(320, 288, "Ausstecken reicht nicht mehr.", 25)
-    + t(320, 326, "Der Akku versorgt das Gerät weiter.", 20)
+    "".join(icon(name, 24 + 125 * i, 74, 1.22) for i, name in enumerate(("handy", "netzteil", "usv", "winkel", "Messen")))
+    + "".join(nummer(68 + 125 * i, 44, str(i + 1)) for i in range(5))
+    + "".join(line(f"M{118 + 125 * i} 106H{138 + 125 * i}", 3.4, True) for i in range(4))
+    + "".join(t(68 + 125 * i, 176 + 22 * k, text, 15) for i, zeilen in enumerate((
+        ("Herunterfahren",), ("Netzteil ziehen,", "Magnetkabel ab"), ("Schieber auf 0,", "innen OFF"), ("USB-A ziehen",), ("0 V messen",)
+    )) for k, text in enumerate(zeilen))
+    + box(60, 244, 520, 120, 12)
+    + t(320, 294, "Ausstecken reicht nicht mehr.", 25)
+    + t(320, 332, "Der Akku versorgt das Gerät weiter.", 20)
 )
 
 
@@ -197,18 +193,19 @@ BILD_MASSE = (
     + line("M215 204H250", 3, True) + t(233, 228, "Weg 3", 16)
     + t(245, 254, "von oben", 16)
     + line("M20 274H620", 1.4)
-    # Platine des Lagesensors, Lautsprecher
+    # Platine des Lagesensors, Lautsprecherbox
     + t(490, 30, "Lagesensor", 20)
     + box(430, 82, 132, 132, 8)
-    + "".join(f'<circle cx="{x}" cy="100" r="10" fill="white"/>' for x in (446.5, 545.5))
-    + mass(446.5, 66, 545.5, 66, "16,5")
+    + "".join(f'<circle cx="{x}" cy="100" r="10" fill="white"/>' for x in (448, 544))
+    + mass(448, 66, 544, 66, "16")
     + mass(430, 240, 562, 240, "22", 0, -8)
     + mass(590, 82, 590, 214, "22", 22, 6)
-    + t(160, 346, "Lautsprecher", 20)
-    + '<circle cx="330" cy="346" r="46" fill="white"/><circle cx="330" cy="346" r="22" fill="url(#hatch)"/>'
-    + mass(284, 300, 376, 300, "Ø 40", 0, -7)
-    + '<path d="M440 300H452V392H440ZM452 312L486 326V366L452 380Z" fill="white"/>'
-    + mass(440, 296, 486, 296, "20", 0, -7)
+    + t(112, 350, "Lautsprecherbox", 20)
+    + t(112, 374, "Ecken frei, 9 × 9", 16)
+    + '<path d="M231 312H361V327H376V369H361V384H231V369H216V327H231Z" fill="white"/><circle cx="262" cy="348" r="28" fill="white"/><circle cx="262" cy="348" r="12" fill="url(#hatch)"/><circle cx="330" cy="348" r="28" fill="white"/>'
+    + mass(216, 304, 376, 304, "99,5 bis 101", 0, -7)
+    + box(430, 312, 34, 72, 2)
+    + mass(430, 304, 464, 304, "20,5 bis 22", 0, -13) + t(447, 404, "mit Membran bis 22,5", 15) + mass(492, 312, 492, 384, "44 bis 46,5", 52, 6)
 )
 
 
@@ -457,20 +454,31 @@ LITZE = (
 
 
 def _lochraster():
-    k, x0, y0 = 7.6, 36, 90
-    out = box(x0, y0, 70 * k, 30 * k, 5)
-    head = box(x0 + 66, y0 + 14, 406, 42, 3) + "".join(
-        f'<circle cx="{x0 + 76 + 20.3 * i:.0f}" cy="{y0 + y}" r="4" fill="#111" stroke="none"/>' for i in range(20) for y in (26, 45)
+    """Draufsicht im Raster 2,54 mm, dieselben Plätze wie der Adapter in modell3d-teile.js. (0, 0) ist hinten links."""
+    k, x0, y0 = 7.6, 54, 84
+    px, py = lambda x: round(x0 + k * x, 1), lambda y: round(y0 + k * (30 - y), 1)
+
+    def rect(x, y, w, h, r=2, sw=2):
+        return box(px(x - w / 2), py(y + h / 2), round(w * k, 1), round(h * k, 1), r).replace("/>", f' stroke-width="{sw}"/>')
+
+    dot = lambda x, y, q, fill="#111": f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="{q}" fill="{fill}" stroke-width="1.4"/>'
+    grid = "".join(dot(5.99 + 2.54 * i, 4.91 + 2.54 * j, 1.6, "#999").replace("/>", ' stroke="none"/>') for i in range(24) for j in range(8))
+    head = rect(35.2, 26.5, 50.8, 5.08) + "".join(dot(11.07 + 2.54 * i, y, 3.6) for i in range(20) for y in (25.23, 27.77))
+    pin1 = f'<circle cx="{px(11.07):.1f}" cy="{py(25.23):.1f}" r="8" fill="none" stroke-width="2.4"/>' + line(f"M{px(11.07) - 6:.0f} {py(25.23) + 6:.0f}L{px(5.6):.0f} {py(22):.0f}", 1.6)
+    chip = "".join(rect(11.07 + 2.54 * i, y, 1.3, 1.8, 1, 1.4) for i in range(7) for y in (12.53, 20.15)) + rect(18.69, 16.34, 19, 6.4, 3)
+    small = rect(29.6, 16.34, 2, 3.6, 2, 1.6) + "".join(
+        line(f"M{px(31.39):.0f} {py(y):.1f}H{px(41.55):.0f}", 1.6) + rect(36.47, y, 6, 1.9, 5, 1.6) for y in (12.53, 15.07, 17.61, 20.15)
     )
-    plug = box(x0 + 66, y0 + 92, 62, 26, 2) + "".join(f'<circle cx="{x0 + 77 + 20.3 * i:.0f}" cy="{y0 + 105}" r="5" fill="{c}"/>' for i, c in enumerate(("#111", "white", "#111")))
-    chip = box(x0 + 250, y0 + 110, 154, 62, 4) + t(x0 + 327, y0 + 148, "Treiber", 18) + "".join(
-        box(x0 + 256 + 20.3 * i, y, 12, 12, 1) for i in range(7) for y in (y0 + 98, y0 + 172)
-    )
+    elko = rect(54.5, 16.34, 16, 10, 8) + line(f"M{px(60.9):.0f} {py(21.34):.0f}V{py(11.34):.0f}", 1.4)
+    fuses = "".join(rect(x, 5.6, 22, 7, 3) + rect(x, 5.6, 19, 4.8, 10, 1.6) for x in (26.5, 54))
+    plug = "".join(rect(x, 4.91, 2.5, 2.5, 1, 1.6) for x in (5.99, 8.53, 11.07)) + dot(5.99, 4.91, 4) + dot(11.07, 4.91, 4)
     return (
-        out + head + plug + chip + t(x0 + 97, y0 + 142, "Strom", 17) + t(x0 + 97, y0 + 162, "Display", 17)
-        + mass(x0, 350, x0 + 532, 350, "70 mm", 0, 30) + t(320, 56, "Buchsenleiste 2 × 20, Seite mit Pin 1 / 2 links", 18)
-        + line("M320 64V100", 2) + mass(588, 90, 588, 318, "30 mm", 8, -124, "end")
-        + t(470, 308, "Platz ist ein Vorschlag", 15)
+        box(x0, y0, 70 * k, 30 * k, 5) + grid + head + pin1 + chip + small + elko + fuses + plug
+        + t(px(3.6), py(20.4), "Pin 1", 15) + t(px(18.69), py(15.6), "Treiber", 17) + t(px(53.2), py(15.6), "Elko", 17)
+        + t(px(26.5), py(4.9), "2 A träge", 15) + t(px(54), py(4.9), "500 mA", 15) + t(px(7.4), py(7.4), "Display", 14)
+        + t(320, 40, "Buchsenleiste 2 × 20 auf der Unterseite", 18) + line(f"M320 48V{py(29.2):.0f}", 1.6)
+        + mass(x0, 338, px(70), 338, "70 mm", -150, 28) + mass(604, y0, 604, py(0), "30", 10, 6, "start")
+        + t(px(70), 366, "Raster 2,54 mm, Plätze als Vorschlag", 16, "end")
     )
 
 
@@ -528,7 +536,7 @@ QUELLE = (
 SENSORLOCH = (
     box(140, 90, 360, 200, 10)
     + '<circle cx="180" cy="134" r="18" fill="white"/><circle cx="460" cy="134" r="18" fill="white"/>' + box(268, 160, 104, 84, 5)
-    + line("M180 134V60M460 134V60", 1.4) + mass(180, 60, 460, 60, "selbst messen") + t(320, 330, "Lagesensor", 21) + t(320, 362, "Das Modell rechnet mit 16,5 mm", 17)
+    + line("M180 134V60M460 134V60", 1.4) + mass(180, 60, 460, 60, "selbst messen") + t(320, 330, "Lagesensor", 21) + t(320, 362, "Das Modell rechnet mit 16 mm", 17)
 )
 
 OHNE_KNOPFZELLE = (
@@ -572,7 +580,9 @@ STANDLAGEN = szene("lagen_2") + szene("lagen_2b")
 KIPPEN = szene("lagen_4") + line("M182 66H240", 5, True) + t(120, 72, "≈ 2 N", 24) + t(120, 98, "rund 200 g", 17) + line("M452 74Q506 96 512 150", 3, True)
 
 CHIP = altbild("chip")
-LAUT = altbild("laut", ('<text x="129" y="163"', '<text x="112" y="163"'), ('<text x="519" y="163"', '<text x="536" y="163"'))
+# Eine Box an LP und LN, die rechte Hälfte der alten Zeichnung entfällt.
+LAUT = altbild("laut", ("M485 118Q462 155 350 192V231M504 119V151Q504 186 416 197V231", ""))
+LAUT = re.sub(r'<g transform="translate\(401 32\).*?</g>|<text x="(?:129|519)" y="163".*?</text>', "", LAUT) + t(420, 82, "eine Box, beide Kanäle", 20) + "".join(f'<circle cx="{170 + 15.6 * i:.0f}" cy="351" r="3" fill="#111"/>' for i in range(20)) + t(498, 357, "← 40 Stifte", 16, "start")
 OHNE_PI = re.sub(r"<text[^>]*>(?:DISPLAY|USB / LAN →)</text>", "", altbild("dsi"))
 zeile = lambda i, rechts=False: (388, 54 + 43 * i, 160, 42) if rechts else (84, 54 + 43 * i, 170, 42)
 
@@ -643,6 +653,35 @@ def _befehl(text, kopf="Pi · SSH"):
     )
 
 
+# Ton prüfen: beide Kanäle laufen auf die eine Box an LP und LN
+_adern = lambda x: line(f"M{x} 172V240M{x + 34} 172V240", 4)
+MONO = (
+    box(70, 60, 200, 112, 8) + t(170, 124, "Audio-HAT", 22)
+    + t(120, 206, "LN", 18, "end") + t(196, 206, "LP", 18, "start") + _adern(136)
+    + '<g transform="translate(62 240) scale(1.25)"><rect width="174" height="73" rx="9" fill="white"/><circle cx="49" cy="36" r="28" fill="white"/>'
+    '<circle cx="49" cy="36" r="12" fill="url(#hatch)"/><circle cx="125" cy="36" r="28" fill="white"/><circle cx="125" cy="36" r="20" fill="white"/></g>'
+    + t(470, 88, "links", 24) + t(470, 200, "rechts", 24)
+    + line("M400 80H290", 3.8, True) + line("M400 192Q340 192 290 130", 3.8, True)
+    + t(470, 300, "Beide Kanäle", 22) + t(470, 328, "aus einer Box", 22)
+)
+MONO_BEFEHL = _befehl(
+    "sudo speaker-test -D plughw:wm8960soundcard -c 2 -t wav -l 1"
+)
+
+
+def tonprobe(gruppe):
+    """Seite „Ton prüfen“ für beide Anleitungen."""
+    return neu(
+        "tonprobe", gruppe, "Ton prüfen", "Pflicht", MONO, werkzeug=("Terminal", "Prüfen"), teile=("03",),
+        punkte=[
+            "Am Cassetto leise stellen und die Wiedergabe anhalten. Am Mac mit <code>ssh cassetto@cassetto.local</code> anmelden.",
+            "Den Block einfügen. Eine Stimme sagt „Front Left“, dann „Front Right“. Du musst beides hören.",
+        ],
+        hinweis="Die Box hängt nur an einem Kanal. Damit nichts fehlt, legt Cassetto ab Version 1.0.1 beide Kanäle von selbst zusammen. Fehlt eine der beiden Ansagen, in der Eltern-App unter „Gerät“ aktualisieren. Fehlt sie weiter, muss <code>amixer -c wm8960soundcard sget 'DAC Mono Mix'</code> „Mono“ zeigen, den Grund nennt sonst <code>systemctl status cassetto-audio.service</code>. Kommt „Device or resource busy“, zehn Sekunden warten und noch einmal versuchen.",
+        befehl=MONO_BEFEHL,
+    )
+
+
 LICHTPROGRAMM = _befehl(
     "cat > licht.py <<'ENDE'\n" + (Path(__file__).resolve().parents[1] / "licht.py").read_text(encoding="utf-8") + "ENDE"
 ) + _befehl(
@@ -664,11 +703,42 @@ LICHTLAST = _befehl(
 
 # Erst nach bestandenem Test dauerhaft: SPI an, Stromgrenze der App, Neustart.
 LICHTAPP = _befehl(
-    "G=150\nsudo raspi-config nonint do_spi 0\n"
-    "if test $G != 150 && ! grep -qs '^light_max_ma' /etc/cassetto/cassetto.toml; then\n"
-    "  printf '\\nlight_max_ma = %s\\n' $G | sudo tee -a /etc/cassetto/cassetto.toml\nfi\n"
-    "sudo reboot"
+    r"""G=150
+sudo python3 - $G <<'ENDE' && sudo reboot
+import os, re, subprocess, sys, tomllib
+datei, grenze = "/etc/cassetto/cassetto.toml", int(sys.argv[1])
+os.listdir(os.path.dirname(datei))
+try:
+    alt = open(datei).read()
+except FileNotFoundError:
+    alt = ""
+neu = f"light_max_ma = {grenze}\n" + re.sub(r"(?m)^[ \t]*light_max_ma.*\n?", "", alt)
+assert tomllib.loads(neu)["light_max_ma"] == grenze
+subprocess.run(["raspi-config", "nonint", "do_spi", "0"], check=True, stdin=subprocess.DEVNULL)
+with open(datei + ".neu", "w") as f:
+    f.write(neu)
+os.chmod(datei + ".neu", 0o644)
+os.replace(datei + ".neu", datei)
+print("gespeichert: light_max_ma =", grenze)
+ENDE"""
 ) + _befehl("journalctl -u cassetto.service -b | grep SOCKELLICHT", "Nach dem Neustart · Pi · SSH")
+
+# Volle Last für den Temperaturtest: läuft ohne Fenster weiter und endet spätestens nach zwölf Stunden von selbst.
+# Die App schaltet das Display sonst nach zwei Minuten dunkel. Die Ausnahme liegt in /run und ist nach einem Neustart weg.
+DAUERLAST = _befehl(
+    "G=150\nD=/run/systemd/system/cassetto.service.d\nsudo mkdir -p $D\n"
+    "printf '[Service]\\nEnvironment=CASSETTO_SLEEP_S=86400 CASSETTO_AUTO_PAUSE_S=0\\n' | sudo tee $D/waermetest.conf\n"
+    "sudo systemctl daemon-reload\nsudo systemctl restart cassetto\n"
+    "for b in /sys/class/backlight/*; do cat $b/max_brightness | sudo tee $b/brightness; done\n"
+    "sudo dtparam spi=on\nsudo udevadm settle\n"
+    "sudo systemd-run --collect --unit=waermelast -p RuntimeMaxSec=12h sh -c 'for i in 1 2 3 4; do yes >/dev/null & done; wait'\n"
+    "sudo systemd-run --collect --unit=waermelicht -p RuntimeMaxSec=12h python3 $HOME/licht.py regenbogen --grenze $G",
+    "Volle Last starten · Pi · SSH",
+) + _befehl("date; systemctl is-active waermelast waermelicht\npaste /sys/class/backlight/*/brightness /sys/class/backlight/*/max_brightness\nvcgencmd get_throttled", "Alle 30 Minuten prüfen · Pi · SSH") + _befehl(
+    "sudo systemctl stop waermelast waermelicht\n! systemctl is-active --quiet waermelast waermelicht \\\n  && sudo rm -f /run/systemd/system/cassetto.service.d/waermetest.conf \\\n"
+    "  && sudo systemctl daemon-reload \\\n  && sudo systemctl restart cassetto \\\n  && echo wieder normal",
+    "Nach dem Durchgang beenden · Pi · SSH",
+)
 
 
 def _lichtkarte(tippen, knopf="", schein=True):
@@ -704,16 +774,16 @@ TEILE_NEU = [
     ("07", "Akku", "netzteil", "Raspberry Pi Netzteil SC0217", "5,1 V / 3 A · festes Kabel AWG18", "1×", 7.90, "https://www.berrybase.de/offizielles-raspberry-pi-usb-c-netzteil-5-1v-3-0a-eu-schwarz"),
     ("27", "Akku", "magnet", "EDAC MPM · Magnetstecker", "MPM-VC0-102-2R00-A00 · 3 A · Kabel", "1×", 6.53, "https://de.rs-online.com/web/p/magnetische-steckverbinder/0882170/"),
     ("28", "Akku", "usv", "Waveshare UPS HAT (D)", "Mit Haltern für zwei 21700-Zellen", "1×", 24.90, "https://www.berrybase.de/waveshare-ups-hat-d-fuer-raspberry-pi-i2c-ueberwachung-pogo-pin-type-c-ueberstromschutz-5v"),
-    ("29", "Akku", "zelle", "BAK N21700CG-50 · Flat Top", "Neues, gleiches Paar · 5.000 mAh", "2×", 7.70, "https://www.berrybase.de/bak-n21700cg50-lithium-ionen-akku-21700-flat-top-ausfuehrung-5000mah-kapazitaet-15a-3-6v"),
-    ("30", "Akku", "schutz", "Schutzschaltung TPS25947", "Schutz 1 mit TPS259474L, schaltet ab · Schutz 2 mit TPS259470L, sperrt rückwärts · Auslegung fehlt, noch nicht bestellen", "2×", None, "https://www.ti.com/product/TPS25947"),
+    ("29", "Akku", "zelle", "BAK N21700CG-50 · Flat Top", "Neues, gleiches Paar · 5.000 mAh · 3,85 € je Zelle. Bis Ø 21,4 × 70,75 mm, vor dem Einlegen mit dem Halter der Akkuplatine vergleichen", "2×", 7.70, "https://www.berrybase.de/bak-n21700cg50-lithium-ionen-akku-21700-flat-top-ausfuehrung-5000mah-kapazitaet-15a-3-6v"),
+    ("30", "Akku", "schutz", "Schutzschaltung TPS25947", "Schutz 1 mit TPS259474L, schaltet ab · Schutz 2 mit TPS259470L, sperrt rückwärts · Auslegung fehlt, noch nicht bestellen · dazu 1 Widerstand 1 kΩ, fest eingebaut", "2×", None, "https://www.ti.com/product/TPS25947"),
     ("31", "Akku", "winkel", "USB-C-Winkelstecker innen", "≤ 24 × 12 × 8 mm · Nachweis für 3 A verlangen", "1×", None, DOCS + "#teile"),
     ("32", "Akku", "winkel", "USB-A-Winkelstecker innen", "≤ 14 × 13 × 9 mm · Nachweis für 3 A verlangen", "1×", None, DOCS + "#teile"),
-    ("33", "Akku", "sicherung", "Sicherung für H1 mit Halter", "2 A träge · 5 × 20 mm · IEC 60127-2 · eigener Halter", "1×", None, None),
+    ("33", "Akku", "sicherung", "Sicherung für H1 mit Halter", "2 A träge · 5 × 20 mm · Glasrohr nach IEC 60127-2 Blatt 3, zum Beispiel Schurter FST 0034.3120. Keramik nach Blatt 5 darf bei 4,2 A bis zu 30 Minuten brauchen · dazu ein eigener Halter, höchstens 10 mm hoch, der Halter 18 ist nur für das Licht · Eignung für Gleichstrom erfragen", "1×", None, "https://www.schurter.com/de/datasheet/typ_FST_5x20.pdf"),
     ("34", "Gehäuse", "mutter", "M3-Einpressmuttern", "ruthex RX-M3x5.7 · 100 Stück, 5 nutzen, davon eine fürs Teststück", "5×", 8.99, "https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m3-100-stuck-rx-m3x5-7-messing-gewindebuchsen"),
-    ("35", "Gehäuse", "schraube", "Schraubensatz", "4 M3×8 Senkkopf · 10 M2,5×8, 4 M2,5×12, 2 M2,5×10 und 4 M2,5×6 mit Kopf rund Ø 4,7 × 1,55 mm (ISO 7380) · 4 M2×8 mit Kopf bis Ø 4,1 mm · 2 M2×8 extraflach, bis Ø 3,6 × 0,85 mm", "30×", None, DOCS + "#teile"),
-    ("36", "Gehäuse", "pad", "3M Bumpon Ø 6,4 × 1,9 mm", "144 Stück, 8 nutzen", "8×", 18.90, "https://www.berrybase.de/3m-bumpon-selbstklebende-rutschfeste-fuesse-transparent-d-6-4mm-h-1-9-mm-polyurethan-144-stueck"),
-    ("37", "Gehäuse", "moos", "Moosgummi, Silikonband, Kleber", "Moosgummi 2 × 1 mm · Silikon 0,35 mm · weicher Randstreifen 0,5 mm · 2K-Kleber", "1×", None, DOCS + "#teile"),
-    ("38", "Gehäuse", "schraube", "Kleinteile", "Weißes, nicht leitendes Klebeband für die Lichtrinne · Isolierscheiben M2,5 · Isolierpad 1 mm · Kabelbinder", "1×", None, None),
+    ("35", "Gehäuse", "schraube", "Schraubensatz", "4 M3×8 Senkkopf · 8 M2,5×8, 4 M2,5×12, 2 M2,5×10 und 4 M2,5×6 mit Kopf rund Ø 4,7 × 1,55 mm (ISO 7380) · 4 M2×8 mit Kopf bis Ø 4,1 mm · 2 M2×8 extraflach, bis Ø 3,6 × 0,85 mm", "28×", None, DOCS + "#teile"),
+    ("36", "Gehäuse", "pad", "Gummifüße Ø 6,4 × 1,9 mm", "Selbstklebend, transparent · 34 Stück, 8 nutzen", "8×", 3.40, "https://www.modulor.de/bumper-selbstklebende-elastikpuffer-rund.html"),
+    ("37", "Gehäuse", "moos", "Moosgummi, Silikonband, Kleber", "Moosgummi, selbstklebend: 2 × 1 mm für den Deckel, rund 30 cm · 5 × 2 mm für die Box, 16 cm · Silikon 0,35 mm · 2K-Kleber", "1×", None, DOCS + "#teile"),
+    ("38", "Gehäuse", "schraube", "Kleinteile", "Weißes, nicht leitendes Klebeband für die Lichtrinne · Isolierscheiben M2,5 · Isolierpad 1 mm · Kabelbinder · M2,5-Abstandshalter nur, falls der Audio-HAT wackelt", "1×", None, None),
 ]
 
 # D-Nummern sind die gedruckten Teile. D01 entspricht der Datei 01-schale.3mf.
@@ -728,7 +798,7 @@ DRUCKTEILE = [
     ("D06", "06-riegel", "Riegel", "Klemmt die Fassung von innen fest", "1×"),
     ("D07", "07-steckring", "Steckring", "Vorderseite des Magnetsteckers", "1×"),
     ("D08", "08-griff", "Griff", "Rückseite des Magnetsteckers, führt das Kabel", "1×"),
-    ("D09", "09-tonring", "Tonring", "Hält je einen Lautsprecher am Gitter", "2×"),
+    ("D09", "09-boxhalter", "Boxhalter", "Hält die Lautsprecherbox hinter dem Gitter", "1×"),
     ("D10", "10-sockel", "Lichtsockel", "Sitzt hinten an der Schale, darin liegt der LED-Streifen · 30 % Gyroid", "1×"),
     ("D11", "11-schalter", "Schaltschieber", "Bringt den Schalter der Akkuplatine durch den Deckel nach außen", "1×"),
     ("D12", "12-streuscheibe", "Streuscheibe", "Macht aus 22 Punkten einen weichen Schein · 1 mm, Weiß oder Natur", "1×"),
@@ -750,29 +820,32 @@ KURZ = {
 # wenn das Teil auch unter dem Bild steht, weil das Wort sonst etwas anderes meinen kann.
 BEGRIFFE = [
     (r"Schale", "D01", False), (r"Deckel", "D02", False), (r"Rahmen", "D03", False), (r"Schlitten", "D04", False),
-    (r"Schaltschieber|Schieber", "D11", False), (r"Riegel", "D06", False), (r"Griff", "D08", False), (r"Ring", "D09", False), (r"Lichtsockel|Sockel", "D10", False), (r"Streuscheibe", "D12", False),
+    (r"Schaltschieber|Schieber", "D11", False), (r"Riegel", "D06", False), (r"Griff", "D08", False), (r"Boxhalter", "D09", False), (r"Halter", "D09", True), (r"Lichtsockel|Sockel", "D10", False), (r"Streuscheibe", "D12", False),
     (r"USB-C-Winkel", "31", False), (r"USB-A-Winkel|USB-A-Stecker", "32", False), (r"Winkelstecker", "31", True),
     (r"MPF|Magnetbuchse", "06", False), (r"MPM|Magnetsteckers?", "27", False), (r"Netzteil", "07", False),
     (r"Akkuplatine", "28", False), (r"Zellen", "29", False), (r"Knopfzelle|CR1220", "25", False),
     (r"Schutz [12]|Schutzschaltung", "30", False), (r"Sicherungshalter", "18", False), (r"500 mA flink", "19", True),
     (r"Sicherung", "33", True), (r"M3-Einpressmuttern?|M3-Muttern", "34", False),
     (r"\d × M[\d,]+ × \d+(?: Senkkopf)?|durch M2,5 × 8", "35", True), (r"Pads", "36", True),
-    (r"Moosgummi|Weiche Auflage|0,35-mm-Auflage|isolierendem Kleber|[Ww]eichen Randstreifen", "37", False),
+    (r"Moosgummi|Weiche Auflage|0,35-mm-Auflage|isolierendem Kleber", "37", False),
     (r"weißem Klebeband|Isolierscheiben|Isolierpad|Kabelbindern", "38", True), (r"IIS2DULPX|Lagesensor", "08", False),
     (r"SK9822|Streifen", "09", True), (r"DIP-14|Treiber", "10", True), (r"100 nF", "11", True),
     (r"470 µF|Elko", "12", False), (r"10 kΩ", "13", True), (r"100 Ω", "14", True), (r"Lochraster", "15", True),
     (r"Buchsenleiste", "16", True), (r"Drei Stifte|dreipoligen Stromanschluss", "17", True),
     (r"0,5 mm²", "21", True), (r"SHT45", "23", False), (r"DS3231|ADA5188", "24", False),
     (r"microSD-Karte|Zielkarte", "04", True), (r"Audio-HAT|Waveshare-HAT|HAT", "03", True),
-    (r"Lautsprecher|Kapseln?", "03", True), (r"Display", "02", True), (r"Pi(?: 3)?", "01", True),
+    (r"Lautsprecherbox(?:en)?|Box", "03", True), (r"Display", "02", True), (r"Pi(?: 3)?", "01", True),
 ]
 
 # Abweichungen der Teilekarten gegenüber grundlage.html: entfallene Nummern, Gruppe und Textstellen
 TEILE_OHNE = ("05", "06", "07")
 UMBAU = "Elektronik"
 TEILE_TEXT = {
-    "03": [("Im Set: zwei Lautsprecherboxen, 100 × 45 × 21 mm", "Die Lautsprecherboxen aus dem Set (100 × 45 × 21 mm) passen nicht an die Tonringe, siehe Offene Punkte")],
+    "03": [("Im Set: zwei Lautsprecherboxen, 100 × 45 × 21 mm", "Im Set: zwei Lautsprecherboxen, 100 × 45 × 21 mm. Eine kommt in den Boxhalter D09, die zweite bleibt übrig")],
     "09": [("nur 2 nutzen", "22 nutzen, in Stücken zu 3, 16 und 3")],
+    "12": [("Minus an Masse", "Ø 10 × 16 mm, liegend einbauen: Über dem Adapter sind nur 10 mm Platz. Besser passt der kleinere Elko der Lampe, 470 µF und 10 V, Ø 8 mm · Minus an Masse")],
+    "18": [("LED-Zweig · DC-Eignung prüfen", "Für das Licht. Höchstens 10 mm hoch · DC-Eignung prüfen")],
+    "19": [("500 mA flink · DC-Eignung prüfen", "500 mA flink für das Licht. Die 2 A im Satz sind auch flink und passen nicht für H1 · DC-Eignung prüfen")],
 }
 ORDNUNG = ["Grundgerät", "Druckteile", "Gehäuse", "Akku", "Elektronik", "Optional"]
 
@@ -780,7 +853,7 @@ ORDNUNG = ["Grundgerät", "Druckteile", "Gehäuse", "Akku", "Elektronik", "Optio
 def preise(summen, gesamt):
     """Filter der Teileliste mit ihrem Preis."""
     return [
-        ("Alle", f"{gesamt} + Druck, Schrauben, Sonderteile"), ("Grundgerät", summen["Grundgerät"]), ("Druckteile", "13 Teile + Teststück"),
+        ("Alle", f"{gesamt} + Druck, Schrauben, Sonderteile"), ("Grundgerät", summen["Grundgerät"]), ("Druckteile", "12 Teile + Teststück"),
         ("Gehäuse", summen["Gehäuse"] + " + Druck, Schrauben"), ("Akku", summen["Akku"] + " + Sonderteile"), ("Elektronik", summen["Elektronik"]),
         ("Optional", "Extras nach Bedarf"),
     ]
@@ -792,19 +865,29 @@ START_LINKS = [
     ("#offen", "Offene Punkte"), ("#teile", "Teile prüfen"), ("#werkzeug", "Werkzeug prüfen"), ("#sicherheit", "Zuerst lesen: Sicherheit"),
     ("../bauanleitung/index.html", "Originalgehäuse ohne Akku"),
 ]
+# Neuer Speicherstand, weil sich viele Schritte geändert haben. Aus dem alten kommen nur unveränderte Teile und Werkzeuge mit.
+SPEICHER = (
+    "const store='cassetto.aufbau.akku.v2';\n"
+    "try{const alt=JSON.parse(localStorage.getItem('cassetto.aufbau.akku.v1'));"
+    "if(alt&&alt.checked&&!localStorage.getItem(store))localStorage.setItem(store,JSON.stringify({last:'start',"
+    "checked:Object.fromEntries(Object.entries(alt.checked).filter(([k])=>/^teilcheck-(?!12|18|19|29|30|33|35|36|37|38|W05)(W?\\d)/.test(k)))}))}catch{}"
+)
 TAUSCH_SEITE = [
     ("<title>Cassetto · Bauanleitung</title>", "<title>Cassetto · Bauanleitung mit Akku</title>"),
     ('<a class="long" href="#budget">Strombudget</a>', '<a class="long" href="#strom">Stromweg</a>'),
-    ("const store='cassetto.aufbau.original.v2';", "const store='cassetto.aufbau.akku.v1';"),
+    ("const store='cassetto.aufbau.original.v2';", SPEICHER),
+    # „Vorläufig“ endet nicht mit dem Häkchen, sondern erst, wenn die Seite geändert ist.
+    ("&&!complete(p));", "&&(p.dataset.kind==='Vorläufig'||!complete(p)));"),
+    ("a.textContent=p.dataset.title+' ↗';review", "a.textContent=p.dataset.title+(p.dataset.kind==='Vorläufig'?' · noch vorläufig':'')+' ↗';review"),
     ('<a href="../hardware-umbau.html">Zum Hardwareplan</a></noscript>', '<a href="../gehaeuse-b.html">Zum Gehäuse</a></noscript>'),
 ]
 ENDE = (
     "Die Häkchen liegen nur in diesem Browser. Gehäuse B nach Mello von Emiel Janson, CC BY-NC-SA. "
-    "Zeichnungen aus dem CAD-Modell berechnet, Elektronik vereinfacht. Entwurf vom 21.12.2026."
+    "Zeichnungen aus dem CAD-Modell berechnet, Elektronik vereinfacht. Entwurf vom 29.12.2026."
     '<a href="../gehaeuse-b.html">Modell und Druckdaten ↗</a><a href="../bauanleitung/index.html">Originalgehäuse '
     'ohne Akku ↗</a><a href="../hardware-umbau.html">Hardwareplan und Quellen ↗</a>'
 )
-# Vorläufige Seiten zählen am Ende wie offene Pflichtpunkte.
+# Vorläufige Seiten zählen am Ende immer als offen, siehe TAUSCH_SEITE.
 PFLICHT = "['Pflicht','Stopp','Vorläufig'].includes(p.dataset.kind)"
 
 # ---------------------------------------------------------------- Teileliste als Seitenleiste
@@ -954,8 +1037,8 @@ OFFEN = [
         ("probe", "Teststück D00 fertig prüfen", "Die Form passt beim ersten Testdruck. Noch offen: Grundfläche messen, Mutter einschmelzen, Glasauflage prüfen, D05 bis D08 drucken und anprobieren.", "probe"),
         ("hebel", "Schalterhebel der Akkuplatine messen", "Entscheidet über Deckel D02 und Schaltschieber D11. Gerechnet ist mit 3 mm Breite, 2,4 mm Dicke, 6,6 mm Länge und 3 mm Weg.", "druck"),
         ("streifen", "LED-Streifen messen", "Entscheidet über Lichtsockel D10. Gerechnet ist mit höchstens 12 mm Breite, 4 mm Höhe und 144 LEDs je Meter.", "licht"),
-        ("ton", "Lautsprecher festlegen", "Entscheidet über Schale D01 und Tonring D09. Beide rechnen mit zwei runden Lautsprechern Ø 40 × 20 mm. Im Set des Audio-HAT liegen aber zwei flache Boxen, 100 × 45 × 21 mm, und die passen nicht. Entweder zwei runde mit 8 Ω dazukaufen oder die Halterung für eine Box ändern.", "ton"),
-        ("platine", "Lagesensor messen", "Entscheidet über Schale D01. Gerechnet ist mit einer Platine von 22 × 22 mm und 16,5 mm Lochabstand.", "druck"),
+        ("ton", "Lautsprecherbox messen", "Entscheidet über Schale D01, Deckel D02 und Boxhalter D09. Gerechnet ist mit einer Box aus dem Set des Audio-HAT, 100 × 45 × 21 mm nach Händlerangaben. Es passen auch 99,5 bis 101 mm Länge, 44 bis 46,5 mm Höhe und 20,5 bis 22 mm Tiefe. Die Tiefe zweimal messen: ohne die Membranen und mit ihnen. Mit ihnen höchstens 22,5 mm, und keine steht mehr als 1 mm vor, auch nicht, wenn sie sich bewegt. Alle vier Ecken müssen ausgespart sein, mindestens 9 × 9 mm, denn durch eine davon läuft das Stromkabel des Displays. Die Ohren in den Ecken sind im Modell 2,6 mm dick und beginnen 11,4 mm hinter der Front. Das Kabel der Box muss im Gerät links oben herauskommen, weg vom Deckel. Sonst die Box um 180° drehen. Passt es auch dann nicht, hier stoppen. Beide Kabel brauchen rund 12 cm. Miss auch die zweite Box, sie ist der Ersatz.", "druck"),
+        ("platine", "Lagesensor messen", "Entscheidet über Schale D01. Gerechnet ist mit einer Platine von 22 × 22 mm und 16 mm Lochabstand, so steht es in der Zeichnung des Herstellers.", "druck"),
     ]),
     ("Vor dem Magnetkabel", "danach lassen sich die Schutzschaltungen auslegen", [
         ("nachweis", "Nachweis für 3 A anfragen", "Beim Händler für beide Winkelstecker, vor der Bestellung. Die Schutzschaltung noch nicht bestellen.", "teile"),
@@ -970,12 +1053,12 @@ SEITEN = [
     neu(
         "start", V, "Cassetto mit Akku", bild=BILD_START,
         text="Mit Akku, Magnetkabel und zwei Standlagen.",
-        hinweis="Entwurf vom 22.12.2026, neu mit Sockellicht. Die Passungen warten auf das Teststück, der Ladeanschluss auf eine Messung. Betroffene Seiten tragen das Zeichen „Vorläufig“. Baut stark auf <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://github.com/emieljanson/mello\">Mello von Emiel Janson ↗</a> auf. Danke, Emiel!",
+        hinweis="Entwurf vom 29.12.2026, neu mit der Lautsprecherbox aus dem Set des Audio-HAT. Die Passungen warten auf das Teststück, der Ladeanschluss auf eine Messung. Betroffene Seiten tragen das Zeichen „Vorläufig“. Baut stark auf <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://github.com/emieljanson/mello\">Mello von Emiel Janson ↗</a> auf. Danke, Emiel!",
         warnung="Prototyp, bitte noch nicht nachbauen. Die Schutzschaltungen für den Akku fehlen noch. Nicht über den Magnetanschluss laden und nie unbeaufsichtigt betreiben.",
     ),
     neu(
         "offen", V, "Offene Punkte",
-        text="Das Gerät ist noch nicht fertig erprobt. Diese Punkte fehlen, Stand 24.12.2026. Messwerte und Fotos sind im Projekt willkommen.",
+        text="Das Gerät ist noch nicht fertig erprobt. Diese Punkte fehlen, Stand 29.12.2026. Messwerte und Fotos sind im Projekt willkommen.",
         punkte=OFFEN,
     ),
     neu(
@@ -991,10 +1074,10 @@ SEITEN = [
     neu(
         "sicherheit", V, "Sicher arbeiten", "Stopp", BILD_STROMLOS, werkzeug=("Stromlos", "Schutz"),
         punkte=[
-            "Vor jeder Arbeit innen: herunterfahren wie auf der Seite „Eltern-App koppeln“, Netzteil aus der Steckdose ziehen und Magnetkabel abziehen, Schalter der Akkuplatine auf OFF, USB-A-Stecker ziehen. Ist der Deckel schon zu, erst außen den Schaltschieber auf 0 stellen, dann öffnen. Danach nachmessen.",
-            "Vor dem Löten im Gerät zusätzlich den ganzen Schlitten mit den Zellen herausziehen und weglegen. Restspannung am Elko prüfen.",
-            "Zellen nie kurzschließen, drücken oder anbohren. Beschädigte Zellen nicht verwenden. Keine losen Metallteile neben der Akkuplatine.",
-            "Nur Erwachsene. Kinder fernhalten. Magnete, Zellen, Knopfzelle und Schrauben nie offen liegen lassen.",
+            "Vor jeder Arbeit innen immer so: <b>1</b> herunterfahren wie auf der Seite „Eltern-App koppeln“ und warten, bis nichts mehr läuft. <b>2</b> Netzteil aus der Steckdose, dann das Magnetkabel ab. <b>3</b> Ist der Deckel zu: Schaltschieber auf 0, dann öffnen. Der Schalter der Akkuplatine muss auf OFF stehen. <b>4</b> USB-A-Stecker ziehen. <b>5</b> Am Steckadapter zwischen Plus und Masse messen: 0 V.",
+            "Vor dem Löten zusätzlich den ganzen Schlitten mit den Zellen herausziehen und weglegen. Auch am Elko 0 V messen.",
+            "Zellen, Zellhalter und Akkuplatine bleiben immer unter Spannung, auch bei OFF. Nie kurzschließen, drücken oder anbohren. Beschädigte Zellen nicht verwenden. Kein loses Metall und kein Werkzeug daneben.",
+            "Nur Erwachsene. Kinder fernhalten. Magnete, Zellen, Knopfzelle und Schrauben nie offen liegen lassen. Schrauben zählen, bevor der Deckel zugeht.",
             "Micro-USB am Pi bleibt immer frei. Den Pi speist nur H1 der Akkuplatine.",
         ],
         warnung="Bei Wärme, Geruch, Verformung oder Zischen: Netzteil aus der Steckdose, Abstand halten, Gerät nur gefahrlos ins Freie bringen. Die Einspeisung über GPIO umgeht den Eingangsschutz des Pi.",
@@ -1009,7 +1092,7 @@ SEITEN = [
         "strom", V, "So fließt der Strom", bild=_strom(), teile=("07", "27", "06", "30", "28", "33"),
         punkte=[
             "Das Netzteil lädt nur die Akkuplatine. Pi und Display hängen immer am Ausgang H1. Beim Ein- und Ausstecken soll das Gerät deshalb weiterlaufen.",
-            "Zum Start gilt das bisherige Budget: höchstens 1,75 A ohne Licht und 1,90 A mit Licht, gemessen hinter der Sicherung. Das Licht selbst bekommt höchstens 150 mA, darauf achtet das Programm.",
+            "Zum Start gilt das bisherige Budget: höchstens 1,75 A ohne Licht und 1,90 A mit Licht, gemessen hinter der Sicherung. Das Licht selbst bekommt im Mittel höchstens 150 mA, bei hoher Grundlast 50 mA. Darauf achtet das Programm.",
             "Gleichzeitig laden und spielen braucht mehr Strom am Eingang. Magnetkontakte und Kabel sind auf 3 A begrenzt. Den nutzbaren Bereich erst messen, dann festlegen.",
         ],
         hinweis="Die gestrichelten Schutzschaltungen sind noch nicht ausgelegt. Schutz 1 bleibt auf jeden Fall nötig, weil die Kontakte am freien Kabel offen liegen.",
@@ -1021,14 +1104,14 @@ SEITEN = [
     neu(
         "ueberblick", V, "Was wohin kommt", bild=szene("ueberblick"), teile=("D01", "D02", "D03", "D04", "D10", "01", "02", "03", "28"),
         punkte=[
-            "<b>A</b> Schale aus einem Stück. Die Lautsprecher sitzen innen am Gitter, der Lichtsockel außen an der Rückwand. Auf dem Rücken steht das Gerät auf ihm.",
+            "<b>A</b> Schale aus einem Stück. Die Lautsprecherbox sitzt innen am Gitter, der Lichtsockel außen an der Rückwand. Auf dem Rücken steht das Gerät auf ihm.",
             "<b>B</b> Display im Rahmen. Beide kommen immer zusammen hinein.",
             "<b>C</b> Pi mit Audio-HAT und Steckadapter auf der Displayrückseite.",
             "<b>D</b> Akkuplatine mit zwei Zellen auf dem Schlitten.",
             "<b>E</b> Deckel mit vier Schrauben. Der Magnetanschluss bleibt beim Öffnen an der Schale.",
         ],
         hinweis=f'Zum Drehen und Auseinanderziehen: <a href="{DOCS}">3D-Modell öffnen ↗</a>',
-        bilder=[            (szene("ueberblick_1"), "A · Schale D01 mit Lautsprechern und Lichtsockel D10."),
+        bilder=[            (szene("ueberblick_1"), "A · Schale D01 mit Lautsprecherbox und Lichtsockel D10."),
             (szene("ueberblick_2"), "B · Display im Displayrahmen D03."),
             (szene("ueberblick_3"), "C · Pi mit Audio-HAT und Steckadapter."),
             (szene("ueberblick_4"), "D · Akkuplatine auf dem Akkuschlitten D04."),
@@ -1054,22 +1137,22 @@ SEITEN = [
         ],
     ),
     neu(
-        "druck", G, "Dreizehn Teile drucken", "Vorläufig", szene("druck") + t(320, 398, "Displayseite auf dem Druckbett", 17), werkzeug=("Schutz", "Prüfen"), teile=("D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "05"),
+        "druck", G, "Zwölf Teile drucken", "Vorläufig", szene("druck") + t(320, 398, "Displayseite auf dem Druckbett", 17), werkzeug=("Schutz", "Prüfen"), teile=("D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11", "D12", "05"),
         punkte=[
-            "Vor dem Druck am echten Teil messen und mit dem Bild vergleichen: den Schalterhebel der Akkuplatine für D02 und D11, die Platine des Lagesensors für D01, die Lautsprecher für D09 und den LED-Streifen für D10. Weicht etwas ab, noch nicht drucken, sondern die Maße in b_druck.py anpassen.",
+            "Vor dem Druck am echten Teil messen und mit dem Bild vergleichen: den Schalterhebel der Akkuplatine für D02 und D11, die Platine des Lagesensors für D01, die Lautsprecherbox für D01, D02 und D09 und den LED-Streifen für D10. Bei der Box gilt der Bereich im Bild, die Tiefe ohne die Membranen gemessen, und alle vier Ecken sind ausgespart. Weicht etwas ab, noch nicht drucken, sondern die Maße in b_druck.py anpassen.",
             "Für alle Teile von Hand einstellen: 0,4-mm-Düse, 0,20-mm-Schichten, fünf Wände, je sechs Boden- und Deckschichten.",
-            "Schale D01 mit der Displayseite nach unten drucken. Bauraum 160 × 164 × 95 mm plus Rand. 30 % Gyroid.",
+            "Schale D01 mit der Displayseite nach unten drucken. Bauraum 160 × 165 × 97 mm plus Rand. 30 % Gyroid.",
             "Stützen außen unter dem hinteren Dach und innen unter der Magnetnische. Baumstützen mit 0,2 mm Abstand.",
-            "Deckel D02 mit 30 % Gyroid, D03 bis D09 und D11 massiv, alle ohne Stützen. Tonring D09 zweimal drucken. Schaltschieber D11 gern in einer anderen Farbe, dann siehst du ihn im Fenster besser.",
+            "Deckel D02 mit 30 % Gyroid, D03 bis D09 und D11 massiv, alle ohne Stützen. Boxhalter D09 steht dabei auf seinem Boden. Schaltschieber D11 gern in einer anderen Farbe, dann siehst du ihn im Fenster besser.",
             "Lichtsockel D10 mit der Rinne nach oben und 30 % Gyroid. Streuscheibe D12 in weißem oder naturfarbenem PETG, fünf Schichten sind genug. Beide ohne Stützen.",
             "Stützen restlos entfernen, 85 Gitterlöcher und beide Schienen freimachen, Kanten entgraten.",
         ],
-        hinweis="D01 ist die Datei 01-schale.3mf, die übrigen Nummern entsprechend. Nimm die Dateien vom 22.12.2026 oder neuer, älteren fehlen die Löcher für den Lichtsockel. Unter dem Dach bleibt eine etwas rauere Fläche. Kein PLA in Akkunähe. Die endgültigen Dateien hängen vom Teststück und von deinen Maßen ab.",
+        hinweis="D01 ist die Datei 01-schale.3mf, die übrigen Nummern entsprechend. Nimm die Dateien vom 29.12.2026 oder neuer, in ältere passt die Lautsprecherbox nicht. Unter dem Dach bleibt eine etwas rauere Fläche. Kein PLA in Akkunähe. Die endgültigen Dateien hängen vom Teststück und von deinen Maßen ab.",
         bilder=[            (BILD_MASSE, "Mit diesen Maßen ist gerechnet, alle in mm."),
             (szene("druck_1"), "Schale D01: Displayseite unten, Öffnung oben."),
             None,
             (szene("druck_2"), "Schnitt von der Seite. Die senkrechten Striche sind Stützen."),
-            (szene("druck_3"), "Die übrigen Teile, je mit der flachen Seite nach unten. Tonring D09 zweimal."),
+            (szene("druck_3"), "Die übrigen Teile, je mit der flachen Seite nach unten."),
             (szene("druck_5"), "Lichtsockel D10 mit der Rinne nach oben, Streuscheibe D12 flach."),
             (szene("druck_4"), "Nach dem Entfernen der Stützen müssen Schienen und Löcher frei sein."),
         ],
@@ -1079,8 +1162,8 @@ SEITEN = [
         punkte=[
             "Schale D01 mit der Öffnung nach oben auf eine weiche Unterlage stellen.",
             "Vier M3-Muttern mit dem Lötkolben gerade in die Eckdome schmelzen, bis sie bündig sitzen.",
-            "Die zwölf 2,0-mm-Löcher auf 2,05 mm aufbohren, nie durch die Außenwand. Die Tiefe vorher am Bohrer markieren: Schienen 10 mm, Arme 6,5 mm, Displayrahmen 5,5 mm, Lautsprecher 7,5 mm.",
-            "In dieselben zwölf Löcher M2,5-Gewinde schneiden, genauso tief.",
+            "Die zehn 2,0-mm-Löcher auf 2,05 mm aufbohren, nie durch die Außenwand. Die Tiefe vorher am Bohrer markieren: Schienen 10 mm, Arme 6,5 mm, Displayrahmen 5,5 mm, Boxhalter 7,5 mm.",
+            "In dieselben zehn Löcher M2,5-Gewinde schneiden, genauso tief. Zu den zwei Löchern am Boxhalter geht es waagerecht durch die runden Mulden in den Platinenarmen. Dort Bohrer und Gewindebohrer in einen schmalen Handhalter spannen, ein Windeisen lässt sich nicht drehen.",
             "Die vier Löcher hinten außen auch auf 2,05 mm aufbohren und M2,5 schneiden, beides höchstens 9 mm tief. Das einzelne Loch daneben bleibt glatt.",
             "In Fassung D05 und Griff D08 die sechs 1,7-mm-Löcher auf M2 schneiden.",
             "Akkuschlitten D04 ohne Akku in die zwei Schienen an der Rückwand schieben. Er muss leicht laufen. Wieder herausziehen.",
@@ -1090,8 +1173,8 @@ SEITEN = [
         bilder=[
             (szene("einsaetze_1"), "Öffnung nach oben, das schräge Displayfenster nach unten."),
             (szene("einsaetze_1"), "Mutter aufsetzen, mit dem Lötkolben gerade hineindrücken."),
-            (szene("einsaetze_2"), "Zwölf Löcher aufbohren, eins nach dem anderen."),
-            (szene("einsaetze_2"), "Danach in alle zwölf ein Gewinde schneiden."),
+            (szene("einsaetze_2"), "Zehn Löcher aufbohren, eins nach dem anderen."),
+            (szene("einsaetze_2"), "Danach in alle zehn ein Gewinde schneiden."),
             (szene("einsaetze_6"), "Vier Löcher für den Lichtsockel: erst bohren, dann das Gewinde."),
             (szene("einsaetze_3"), "Vier Löcher in der Fassung, zwei im Griff."),
             (szene("einsaetze_4"), "Hinein bis zum Anschlag, dann wieder heraus."),
@@ -1122,14 +1205,15 @@ SEITEN = [
     ),
     # ---------------------------------------------------------------- Akku
     neu(
-        "akkuplatine", A, "Akkuplatine kennenlernen", bild=szene("usv", 60, 10, 1.15), werkzeug=("Messen", "Schutz"), teile=("28", "29"),
+        "akkuplatine", A, "Akkuplatine kennenlernen", bild=szene("usv", 60, 10, 1.15), werkzeug=("Messen", "Schutz", "Fühler"), teile=("28", "29"),
         punkte=[
             "<b>1</b> Schalter · <b>2</b> H1, 5 V Ausgang (USB-A) · <b>3</b> Ladeeingang (USB-C) · <b>4</b> BOOT. Diese Kante zeigt später zum Deckel.",
             "Zwei neue, gleiche Zellen messen. Beide brauchen dieselbe Spannung. Bei Abweichung zuerst nach Herstellerangabe angleichen.",
             "Die vier federnden Kontaktstifte isolieren, solange noch keine Zelle steckt. Sie bleiben unbenutzt.",
             "Schalter auf OFF, Schutzplatte abnehmen. Zellen nach dem Aufdruck im Halter einlegen, Polung vor dem Eindrücken zweimal prüfen. Schutzplatte wieder anschrauben.",
         ],
-        hinweis=f'Erstes Laden und Einschalten nach dem <a target="_blank" rel="noopener noreferrer" href="{WIKI}">Handbuch von Waveshare ↗</a>, offen auf feuerfester Unterlage und nie unbeaufsichtigt. Die Platine gibt erst Strom ab, wenn sie einmal geladen oder BOOT gedrückt wurde. Bis zur Seite „Laden“ lädst du immer hier: Schalter OFF, USB-A ab, USB-C-Netzteil direkt an Anschluss 3, Lade-LED aus heißt voll.',
+        hinweis=f'Erstes Laden und Einschalten nach dem <a target="_blank" rel="noopener noreferrer" href="{WIKI}">Handbuch von Waveshare ↗</a>, offen auf feuerfester Unterlage und nie unbeaufsichtigt. Die Platine gibt erst Strom ab, wenn sie einmal geladen oder BOOT gedrückt wurde. Bis zur Seite „Laden“ lädst du immer so: drei Fühler dran, Schalter OFF, USB-A ab, USB-C-Netzteil direkt an Anschluss 3, Lade-LED aus heißt voll.',
+        warnung="Vor jedem direkten Laden drei Temperaturfühler isoliert aufkleben: einen auf jede Zelle, einen auf den Wandler. Wo sie sitzen, zeigt die Seite „Fühler anbringen“ mit 1, 2 und 3. Nur laden, solange beide Zellen zwischen 5 und unter 40 °C haben. Sofort das Netzteil ziehen bei 40 °C an einer Zelle, 70 °C am Wandler, schnellem Anstieg, Geruch oder wenn ein Fühler ausfällt.",
         bilder=[            (szene("usv", 60, 10, 1.15), "1 Schalter · 2 USB-A (H1) · 3 USB-C zum Laden · 4 BOOT."),
             (ZWEI_ZELLEN, "Beide Zellen einzeln messen."),
             (szene("akkuplatine_4"), "Die vier Kontaktstifte einzeln überziehen."),
@@ -1140,7 +1224,7 @@ SEITEN = [
         "eingang", A, "Ladeeingang messen", "Stopp", BILD_EINGANG, werkzeug=("Messen", "Oszilloskop"), teile=("28", "29"),
         punkte=[
             "Akkuplatine mit vollen Zellen, ohne Ladekabel und ohne Pi. USB-C-Messadapter an den Ladeeingang (3) stecken und VBUS gegen Masse messen.",
-            "Schalter OFF und ON messen. Danach durch den Messadapter kurz laden, abziehen und sofort sowie nach 1, 10 und 60 s messen.",
+            "Schalter OFF und ON messen. Danach durch den Messadapter kurz laden, mit den drei Fühlern von der Seite „Akkuplatine kennenlernen“. Abziehen und sofort sowie nach 1, 10 und 60 s messen.",
             "Zuerst hochohmig, dann mit 1 kΩ und zuletzt mit 100 Ω zwischen VBUS und Masse. Kurze Impulse mit dem Oszilloskop erfassen.",
             "Mit teilentladenen Zellen und mit Last an H1 wiederholen. Alle Werte notieren.",
         ],
@@ -1168,10 +1252,10 @@ SEITEN = [
         "innenkabel", A, "Innenleitungen vorbereiten", "Vorläufig", szene("kabelplan"), werkzeug=("Löten", "Messen"), teile=("06", "21", "22", "30", "31", "32", "33"),
         punkte=[
             "<b>1</b> Magnetbuchse → Schutz 2: ca. 69 mm. <b>2</b> Schutz 2 → USB-C-Winkel: ca. 82 mm.",
-            "<b>3</b> USB-A-Winkel → Sicherung am Steckadapter: ca. 27 mm bis zum Pi-Bereich.",
-            "Zu jeder Länge etwas Zugabe zum Stecken rechnen. Zwei hochflexible Adern mit 0,5 mm², zusammen höchstens Ø 4 mm, Biegeradius ab 8 mm.",
+            "<b>3</b> USB-A-Winkel → Sicherung am Steckadapter: rund 70 mm. In gerader Linie sind es 47 mm, der Rest ist Bogen und Zugabe, damit sich der Stecker noch ziehen lässt.",
+            "Zu Leitung <b>1</b> und <b>2</b> etwas Zugabe zum Stecken rechnen. Zwei hochflexible Adern mit 0,5 mm², zusammen höchstens Ø 4 mm, Biegeradius ab 8 mm. Leitung <b>3</b> bekommt zusätzlich einen durchgehenden Schrumpfschlauch, damit höchstens Ø 4,8 mm.",
             "Beide Winkelstecker nachmessen und mit 3 A auf Erwärmung prüfen, bevor sie ins Gehäuse kommen.",
-            "Leitung <b>1</b> und <b>2</b> durchmessen: Plus der Buchse führt zu VBUS im USB-C-Stecker, Minus zu GND. Kein Durchgang zwischen beiden.",
+            "Leitung <b>1</b> und <b>2</b> einzeln durchmessen, bevor Schutz 2 dazwischenkommt: Plus und Minus haben je Durchgang, untereinander keinen. Durch Schutz 2 hindurch sagt ein Durchgangstest nichts, er sperrt ohne Strom.",
         ],
         hinweis="Blick in die offene Unterseite, die Front liegt unten. Rechts am Gerät ist hier links. Der USB-C-Stecker führt nur VBUS und Masse, die CC-Widerstände sitzen auf der Akkuplatine.",
         bilder=[            (szene("kabel_1"), "Leitung 1: Magnetbuchse bis Schutz 2. Leitung 2: Schutz 2 bis USB-C."),
@@ -1182,10 +1266,12 @@ SEITEN = [
         ],
     ),
     # ---------------------------------------------------------------- Elektronik
-    alt("sd", E),
-    alt("adapter", E, bilder=[            (altbild("adapter"), "Der Steckadapter sitzt später auf dem Audio-HAT."),
+    alt("sd", E, tausch=[("Anschließend auswerfen und in den ausgeschalteten Pi stecken.", "Anschließend auswerfen und aufheben. In den Pi kommt sie auf der Seite „Pi aufsetzen“.")]),
+    alt("adapter", E, tausch=[("Buchsenleiste 2 × 20 von unten", "Zuerst den Audio-HAT ansehen: Oben müssen zwei Reihen mit je 20 Stiften frei sein, die Klemmen sitzen wie im Bild auf der Seite „Ton und Adapter anschließen“. Sieht er anders aus, hier stoppen. Dann Buchsenleiste 2 × 20 von unten"),
+        ("Keine Leiterbrücken zum HAT.", "Keine Leiterbrücken zum HAT. Kein Bauteil höher als 10 mm über der Platine. Vom Audio-HAT bis zur höchsten Stelle höchstens 22,5 mm, vor dem Einbau nachmessen. Nur der Stecker des Displays darf höher sein, bis 29 mm."),
+        ("weder die Taste noch die Lautsprecherklemmen berühren.", "weder die Taste noch die Lautsprecherklemmen berühren. Stößt er an, nicht drücken: Lötspitzen an der Unterseite kürzen und mit Isolierband abdecken.")], bilder=[            (altbild("adapter"), "Der Steckadapter sitzt später auf dem Audio-HAT."),
             (fokus(altbild("adapter"), [(400, 98, 226, 226)]), "Schnitt: Die Buchsenleiste sitzt unten, gelötet wird oben."),
-            (_lochraster(), "Blick von oben. So passt alles auf 70 × 30 mm."),
+            (_lochraster(), "Blick von oben. Ein Vorschlag für die Plätze, zwei Halter für zwei Sicherungen."),
     ]),
     alt("pins", E, bilder=[            (fokus(altbild("pins"), [(34, 126, 31, 84), (474, 60, 152, 44)]), "Pin 1 und 2 liegen am Ende, das von USB und LAN weg zeigt."),
             (altbild("pins"), "Diese Pins werden verbunden."),
@@ -1198,9 +1284,9 @@ SEITEN = [
     neu(
         "abzweig", E, "Strom aus dem Akku", "Stopp", BILD_ABZWEIG, werkzeug=("Löten", "Messen"), teile=("02", "15", "17", "21", "22", "32", "33"),
         punkte=[
-            "Plus von H1 zuerst auf die Sicherung am Steckadapter führen. Das Stück davor bleibt kurz, rund 30 mm, und isoliert. Dahinter teilen: ein Zweig an Display-J1, einer an Pin 2.",
+            "Plus von H1 zuerst auf die Sicherung am Steckadapter führen. Dahinter teilen: ein Zweig an Display-J1, einer an Pin 2. Das Stück vor der Sicherung ist nicht abgesichert. Es bleibt rund 70 mm kurz, steckt ganz in Schrumpfschlauch und wird an beiden Enden gegen Zug und Scheuern gesichert.",
             "Masse von H1 an J1-Minus und Pin 6. Jede Verbindung löten, isolieren und gegen Zug sichern.",
-            "Sicherung mit 2 A träge einsetzen, nie größer. Sie hält 3 A eine Stunde lang aus, mehr dürfen Leitung und Stecker nicht tragen. Ohne diese Sicherung nie aus dem Akku einschalten.",
+            "Sicherung mit 2 A träge einsetzen, Glasrohr nach IEC 60127-2 Blatt 3, nie größer. Laut Norm hält sie 3 A mindestens eine Stunde aus und schmilzt bei 4,2 A nach höchstens zwei Minuten. Ob sie auch Gleichstrom sicher trennt, beim Hersteller erfragen, das Datenblatt nennt nur Wechselstrom. Mehr als 3 A dürfen Leitung und Stecker nicht tragen. Ohne diese Sicherung nie aus dem Akku einschalten.",
             "Alles spannungslos durchmessen. Keine Verbindung zwischen Plus und Masse. Der mittlere Platz am Stromstecker bleibt frei.",
         ],
         warnung="J1 am Audio-HAT ist ein Lautsprecherausgang. Dort nie Strom einspeisen. Die alte Verkabelung der 2-A-Buchse darf nicht mit in dieses Gehäuse.",
@@ -1221,12 +1307,13 @@ SEITEN = [
             (fokus(altbild("sensor"), [(28, 36, 152, 262)]), "JP1 und JP2 auf dem Lagesensor (08) nachsehen."),
         ],
     ),
-    alt("chip", E, bilder=[            (fokus(CHIP, [zeile(0), zeile(3), zeile(6), zeile(0, True), (288, 42, 66, 38), (252, 44, 34, 34)], t(320, 402, "100 nF direkt zwischen 14 und 7", 17)), "Versorgung und Freigabe: 14, 7, 1 und 4."),
+    alt("chip", E, tausch=[("Pi 19 → IC 2, Pi 23 → IC 5.", "Pi 19 → IC 2, Pi 23 → IC 5, beide noch nicht anlöten.")], bilder=[            (fokus(CHIP, [zeile(0), zeile(3), zeile(6), zeile(0, True), (288, 42, 66, 38), (252, 44, 34, 34)], t(320, 402, "100 nF direkt zwischen 14 und 7", 17)), "Versorgung und Freigabe: 14, 7, 1 und 4."),
             (fokus(CHIP, [zeile(1), zeile(2), zeile(4), zeile(5)], t(320, 402, "2 und 5 zusätzlich über je 10 kΩ an GND", 17)), "Die beiden Signalwege: 2 → 3 und 5 → 6."),
             (fokus(CHIP, [zeile(i, True) for i in range(1, 7)]), "Die unbenutzte rechte Seite."),
     ]),
     alt("zweig", E, tausch=[
-        ("470 µF am Streifeneingang.", "470 µF auf dem Adapter, direkt am Abgang zum Streifen. Im Lichtsockel ist dafür kein Platz."),
+        ("5 V, GND, MOSI und SCLK zum Lichtzweig erst nach bestandener Grundlastmessung anlöten.", "Vier Verbindungen zum Lichtzweig bleiben jetzt offen: 5 V, GND, MOSI (Pin 19) und SCLK (Pin 23). Markiere sie. Du lötest sie erst nach bestandener Grundlastmessung an."),
+        ("470 µF am Streifeneingang.", "470 µF auf dem Adapter, direkt am Abgang zum Streifen. Leg ihn flach hin, denn nichts darf mehr als 10 mm über die Platine ragen."),
     ], bilder=[            (fokus(altbild("zweig"), [(6, 12, 606, 86), (462, 60, 162, 290), (6, 318, 606, 54), (60, 84, 122, 250)]), "Oben 5 V, unten Masse. Beide gehen an Treiber und Streifen."),
             (fokus(altbild("zweig"), [(166, 26, 152, 66)]), "Die Sicherung sitzt vor allem anderen."),
             (fokus(altbild("zweig"), [(340, 70, 74, 280), (396, 284, 74, 34)]), "470 µF am Abgang zum Streifen. Plus oben."),
@@ -1239,7 +1326,7 @@ SEITEN = [
             "Vier Adern Signallitze, je 20 cm, an den Anfang (IN) löten: 5 V, GND, DI und CI. Lötstellen isolieren und die Adern beschriften.",
             "Durchmessen: 5 V und GND führen vom Anfang bis zum letzten Stück. DI und CI nur über jede Ecke messen, dazwischen gibt jede LED das Signal selbst weiter. Kein Durchgang zwischen 5 V und GND.",
         ],
-        hinweis="22 LEDs brauchen dunkel rund 22 mA. Eine Farbe mit voller Kraft bräuchte 462 mA, Weiß 1,34 A. So viel darf der Akku nie liefern, deshalb begrenzt das Programm jedes einzelne Bild auf 150 mA. Die Sicherung mit 500 mA hilft nur bei einem Fehler.",
+        hinweis="22 LEDs brauchen dunkel rund 22 mA. Eine Farbe mit voller Kraft bräuchte 462 mA, Weiß 1,34 A. So viel darf der Akku nie liefern, deshalb begrenzt das Programm jedes einzelne Bild auf rechnerisch 150 mA im Mittel, bei hoher Grundlast auf 50 mA. Die Sicherung mit 500 mA hilft nur bei einem Fehler.",
         bilder=[            (_streifen("schnitt"), "Drei Stücke, zusammen rund 15 cm."),
             (_ecke(), "Eine Ecke von nahem. Die Reihenfolge der Zeichen kann bei dir anders sein."),
             (_streifen("in"), "Blick von hinten. Der Anfang liegt links unten, dort ist das Loch für die Adern."),
@@ -1286,36 +1373,40 @@ SEITEN = [
         "display", I, "Display einsetzen", bild=szene("display"), werkzeug=("Schrauben", "Prüfen"), teile=("D01", "D03", "02", "35"),
         punkte=[
             "Schale kopfüber auf eine weiche Unterlage stellen. Glas und Fenster staubfrei wischen.",
-            "Display mit Rahmen schräg halten, Glas nach unten. Die Kante am Gitter zuerst in die Schale führen.",
-            "Nach vorn unter die drei Keile schieben. Hinten langsam absenken, bis das Glas rundum aufliegt. Kabel nicht einklemmen.",
+            "Display mit Rahmen schräg halten, Glas nach unten. Die hintere Kante zuerst in die Schale führen, das ist die mit den zwei Schraublöchern. Die andere Kante bleibt noch draußen und folgt danach.",
+            "Ist alles drin, nach vorn zum Gitter schieben, bis die Kante unter den drei Keilen liegt. Dann hinten langsam absenken, bis das Glas rundum aufliegt. Kabel nicht einklemmen.",
             "Hinten links und rechts mit 2 × M2,5 × 8 sichern. Nur leicht anziehen.",
         ],
         warnung="Das Glas darf nicht unter Spannung stehen. Klemmt es, wieder herausnehmen und Stützreste suchen.",
         bilder=[
             (szene("display_1"), "Die Schale D01 steht mit der Öffnung nach oben."),
-            (szene("display_2"), "Schräg an den Domen vorbei, die Vorderkante zuerst."),
-            (szene("display_3"), "Erst nach vorn schieben, dann hinten absenken."),
+            (szene("display_2"), "Schnitt von der Seite, rechts das Gitter: Die hintere Kante kommt zuerst hinein."),
+            (szene("display_3"), "Erst nach vorn unter den Keil schieben, dann hinten absenken."),
             (szene("display_4"), "Zwei Schrauben halten die hintere Kante."),
         ],
     ),
     neu(
-        "ton", I, "Lautsprecher einsetzen", bild=szene("lautsprecher"), werkzeug=("Schrauben", "Löten"), teile=("D09", "03", "20", "22", "35", "37"),
+        "ton", I, "Lautsprecherbox einsetzen", "Vorläufig", szene("lautsprecher"), werkzeug=("Schneiden", "Schrauben"), teile=("D01", "D09", "03", "35", "37"),
         punkte=[
-            "An jede Lautsprecherkapsel zwei Adern löten. Links und rechts markieren.",
-            "Je einen weichen Randstreifen (0,5 mm) auf die Kapsel legen.",
-            "Beide Kapseln einsetzen. Die Membran zeigt zum Gitter.",
-            "Je einen Tonring D09 darübersetzen. Er drückt nur auf den Rand der Kapsel.",
-            "Jeden Ring mit 2 × M2,5 × 8 festschrauben.",
-            "Prüfen: Die Membran bewegt sich frei, Ring und Kapsel klappern nicht.",
+            "Im Set des Audio-HAT hängen zwei Lautsprecherboxen an einem weißen Stecker. Du brauchst nur eine. Ihre rote und schwarze Ader dicht am Stecker abschneiden und 5 mm abisolieren.",
+            "Vier Streifen Moosgummi, 5 × 2 mm und 20 mm lang, in den Boxhalter D09 kleben: zwei hinten ganz außen, je einen links und rechts. Vorher messen, wie breit der Halter innen ist, gerechnet sind es 103 mm. Auf die Box selbst kommt nichts.",
+            "Vier weitere Streifen in die Schale D01 kleben: zwei hochkant ans Gitter, zwischen die dritte und vierte Lochspalte von außen. Zwei auf die kurzen Leisten daneben, auf die Seite zur Öffnung.",
+            "Box von vorn in den Halter drücken, bis sie hinten anliegt. Sie klemmt ohne Kleber. Die Membranen schauen heraus, das Kabel liegt an der offenen Seite, nicht am Boden. Dann mit der Box nach unten schütteln: Sie darf nicht rutschen. Rutscht sie seitlich, 0,2 mm Karton unter einen der beiden seitlichen Streifen legen, aber nur, wenn die Box mindestens 2,2 mm schmaler ist als der Halter innen. Bei 103 mm also bis 100,8 mm. Sonst erst die Streifen prüfen.",
+            "Stromkabel des Displays flach zur Seite mit dem Displayband legen, wie im Bild. Dort läuft es später durch die ausgesparte Ecke der Box. Zwischen Box und Pi ist kein Platz dafür.",
+            "Der Boden des Halters zeigt zur Öffnung. Die Box in den Halter drücken und beides gerade hineinführen, mit 2,5 mm Abstand zwischen dem Halter und seinen zwei Schraubdomen am Gitter. Auf den letzten 3 mm dabei langsam nach vorn, bis auf 1,5 mm. Erst ganz unten bis an die Dome schieben. Die zwei Adern der Box dabei zur Mitte halten, sonst bleiben sie am linken Platinenarm hängen. Kein Kabel einklemmen.",
+            "Halter mit 2 × M2,5 × 8 festschrauben. Der Weg führt durch die runden Mulden in den Platinenarmen. Vorher das Kabel der Magnetbuchse und die zwei Adern der Box zur Seite biegen und mit Klebeband halten. Vor beiden Schrauben liegt dann nichts mehr. Die Schraube mit etwas Klebeband am Werkzeug halten, dann fällt sie nicht ins Gerät.",
+            "Prüfen: Das Gerät in alle Richtungen drehen und leicht schütteln. Nichts klappert, nichts berührt die Membranen, beide Kabel liegen frei. Klappert die Box nach vorn und hinten, 0,2 mm Karton unter die Streifen am Gitter legen, aber nur bei einer Box unter 21,5 mm Tiefe. Die zwei Streifen unter den Leisten sind nur ein Anschlag, dort darf ein kleiner Spalt bleiben.",
         ],
-        hinweis="Links und rechts gelten von vorn auf das stehende Gerät gesehen. Jetzt steht es kopfüber: Der linke Lautsprecher sitzt im Bild rechts. Das Modell nimmt Kapseln mit Ø 40 × 20 mm an. Die flachen Boxen aus dem HAT-Set passen hier nicht, siehe Seite „Offene Punkte“.",
+        hinweis="Eine Box genügt. Cassetto legt den linken und den rechten Kanal von selbst zusammen. Du kannst auch die Box aus dem ersten Gerät nehmen, dann vorher die Kleberreste an den vier Ohren entfernen. Wie fest die Box klemmt, ist nur gerechnet und am echten Gerät noch nicht erprobt. Ist sie einmal defekt, hilft die Seite „Lautsprecherbox tauschen“.",
         bilder=[
-            (szene("ton_1"), "Adern anlöten, solange die Kapseln noch draußen sind."),
-            (szene("ton_1"), "Der Streifen verhindert, dass etwas klappert."),
-            (szene("ton_2"), "Erst nach hinten hineinführen, dann nach vorn zum Gitter."),
-            (szene("ton_3"), "Der Ring hält die Kapsel am Rand."),
-            (szene("ton_4"), "Kurzer Schraubendreher, nur leicht anziehen."),
-            (szene("ton_4"), "Vorsichtig an den Ringen wackeln."),
+            (szene("ton_1"), "Eine Box abschneiden, die zweite bleibt übrig."),
+            (szene("ton_2"), "Das Moosgummi klebt am Halter, nicht an der Box."),
+            (szene("ton_3"), "Zwei Streifen ans Gitter, zwei auf die Leisten."),
+            (szene("ton_4"), "Die Box klemmt im Halter und lässt sich wieder herausziehen."),
+            (szene("ton_5"), "Das Kabel liegt flach auf dem Rücken des Displays."),
+            (szene("ton_6"), "Schnitt von der Seite, rechts das Gitter: gerade hinein, zum Schluss schräg nach vorn."),
+            (szene("ton_7"), "Winkelschlüssel oder kurzer Schraubendreher, nur leicht anziehen."),
+            (szene("ton_7"), "Schütteln und horchen."),
         ],
     ),
     neu(
@@ -1342,7 +1433,7 @@ SEITEN = [
         "pi", I, "Pi aufsetzen", bild=szene("pi"), werkzeug=("Schrauben", "Stromlos"), teile=("01", "02", "04"),
         punkte=[
             "microSD-Karte in den Schlitz auf der Unterseite des Pi stecken.",
-            "Pi ohne HAT schräg durch die Öffnung führen und auf die vier Stützen des Displays legen.",
+            "Pi ohne HAT schräg durch die Öffnung führen und auf die vier Stützen des Displays legen. Das Stromkabel des Displays bleibt daneben, nie unter dem Pi oder zwischen Pi und Box.",
             "Mit den vier M2,5-Schrauben aus dem Display-Set über Kreuz handfest anziehen. Kein Druck auf das Glas.",
             "Displayband in den Anschluss DISPLAY stecken, Kontakte zu USB und Ethernet. Dann verriegeln.",
         ],
@@ -1360,7 +1451,7 @@ SEITEN = [
             "Audio-HAT über den Pi halten. Pin 1 und die beiden äußeren Pinpaare ausrichten, alle 40 Pins müssen fluchten.",
             '<a target="_blank" rel="noopener noreferrer" href="https://www.waveshare.com/media/catalog/product/w/m/wm8960-audio-hat-3.jpg">Waveshare-HAT</a> senkrecht aufsetzen und gleichmäßig nach unten drücken.',
             "Prüfen: Oben sind zwei Reihen mit je 20 Stiften frei.",
-            "Prüfen: Der HAT wackelt nicht. Sonst mit M2,5-Abstandshaltern nach Aufmaß sichern. Sieht deiner anders aus als hier, vor dem Bau des Adapters stoppen.",
+            "Prüfen: Der HAT wackelt nicht. Sonst mit M2,5-Abstandshaltern nach Aufmaß sichern.",
         ],
         bilder=[
             (fokus(altbild("hat"), ["226,28 250,18 450,92 432,124 224,52", "226,196 250,186 450,260 432,292 224,220"]), "Beide Leisten müssen genau übereinander liegen."),
@@ -1370,19 +1461,23 @@ SEITEN = [
         ],
     ),
     alt(
-        "laut", I, titel="Ton und Adapter anschließen",
-        tausch=[('<text x="129" y="163"', '<text x="112" y="163"'), ('<text x="519" y="163"', '<text x="536" y="163"')],
-        dazu=["Steckadapter auf den HAT stecken, Pin 1 auf Pin 1. Displaystrom an den dreipoligen Stecker. Taste und Klemmen bleiben frei."],
-        bilder=[            (LAUT, "Links an LP und LN, rechts an RP und RN."),
-            (fokus(LAUT, [(148, 206, 340, 176)]), "Alle vier Schrauben fest anziehen."),
-            (fokus(LAUT, [(250, 222, 136, 136), (520, 258, 94, 78)]), "LN und RN dürfen nie an GND oder aneinander."),
+        "laut", I, titel="Ton und Adapter anschließen", bild=LAUT,
+        punkte=[
+            "Die rote Ader der Box in die Klemme LP schrauben, die schwarze in LN. Das Bild zeigt den HAT so, wie du ihn mit dem Gitter zu dir siehst: die 40 Stifte vorn, die Klemmen dahinter. Von der anderen Seite ist die Reihenfolge umgekehrt. Es gilt immer der Aufdruck am HAT.",
+            "Schrauben anziehen, Litzen auf festen Sitz und lose Drähtchen prüfen.",
+            "RN und RP bleiben leer. LN nie mit GND verbinden. Die Klemmen jetzt fotografieren, gleich verdeckt sie der Adapter.",
+        ],
+        dazu=["Steckadapter auf den HAT stecken, Pin 1 auf Pin 1. Displaystrom an den dreipoligen Stecker. Er berührt weder die Taste noch die Klemmen."],
+        bilder=[            (LAUT, "Rot an LP, Schwarz an LN. Die 40 Stifte liegen vorn, zum Gitter hin."),
+            (fokus(LAUT, [(182, 224, 142, 128)]), "Beide Schrauben fest anziehen."),
+            (fokus(LAUT, [(314, 224, 142, 128), (520, 250, 94, 86)]), "Zwei Klemmen bleiben leer."),
             (szene("laut_4"), "Der Steckadapter kommt oben auf den Audio-HAT."),
         ],
     ),
     neu(
         "platinen", I, "Platinen verschrauben", bild=szene("platinen") + tn(84, 78, "08", "08") + tn(462, 66, "30", "30"), werkzeug=("Schrauben", "Aufmaß"), teile=("08", "23", "24", "30", "35", "38"),
         punkte=[
-            "Lochabstand am Lagesensor messen. Das Modell nimmt 16,5 mm an.",
+            "Lochabstand am Lagesensor messen. Das Modell nimmt 16 mm an.",
             "Lagesensor mit 2 × M2,5 × 6 und Isolierscheiben auf den linken Arm schrauben. Bauteile zeigen zum Deckel.",
             "Schutz 2 genauso mit 2 × M2,5 × 6 und Isolierscheiben auf den rechten Arm schrauben.",
             "Optional SHT45 und DS3231 mit 1 mm Isolierpad an die linke Wand kleben.",
@@ -1423,7 +1518,7 @@ SEITEN = [
             "Kabel zur Seite legen. Schlitten in beide Schienen der Rückwand setzen und gerade bis zum Anschlag schieben.",
             "Mit 2 × M2,5 × 10 durch die Laschen sichern.",
             "Prüfen: Schalter, BOOT und beide Buchsen liegen frei an der Öffnung.",
-            "Abstand zu Pi und Adapter prüfen. An der engsten Stelle sind es rechnerisch 10 mm. Nichts berührt die Kontaktstifte.",
+            "Abstand zu Pi und Adapter prüfen. An der engsten Stelle sind es rechnerisch 9 mm. Nichts berührt die Kontaktstifte.",
         ],
         hinweis="Zum Herausnehmen in umgekehrter Reihenfolge: Schalter OFF, beide Stecker ziehen, zwei Schrauben lösen.",
         bilder=[
@@ -1438,13 +1533,13 @@ SEITEN = [
         punkte=[
             "<b>1</b> Magnetbuchse zu Schutz 2 · <b>2</b> weiter zum USB-C-Eingang. Beide an den Ösen der rechten Wand mit Kabelbindern abfangen. Den USB-C-Winkel noch nicht einstecken, du lädst vorerst direkt an diesem Anschluss.",
             "<b>3</b> USB-A zum Abzweig am Steckadapter. Noch nicht einstecken.",
-            "<b>4</b> I²C zum Lagesensor · <b>5</b> Lautsprecher · <b>6</b> Licht, noch getrennt. Seine vier Adern laufen vom Loch in der Rückwand an der rechten Wand nach vorn.",
+            "<b>4</b> I²C zum Lagesensor · <b>5</b> Lautsprecherbox · <b>6</b> Licht, noch getrennt. Seine vier Adern laufen vom Loch in der Rückwand an der rechten Wand nach vorn. <b>7</b> Der Displaystrom liegt schon in der Ecke der Box.",
             "Kein Kabel liegt über einem Deckeldom, auf einer Zelle oder an einem Kontaktstift. Deckel probeweise auflegen, er muss ohne Druck schließen.",
         ],
         hinweis="Blick in die offene Unterseite, die Front liegt unten. Rechts am Gerät ist hier links.",
         bilder=[            (szene("kabel_1"), "1 und 2: der Ladeweg. Noch nicht einstecken."),
             (szene("kabel_2"), "3: Strom für Pi und Display. Noch nicht einstecken."),
-            (szene("kabel_3"), "4 Lagesensor · 5 Lautsprecher · 6 Licht aus der Rückwand."),
+            (szene("kabel_3"), "4 Lagesensor · 5 Lautsprecherbox · 6 Licht · 7 Display."),
             (szene("kabel_4"), "Über den Eckdomen darf nichts liegen."),
         ],
     ),
@@ -1452,9 +1547,9 @@ SEITEN = [
     neu(
         "kontrolle", B, "Foto zur Kontrolle", "Stopp", BILD_FOTO, werkzeug=("Foto", "Schutz"),
         punkte=[
-            "Offene Unterseite, Abzweig mit Sicherung, Adapter, Polung am Displaystecker und Lautsprecherklemmen fotografieren.",
+            "Offene Unterseite, Abzweig mit Sicherung, Adapter und Polung am Displaystecker fotografieren. Dazu das Foto der Klemmen von der Seite „Ton und Adapter anschließen“ ansehen.",
             "Kontaktstellen isoliert, Zugentlastung fest, Nachbarpins ohne Brücke. LED-Zweig samt DI und CI getrennt.",
-            "Messpunkte für die Spannung am Pi und den Strom hinter H1 vorbereiten. Strom nur in Reihe und in der 10-A-Buchse messen, das Kabel danach sofort zurück auf V stecken. Masse des Oszilloskops nur an GND.",
+            "Messpunkte für die Spannung am Pi und den Strom hinter H1 vorbereiten. Strom nur in Reihe und in der abgesicherten Buchse für große Ströme messen, oft mit 10 A beschriftet. Das Kabel danach sofort zurück auf V stecken. Masse des Oszilloskops nur an GND.",
         ],
         warnung="Bei einem unklaren Anschluss nicht einschalten. Das Foto ersetzt keine elektrische Prüfung. Am besten sieht noch jemand mit Erfahrung in Elektronik darauf. Fotos ohne Schlüssel und Codes weitergeben.",
         bilder=[            (BILD_FOTO, "Offene Unterseite, alles im Bild."),
@@ -1465,8 +1560,8 @@ SEITEN = [
     neu(
         "power", B, "Zum ersten Mal einschalten", "Pflicht", BILD_POWER, werkzeug=("Oszilloskop", "Messen"), teile=("28", "29", "32", "33"),
         punkte=[
-            "Akku vorher voll laden und das USB-C-Netzteil wieder abziehen. Dann ohne Akku beginnen: strombegrenzte 5-V-Quelle an den Abzweig anstelle von H1. Kein Kurzschluss, Pi startet, höchstens 1,75 A ohne Licht.",
-            "Quelle trennen. Gerät auf den Rücken stellen, der Deckel bleibt ab. So siehst du das Display und erreichst den Schalter. Vor der Installation erscheint die Schrift quer, das ist richtig so.",
+            "Akku vorher voll laden, mit drei Fühlern wie auf der Seite „Akkuplatine kennenlernen“, und das USB-C-Netzteil wieder abziehen. Dann ohne Akku beginnen: strombegrenzte 5-V-Quelle an den Abzweig anstelle von H1. Kein Kurzschluss, Pi startet, höchstens 1,75 A ohne Licht.",
+            "Per SSH <code>sudo poweroff</code> eingeben, 30 s warten, dann die Quelle trennen. Gerät auf den Rücken stellen, der Deckel bleibt ab. So siehst du das Display und erreichst den Schalter. Vor der Installation erscheint die Schrift quer, das ist richtig so.",
             "Sicherung mit 2 A träge eingesetzt? USB-A-Stecker in H1 stecken, Schalter auf ON. Kommt kein Strom, einmal BOOT drücken. Am Pi 4,75–5,25 V messen, Strom ab dem ersten Moment beobachten.",
             "Start abwarten. Bei falschem Bild, Geruch oder Wärme sofort Schalter auf OFF und USB-A ziehen.",
         ],
@@ -1481,7 +1576,8 @@ SEITEN = [
     alt("spotify", S),
     alt(
         "pair", S,
-        tausch=[("Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.", "Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.<br>„Herunterfahren“ gibt es ab Version 0.12.0. Ist die App nicht erreichbar, per SSH <code>sudo poweroff</code> eingeben und 30 s warten.")],
+        tausch=[("Alle vier Touch-Ecken und beide Kanäle kontrollieren.", "Alle vier Ecken des Displays antippen."),
+                ("Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.", "Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.<br>„Herunterfahren“ gibt es ab Version 0.12.0. Ist die App nicht erreichbar, per SSH <code>sudo poweroff</code> eingeben und 30 s warten.")],
         dazu=["Ausschalten üben: am Handy „Gerät“ öffnen und ganz unten zweimal auf „Herunterfahren“ tippen. Warten, bis „Jetzt darf der Strom weg“ erscheint. Schalter der Akkuplatine auf OFF, danach zum Weiterarbeiten wieder auf ON."],
         bilder=[            (szene("ruecken"), "Cassetto und Handy müssen im selben WLAN sein."),
             0,
@@ -1489,6 +1585,7 @@ SEITEN = [
             (AUS_PLATINE, "Den Strom erst nach der Meldung in der App abschalten."),
         ],
     ),
+    tonprobe(S),
     # ---------------------------------------------------------------- Prüfen
     alt("bus", P, tausch=[("Grundlast ≤ 1,85 A", "Grundlast ≤ 1,75 A")]),
     alt("lage", P, tausch=[('<pre tabindex="0">sudo python3 -', '<pre tabindex="0">sudo modprobe i2c-dev\nsudo python3 -')], bilder=[            (altbild("lage"), "Der Lagesensor (08) antwortet auf 0x18."),
@@ -1499,9 +1596,10 @@ SEITEN = [
     alt("rtc", P, tausch=[("if test ! -e /sys/bus/i2c/devices/1-0068/driver; then", "sudo modprobe i2c-dev\nif test ! -e /sys/bus/i2c/devices/1-0068/driver; then")]),
     alt(
         "leistung", P,
-        tausch=[("Nach dem Test herunterfahren, Stillstand abwarten und ausstecken.", "Aus dem Akku messen, bei vollen und bei fast leeren Zellen. Nach dem Test herunterfahren, Schalter auf OFF, USB-A ziehen und den Schlitten mit den Zellen herausnehmen."), LAST,
+        tausch=[("beide Tonkanäle prüfen", "Ton prüfen"), ("Nach dem Test herunterfahren, Stillstand abwarten und ausstecken.", "Aus dem Akku messen, bei vollen und bei fast leeren Zellen. Danach stromlos machen wie auf der Seite „Sicher arbeiten“, samt Schlitten heraus und 0 V am Adapter und am Elko."), LAST,
                ("höchstens 1,85 A anliegen", "höchstens 1,75 A anliegen"), ("Grundlast ≤ 1,85 A", "Grundlast ≤ 1,75 A"),
-               ("Bleibt die Last zu hoch, stoppen.", "Bleiben es 1,75 bis 1,85 A, geht das Licht nur mit <code>--grenze 50</code>. Darüber stoppen.")],
+               ("Bleibt die Last zu hoch, stoppen.", "Bleiben es 1,75 bis 1,85 A, geht das Licht nur mit 50 mA. Dann noch vor dem Anlöten die ersten zwei Schritte der Seite „Licht in der App einschalten“ mit <code>G=50</code> machen. Der zweite Block muss „höchstens 50 mA“ zeigen, sonst hier stoppen und nichts anlöten. Auch über 1,85 A stoppen."),
+               ("Auf Kurzschlüsse prüfen, wieder aufstecken und ab dem ersten Einschalten messen.", "Auf Kurzschlüsse prüfen, Adapter aufstecken und den Schlitten wieder einsetzen wie auf der Seite „Akku einschieben“. Dann bei OFF den USB-A-Stecker einstecken und erst danach einschalten. Ab dem ersten Einschalten messen.")],
     ),
     alt(
         "ledtest", P, titel="Licht testen", teile=("D10", "D12", "09", "10"),
@@ -1537,7 +1635,7 @@ SEITEN = [
         text="Ab jetzt steuert die App das Licht.",
         punkte=[
             "Am Handy unter „Gerät“ „Jetzt aktualisieren“ tippen. Das Licht braucht mindestens Version 0.13.0, sie steht dort bei „Installiert“.",
-            "Den ersten Block einfügen, der Cassetto startet neu. Lag die Grundlast zwischen 1,75 und 1,85 A, vorher <code>G=50</code> setzen. Danach zeigt der zweite Block „gefunden (höchstens 150 mA)“, mit <code>G=50</code> steht dort 50.",
+            "Den ersten Block einfügen. Er meldet „gespeichert“ mit der neuen Grenze, dann startet der Cassetto neu. Fehlt „gespeichert“, den Block noch einmal einfügen. Fehlt es wieder, hier stoppen. Steht es da und er startet trotzdem nicht neu, <code>sudo reboot</code> eingeben. Lag die Grundlast zwischen 1,75 und 1,85 A, vorher <code>G=50</code> setzen. Danach zeigt der zweite Block „gefunden (höchstens 150 mA)“, mit <code>G=50</code> steht dort 50. Steht dort etwas anderes, nicht weitermachen.",
             "Unter „Gerät“ bei „Sockellicht“ das eigene Licht einschalten, Farbe und Bewegung wählen, dann wieder ausschalten. Fehlt die Karte, Version und ersten Block prüfen.",
             "Beim Aufstehlicht „10 s am Cassetto zeigen“ tippen. Der Sockel leuchtet erst rot, dann grün, zusammen mit dem Display.",
         ],
@@ -1552,12 +1650,14 @@ SEITEN = [
     neu(
         "rueck", P, "Rückspannung prüfen", "Stopp", BILD_RUECK, werkzeug=("Messen", "Oszilloskop"), teile=("06", "28"),
         punkte=[
-            "USB-C-Winkel jetzt in den Ladeeingang stecken, das Gerät ist damit fertig verkabelt. Spannung zwischen beiden Kontakten der Fase messen, bei Schalter OFF und ON, Pi aus und unter Last.",
-            "Hochohmig, mit 1 kΩ und mit 100 Ω messen. Sofort sowie nach 1, 10 und 60 s.",
+            "Erst stromlos machen wie auf der Seite „Sicher arbeiten“. Dann den USB-C-Winkel in den Ladeeingang stecken, das Gerät ist damit fertig verkabelt. Kein Kabel klemmt, nichts liegt an Kontakten. Danach den USB-A-Stecker wieder einstecken.",
+            "Spannung zwischen beiden Kontakten der Fase messen, bei Schalter OFF und ON, Pi aus und unter Last.",
+            "Im Gerät sitzt jetzt fest ein Widerstand mit 1 kΩ. Dreimal messen: ohne weiteren Widerstand, mit zusätzlich 1 kΩ und mit zusätzlich 100 Ω. Jeweils sofort sowie nach 1, 10 und 60 s.",
         ],
-        warnung="Ziel: nach 1 s unter 50 mV, an 100 Ω unter 0,5 mA. Darüber den Ladeweg trennen und nicht weiterbauen. Die Kontakte liegen offen und Kinder kommen heran. Nach dem ersten Laden wird dieselbe Messung wiederholt.",
-        bilder=[            (BILD_RUECK, "An den beiden offenen Kontakten messen."),
-            (WIDERSTAENDE, "Dreimal messen: ohne Widerstand, mit 1 kΩ, mit 100 Ω."),
+        warnung="Ziel in allen drei Fällen: nach 1 s unter 50 mV. Darüber den Ladeweg trennen und nicht weiterbauen. Die Kontakte liegen offen und Kinder kommen heran. Nach dem ersten Laden wird dieselbe Messung wiederholt.",
+        bilder=[            (szene("kabel_1"), "Leitung 2 kommt jetzt in den USB-C-Eingang."),
+            (BILD_RUECK, "An den beiden offenen Kontakten messen."),
+            (WIDERSTAENDE, "Dreimal messen, jeweils zusätzlich zum eingebauten Widerstand."),
         ],
     ),
     neu(
@@ -1576,20 +1676,40 @@ SEITEN = [
         ],
     ),
     neu(
+        "fuehler", P, "Fühler anbringen", "Pflicht", FUEHLER, werkzeug=("Fühler", "Stromlos"), teile=("28", "29", "06"),
+        punkte=[
+            "Gerät stromlos machen wie auf der Seite „Sicher arbeiten“.",
+            "Sieben Fühler isoliert mit Polyimidband anbringen: <b>1</b> und <b>2</b> Zellen, <b>3</b> Wandler der Akkuplatine, <b>4</b> wärmste Außenfläche, <b>5</b> und <b>6</b> beide Hälften des Magnetanschlusses, <b>7</b> Raumluft. Kommst du an 1 bis 3 nicht heran, den USB-C-Winkel ziehen und den Schlitten herausnehmen. Er bleibt bis nach der Probe draußen.",
+            "Die Drähte durch ein freies Loch am Rand des Gitters hinausführen und innen genug Länge lassen. Sie berühren keine Kontakte und liegen nicht unter dem Deckel.",
+            "Aufzeichnung starten: Alle sieben Kanäle zeigen Raumtemperatur, alle 30 s kommt ein Wert. Jeden Fühler kurz mit dem Finger wärmen, nur sein Kanal darf steigen.",
+            "Ist der Schlitten draußen, erst jetzt einsetzen und die Drähte ohne Zug mitführen. Drähte am Gitter gegen Zug sichern, alle sieben Kanäle zeigen weiter Werte. Bei OFF den USB-C-Winkel in den Ladeeingang stecken, falls er ab ist, zuletzt den USB-A-Stecker.",
+        ],
+        warnung="Ohne alle sieben Fühler nicht über den Magneten laden. Sie bleiben bis zum Ende der Seite „Temperatur messen“ im Gerät. Nur für die Attrappen auf der Seite „Beide Lagen prüfen“ kommen 1 bis 3 kurz ab.",
+        bilder=[
+            (BILD_STROMLOS, "Erst stromlos machen, in dieser Reihenfolge."),
+            (FUEHLER, "Hier kommen die sieben Fühler hin."),
+            (FUEHLER, "Die Drähte gehen vorn am Rand des Gitters hinaus."),
+            (VERLAUF, "Alle Kanäle vor dem ersten Laden prüfen."),
+            (szene("deckel_6"), "Stecker gerade bis zum Anschlag einstecken."),
+        ],
+    ),
+    neu(
         "laden", P, "Laden", "Vorläufig", szene("steckt"), werkzeug=("Messen", "Schutz"), teile=("06", "07", "27", "30"),
         punkte=[
-            "Nur mit fertiger und geprüfter Schutzschaltung. Magnetstecker zuerst ansetzen, dann das Netzteil in die Steckdose stecken.",
-            "Am Ladeeingang und am Pi 4,75–5,25 V messen. Strom in Stufen steigern, höchstens 3 A am Eingang. Fühler an Zellen, Stecker und Wandler mitlaufen lassen.",
-            "Nur für diesen Test: Magnetstecker mehrmals an- und abstecken, während Musik läuft. Das freie Ende in der Hand behalten. Kein Neustart, keine Unterspannung, kein Knacken.",
-            "Laden bei laufendem Gerät: Der Ladestand muss steigen. Dazu die Spannung der Zellen vorher und nach 30 Minuten messen, beide Male ohne Netzteil.",
-            "Kabel abziehen und die Seite „Rückspannung prüfen“ sofort wiederholen.",
+            "Nur mit fertiger und geprüfter Schutzschaltung. Die sieben Fühler zeichnen auf, beide Zellen haben zwischen 5 und unter 40 °C. Der Schalter steht noch auf OFF, der USB-A-Stecker steckt. Magnetstecker zuerst ansetzen, dann das Netzteil in die Steckdose stecken.",
+            "Am Ladeeingang 4,75–5,25 V messen. Strom in Stufen steigern, höchstens 3 A am Eingang. Dann den Schalter auf ON, den Start abwarten und am Pi ebenfalls 4,75–5,25 V messen.",
+            "Wechsel zwischen Netz und Akku: Während Musik läuft, das Netzteil mehrmals aus der Steckdose ziehen und wieder einstecken. Der Magnetstecker bleibt dabei dran. Kein Neustart, keine Unterspannung, kein Knacken.",
+            "Rückspannung noch einmal: Netzteil aus der Steckdose, Magnetkabel abziehen und sofort an den Kontakten messen, dann nach 1, 10 und 60 s. Es gelten dieselben Grenzen wie auf der Seite „Rückspannung prüfen“.",
+            "Laden bei laufendem Gerät, ein eigener Versuch. Erst messen: stromlos machen wie auf der Seite „Sicher arbeiten“, also OFF, USB-A ab und 0 V am Adapter. 30 Minuten ruhen lassen, dann die Spannung jeder Zelle mit isolierten Messspitzen messen. Die Zellen stehen dabei weiter unter Spannung.",
+            "Bei OFF den USB-A-Stecker einstecken, dann ON. Magnetkabel ansetzen, Netzteil in die Steckdose und eine Stunde Musik spielen. Danach genauso stromlos machen, 30 Minuten warten und messen. Es soll mehr im Akku sein als vorher. Das zeigt nur die Richtung, nicht die Menge. Das Gerät bleibt danach stromlos.",
         ],
-        warnung="Sonst immer zuerst das Netzteil aus der Steckdose ziehen, dann das Magnetkabel, und das Kabel wegräumen. Sofort abbrechen bei Werten außerhalb des Fensters, 40 °C an einer Zelle, 45 °C am Stecker oder 70 °C am Wandler.",
+        warnung="Das Magnetkabel nie an- oder abstecken, solange das Netzteil Strom hat. Immer zuerst das Netzteil aus der Steckdose ziehen, dann das Kabel ab und wegräumen. Sofort abbrechen bei Werten außerhalb des Fensters, 40 °C an einer Zelle oder außen, 45 °C am Stecker, 70 °C am Wandler, schnellem Anstieg, Geruch oder wenn ein Fühler ausfällt.",
         bilder=[            (szene("laden_1"), "Erst den Magnetstecker, dann das Netzteil."),
             (LADEMESSUNG, "Spannung an V, Strom an A."),
-            (szene("laden_3"), "Mehrmals an- und abstecken."),
-            (LADESTAND, "Nach einer Weile muss mehr im Akku sein als vorher."),
+            (szene("laden_1"), "Nur das Netzteil aus- und einstecken, der Magnet bleibt dran."),
             (szene("rueck_3"), "Sofort messen, wenn das Kabel ab ist."),
+            (BILD_STROMLOS, "Vor jeder Messung an den Zellen: stromlos, dann 30 Minuten warten."),
+            (LADESTAND, "Nach einer Stunde soll mehr im Akku sein als vorher."),
         ],
     ),
     neu(
@@ -1597,18 +1717,18 @@ SEITEN = [
         punkte=[
             "Deckel D02 mit der Innenseite nach oben legen. Schaltschieber D11 von der offenen Seite in die Schienen schieben, Gabel nach oben. Verdreht passt er nicht hinein.",
             "Hin und her schieben. Er muss leicht laufen. Klemmt er, die Schienen glätten.",
-            "Bis zum Anschlag schieben. Das ist die Stellung 0.",
-            "Gerät zuerst mit der Eltern-App herunterfahren. Danach den Schalter der Akkuplatine auf OFF stellen: Hebel zur Ecke, weg von der USB-A-Buchse.",
-            "USB-A-Stecker ziehen. So startet der Pi beim Probieren nicht.",
+            "Bis zum Anschlag schieben. Das ist die Stellung 0. Dann loslassen: Beim Auflegen rückt er von selbst knapp 1 mm zur Mitte.",
+            "Gerät stromlos machen wie auf der Seite „Sicher arbeiten“, falls es noch läuft. Der Schalter der Akkuplatine steht dann auf OFF: Hebel zur Ecke, weg von der USB-A-Buchse.",
+            "Prüfen, dass der USB-A-Stecker gezogen ist. So startet der Pi beim Probieren nicht.",
             "Deckel ohne Schrauben auflegen. Die Gabel greift um den Hebel.",
-            "Mit einem Stift von 0 auf I und zurück schieben. Der Schalter muss beide Male hörbar einrasten. Dann den Deckel abnehmen.",
+            "Mit einem Stift von 0 auf I und zurück schieben. Der Schalter muss beide Male hörbar einrasten. Nur so weit schieben, bis er klickt. Dann den Deckel abnehmen.",
         ],
         hinweis="Der Schieber sitzt vertieft und braucht einen Stift, damit Kinderfinger ihn nicht nebenbei verstellen. Ein Kinderschutz ist das nicht. Vor dem Ausschalten immer herunterfahren, sonst kann die Speicherkarte Schaden nehmen.",
         bilder=[
             (szene("schieber_1"), "Von der offenen Seite in die Schienen schieben."),
             (szene("schieber_1"), "Einige Male hin und her bewegen."),
             (szene("schieber_2"), "Am Anschlag steht der Schieber auf 0."),
-            (szene("schieber_3"), "Erst herunterfahren, dann auf OFF."),
+            (szene("schieber_3"), "Der Hebel steht zur Ecke, das heißt OFF."),
             (szene("schieber_6"), "Gerade am Stecker ziehen, nicht am Kabel."),
             (szene("schieber_4"), "Die Gabel nimmt den Hebel zwischen sich."),
             (szene("schieber_4"), "Schieber und Hebel bewegen sich zusammen."),
@@ -1617,17 +1737,17 @@ SEITEN = [
     neu(
         "deckel", P, "Deckel schließen", "Pflicht", szene("deckel"), werkzeug=("Schrauben", "Prüfen"), teile=("D01", "D02", "D10", "D11", "35", "36", "37"),
         punkte=[
-            "Moosgummi 2 × 1 mm auf die Auflage zwischen den Eckdomen kleben. Dome und harte Auflagen bleiben frei: vorn zwei, an den Seiten je eine und eine neben der Magnetnische.",
-            "Schalter der Akkuplatine auf OFF, Schieber D11 im Deckel auf 0.",
-            "USB-A-Stecker wieder einstecken. Der Schalter bleibt auf OFF.",
+            "Deckel D02 mit der Innenseite nach oben legen, die Vorderseite zu dir. Moosgummi 2 × 1 mm vorn und an beiden Seiten bündig auf den Rand kleben, wie im Bild. Frei bleiben die Kerbe vorn links, die vier Schraublöcher und fünf harte Auflagen: vorn 26 bis 34 mm links und rechts der Mitte, an beiden Seiten 46 bis 54 mm von vorn und neben der Aussparung für den Magneten. In die Schale kommt kein Moosgummi, dort wäre es beim Tausch der Box im Weg.",
+            "Schalter der Akkuplatine auf OFF, Schieber D11 im Deckel auf 0. Den Schieber dann loslassen, er rückt beim Schließen von selbst ein kleines Stück zur Mitte.",
+            "USB-A-Stecker wieder einstecken, falls er noch ab ist. Der Schalter bleibt auf OFF. Alle Schrauben zählen, nichts liegt lose im Gerät.",
             "Deckel D02 einlegen, Aussparung zur Magnetnische. Die Gabel greift um den Hebel. Der Deckel liegt bündig, kein Kabel drückt.",
             "Mit 4 × M3 × 8 Senkkopf über Kreuz handfest verschrauben.",
             "Vier Pads auf den Deckel kleben. Die Front zeigt zu dir: 30 mm links und 62 mm rechts der Mitte, je 12 und 135 mm von der Front.",
             "Vier Pads auf die vier erhöhten Ecken des Lichtsockels kleben. Prüfen, dass sich kein Pad abziehen lässt.",
         ],
-        hinweis="Schließt der Deckel nicht ganz, stehen Schalter und Schieber verschieden. Zum Öffnen den Schieber auf 0 stellen und den Deckel an der Kerbe vorn anheben. Das Magnetkabel sitzt an der Schale, vorher trotzdem abziehen.",
+        hinweis="Die Fühler von der Seite „Fühler anbringen“ bleiben für die nächsten Tests drin, ihre Drähte gehen durch das Gitter. Schließt der Deckel nicht ganz, nie drücken: abheben und nachsehen, ob Schalter und Schieber gleich stehen und kein Kabel im Weg liegt. Zum Öffnen herunterfahren, Netzteil aus der Steckdose, Magnetkabel ab, Schieber auf 0. Dann den Deckel an der Kerbe anheben. Sie liegt vorn links, wenn der Cassetto normal steht. Bevor du innen etwas anfasst, ganz stromlos machen wie auf der Seite „Sicher arbeiten“.",
         bilder=[
-            (szene("deckel_1"), "Moosgummi mit Lücken kleben."),
+            (szene("deckel_1"), "Innenseite des Deckels: Moosgummi mit Lücken am Rand."),
             (szene("deckel_2"), "Beide müssen gleich stehen, sonst schließt der Deckel nicht."),
             (szene("deckel_6"), "Gerade bis zum Anschlag einstecken."),
             (szene("deckel_2"), "Gerade absenken, nicht drücken."),
@@ -1637,31 +1757,42 @@ SEITEN = [
         ],
     ),
     neu(
-        "lagen", P, "Beide Lagen prüfen", "Test", BILD_LAGEN, werkzeug=("Prüfen",), teile=("36",),
+        "lagen", P, "Beide Lagen prüfen", "Test", BILD_LAGEN, werkzeug=("Prüfen", "Stromlos", "Schrauben"), teile=("29", "36"),
         punkte=[
+            "Geprüft wird ohne Akku. Stromlos machen wie auf der Seite „Sicher arbeiten“, dann auch den USB-C-Winkel ziehen. Fühler 1 bis 3 brauchen innen genug Draht, sonst am Gitter nachschieben. Kommst du heran, sie von Zellen und Wandler lösen. Kommst du nicht heran, bleiben sie dran, bis der Schlitten draußen ist.",
+            "Den Schlitten vorsichtig herausnehmen, spätestens jetzt die drei Fühler lösen und ihre Drähte im Gerät zur Seite kleben. Statt der Zellen zwei gleich schwere, nicht leitende Attrappen einlegen, je rund 70 g. Dafür Schlitten und Schutzplatte abschrauben, danach wieder festschrauben. Schlitten und Deckel einsetzen, USB-A und USB-C bleiben ab.",
             "Auf ebener Fläche liegend und auf dem Rücken stellen. Alle vier Pads tragen, nichts kippelt.",
-            "Mit angeschlossenem Magnetkabel wiederholen. Der Stecker liegt nicht auf, das Kabel läuft flach weg.",
+            "Mit angesetztem Magnetkabel wiederholen, das Netzteil bleibt dabei aus der Steckdose. Der Stecker liegt nicht auf, das Kabel läuft flach weg.",
             "Am Kabel ziehen: Der Stecker muss sich lösen, bevor das Gerät rutscht oder kippt.",
             "Auf dem Rücken oben leicht drücken. Rechnerisch reichen schon rund 2 N zum Kippen, das entspricht etwa 200 g. Gerät weit vom Tischrand und vom Bett aufstellen.",
+            "Zurückbauen: Deckel ab, Schlitten heraus, Attrappen gegen die beiden Zellen tauschen. Polung zweimal prüfen, Schalter auf OFF. Fühler 1 bis 3 wieder fest auf Zellen und Wandler kleben, jeden an seinen alten Platz. Noch draußen jeden kurz mit dem Finger wärmen, nur sein Kanal darf steigen.",
+            "Schlitten einsetzen wie auf der Seite „Akku einschieben“, die Drähte ohne Zug mitführen und am Gitter wieder sichern. Alle sieben Kanäle zeigen Werte. Bei OFF erst den USB-C-Winkel in den Ladeeingang stecken, dann den USB-A-Stecker. Schließen wie auf der Seite „Deckel schließen“.",
         ],
         hinweis="Drehen des Bildes und Einschlafzeit beim Aufstellen fehlen noch in der App. Bis dahin steht das Bild auf dem Rücken auf dem Kopf.",
-        bilder=[            (BILD_LAGEN, "Links liegend, rechts auf dem Rücken."),
+        bilder=[            (FUEHLER, "Fühler 1 bis 3 sitzen auf den Zellen und am Wandler."),
+            (szene("sicherheit_2"), "Schlitten heraus, Attrappen statt Zellen einlegen."),
+            (BILD_LAGEN, "Links liegend, rechts auf dem Rücken."),
             (STANDLAGEN, "Mit Kabel: Es läuft in beiden Lagen flach weg."),
             (szene("ziehen"), "Waagerecht am Kabel ziehen."),
             (KIPPEN, "Auf dem Rücken kippt es am leichtesten."),
+            (VERLAUF, "Vor dem Einsetzen jeden der drei Kanäle prüfen."),
+            (szene("akku_1"), "Mit den Zellen wieder gerade einschieben."),
         ],
     ),
     neu(
         "temperatur", P, "Temperatur messen", "Stopp", FUEHLER, werkzeug=("Fühler", "Schutz"), teile=("28", "29", "06"),
         punkte=[
-            "Fühler isoliert anbringen: <b>1</b> und <b>2</b> Zellen, <b>3</b> Wandler der Akkuplatine, <b>4</b> wärmste Außenfläche, <b>5</b> und <b>6</b> beide Hälften des Magnetanschlusses, <b>7</b> Raumluft.",
-            "Geschlossen, unter Aufsicht, auf harter feuerfester Fläche. In beiden Lagen einmal vollständig laden, plus 30 Minuten.",
-            "Erst ausgeschaltet, dann mit voller Helligkeit und lautem Ton. Alle 30 s aufzeichnen.",
+            "Alle sieben Fühler von der Seite „Fühler anbringen“ sitzen noch und zeichnen auf. Im Gerät sind wieder die Zellen, der Deckel ist verschraubt.",
+            "Geschlossen, unter Aufsicht, auf harter feuerfester Fläche. Die Lautsprecherbox verdeckt den größten Teil des Gitters, deshalb zählt dieser Test besonders. Es sind vier Durchgänge: liegend und auf dem Rücken, je einmal ausgeschaltet und einmal unter voller Last. Jedes Mal mit fast leeren Zellen anfangen, bis zum Ende laden und noch 30 Minuten warten.",
+            "Volle Last heißt: Display ganz hell, lauter Ton, Rechenlast und Licht. In der Eltern-App das Aufstehlicht ausschalten und beim Sockellicht beide Schalter. Dann den ersten Block einfügen, die App startet dabei neu. Lag die Grundlast über 1,75 A, vorher <code>G=50</code> setzen. Danach laute Musik starten. Nach drei Minuten muss das Display noch leuchten. Ohne den Block schläft es nach zwei Minuten ein.",
+            "Alles muss bis 30 Minuten nach dem Laden durchhalten. Alle 30 Minuten den zweiten Block einfügen und mit Uhrzeit notieren: zweimal „active“, zwei gleiche Zahlen für die volle Helligkeit, Display hell, Ton läuft. Fehlt etwas davon, zählt der Durchgang nicht. Danach den dritten Block einfügen. Steht am Ende nicht „wieder normal“, den Cassetto neu starten, das beendet alles. Zum Schluss Aufstehlicht und Sockellicht wieder einstellen.",
             "Bei zu viel Wärme Ursache klären, Deckel mit Schlitzen drucken (<code>--vents</code>) und alles wiederholen.",
         ],
-        warnung="Abbruch bei 40 °C an Zelle oder Außenfläche, 45 °C am Stecker, 70 °C am Wandler, schnellem Anstieg, Geruch oder Ausfall eines Fühlers. Nur zwischen 5 und 40 °C laden. Nichts schaltet von selbst ab.",
-        bilder=[            (FUEHLER, "Hier kommen die sieben Fühler hin."),
-            (STANDLAGEN, "In beiden Lagen einmal voll laden."),
+        warnung="Abbruch bei 40 °C an Zelle oder Außenfläche, 45 °C am Stecker, 70 °C am Wandler, schnellem Anstieg, Geruch, Verformung oder Ausfall eines Fühlers. Nur laden, solange die Zellen zwischen 5 und unter 40 °C haben. Nichts schaltet von selbst ab.",
+        befehl=DAUERLAST,
+        bilder=[            (FUEHLER, "Alle sieben Fühler müssen Werte liefern."),
+            (STANDLAGEN, "In beiden Lagen je zweimal voll laden."),
+            (BILD_START, "Display, Ton, Rechenlast und Licht laufen zugleich."),
             (VERLAUF, "Alle Fühler über die ganze Zeit aufzeichnen."),
             (szene("temperatur_4"), "Der Deckel mit Schlitzen, falls es zu warm wird."),
         ],
@@ -1671,11 +1802,39 @@ SEITEN = [
         punkte=[
             "Kein Strom → Schieber auf I, Ladestand, BOOT kurz drücken, Sitz des USB-A-Steckers und Sicherung prüfen. Neustart → Spannung am Pi unter Last und Ladestand prüfen.",
             "Lädt nicht → Magnetkontakte säubern, Polung und Schutzschaltung prüfen.",
-            "Touch fehlt → DSI und <code>systemctl status cassetto-touch-fix.service</code> prüfen. Kein Ton → <code>aplay -l</code> und Kanalpaare prüfen.",
+            "Touch fehlt → DSI und <code>systemctl status cassetto-touch-fix.service</code> prüfen. Kein Ton → Klemmen LP und LN prüfen, dann <code>aplay -l</code>. Dort steht <code>wm8960soundcard</code>. Stimmen fehlen → Seite „Ton prüfen“. Box defekt → Seite „Lautsprecherbox tauschen“.",
             "I²C fehlt → 3,3 V, Masse und Pull-ups prüfen. Falsche Farben → DI/CI, Pfeile, BGR und Treiber prüfen.",
             "Hitze oder Geruch → Netzteil aus der Steckdose, Kabel ab, Abstand halten. Erst nach dem Abkühlen öffnen.",
         ],
         hinweis="Vor jeder Korrektur stromlos machen wie auf der Seite „Sicher arbeiten“. Danach die betroffenen Prüfungen wiederholen.",
+    ),
+    neu(
+        "boxtausch", P, "Lautsprecherbox tauschen", "Bei Bedarf", werkzeug=("Stromlos", "Messen", "Schrauben"), teile=("D02", "D09", "03", "35", "37"),
+        punkte=[
+            "Nur wenn die Box defekt ist. Herunterfahren, Netzteil aus der Steckdose, Magnetkabel ab, Schaltschieber auf 0. Die vier Schrauben lösen und den Deckel D02 gerade abheben. Sein Moosgummi geht mit.",
+            "Der Schalter der Akkuplatine steht auf OFF. USB-A-Stecker ziehen und am Steckadapter zwischen Plus und Masse 0 V messen. Zellen und Akkuplatine bleiben unter Spannung.",
+            "Steckadapter gerade vom Audio-HAT abziehen, seine Kabel bleiben dran. Spannt das Stromkabel des Displays, vorher seinen Stecker vom Adapter ziehen und die Richtung merken. Darunter die rote und die schwarze Ader der Box aus den Klemmen LP und LN lösen.",
+            "Den Weg freimachen, bevor Werkzeug hineinkommt: Adapter und alle Kabel vor den zwei Schrauben zur Seite legen und mit Klebeband halten, auch die zwei Adern der Box. Stört das Ladekabel an der rechten Wand, dort den Kabelbinder öffnen.",
+            "Die zwei Schrauben am Boxhalter D09 lösen. Mit dem Schraubendreher erst 8 mm gerade zurück, dann schräg heraus. Etwas Klebeband hält die Schraube fest. Beide zählen und weglegen.",
+            "Die Box in den Halter drücken und beides gerade zurückziehen, bis der Halter 1,5 mm von seinen zwei Schraubdomen weg ist. Dort stoppen, gleich dahinter sitzt der Pi. Dann anheben und den Abstand auf den ersten 3 mm gleichmäßig auf 2,5 mm vergrößern. Erst mit diesen 2,5 mm gerade herausheben, sonst streift die Box vorn an der Schale. Stößt etwas an, nie drücken, sondern ein Stück zurück.",
+            "Alte Box aus dem Halter ziehen. Das Moosgummi bleibt an Halter und Schale. Neue Box messen und vorbereiten, in den Halter drücken und schütteln wie auf der Seite „Lautsprecherbox einsetzen“.",
+            "Auf demselben Weg zurück: gerade hinein mit 2,5 mm Abstand zwischen Halter und Schraubdomen, auf den letzten 3 mm langsam auf 1,5 mm, erst ganz unten bis an die Dome. Mit 2 × M2,5 × 8 festschrauben. Die zwei Adern dabei zur Mitte halten.",
+            "Rote Ader in die Klemme LP schrauben, schwarze in LN. Steckadapter wieder aufstecken, Pin 1 auf Pin 1. Kein Stift bleibt daneben frei. Den Stecker des Displays genauso herum wie vorher. Alle Kabel zurücklegen und das Ladekabel wieder an den Ösen festbinden.",
+            "USB-A-Stecker einstecken, dann den Schalter der Akkuplatine auf ON. Ton prüfen wie auf der Seite „Ton prüfen“. Danach herunterfahren und den Schalter auf OFF, der USB-A-Stecker bleibt stecken. Schrauben zählen und schließen wie auf der Seite „Deckel schließen“. Muss innen doch noch etwas geändert werden, vorher wieder stromlos machen wie auf der Seite „Sicher arbeiten“.",
+        ],
+        hinweis="Die zweite Box aus dem Set des Audio-HAT aufheben, sie passt als Ersatz. Moosgummi und Pads nur ersetzen, wenn sie beschädigt sind. Der Weg ist am Modell gerechnet, auch mit der größten erlaubten Box, und am echten Gerät noch nicht erprobt.",
+        bilder=[
+            (szene("boxtausch_1"), "Erst der Schieber auf 0, dann der Deckel gerade ab."),
+            (szene("schieber_6"), "USB-A-Stecker ziehen, dann 0 V messen."),
+            (LAUT, "Unter dem Adapter: Rot aus LP, Schwarz aus LN. Die 40 Stifte liegen vorn, zum Gitter hin."),
+            (szene("boxtausch_4"), "Vor diesen zwei Schrauben darf kein Kabel liegen."),
+            (szene("boxtausch_5"), "Nur diese zwei Schrauben halten die Box."),
+            (szene("boxtausch_6"), "Schnitt von der Seite, rechts das Gitter: schräg vom Gitter weg, dann heraus."),
+            (szene("ton_4"), "Neue Box in den Halter drücken und schütteln."),
+            (szene("ton_6"), "Derselbe Weg zurück: gerade hinein, zum Schluss schräg nach vorn."),
+            (szene("laut_4"), "Erst die Adern, dann der Adapter."),
+            (szene("deckel_6"), "Erst den Ton prüfen, dann den Deckel schließen."),
+        ],
     ),
     alt(
         "fertig", P,

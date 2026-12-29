@@ -31,17 +31,31 @@ def read_mesh(path):
     )
 
 
+# Kleinster erlaubter Abstand in mm rund um die Box im Maß 100 × 45 × 21, gemessen an der STEP-Baugruppe
+AIR = {
+    ("Lautsprecherbox", "Pi 3B"): 2.5,
+    ("Lautsprecherbox", "Touch Display 2"): 2.5,
+    ("Lautsprecherbox", "03-displayrahmen"): 2.5,
+    ("Lautsprecherbox", "02-deckel"): 1.5,
+    ("Lautsprecherbox", "01-schale"): 0.8,
+    ("Membran", "01-schale"): 1.5,
+    ("09-boxhalter", "Pi 3B"): 2.5,
+    ("09-boxhalter", "02-deckel"): 0.7,
+}
+
+
 def verify(folder):
     data = json.loads((folder / "pruefung.json").read_text())
     assert (
         len(data["parts"]) == 13
-        and sum(v["count"] for v in data["parts"].values()) == 14
+        and sum(v["count"] for v in data["parts"].values()) == 13
     )
     assert (
         min(data["independent"].values()) >= 3
         and min(data["plug_clearance"].values()) >= 3
     )
     assert all(v["margin"] > 0 for v in data["stability"].values())
+    assert len(data["close"]) == 8 and all(v["mm"] >= v["min"] for v in data["close"].values())
     for name, item in data["parts"].items():
         mesh = read_mesh(folder / (name + ".3mf"))
         assert (
@@ -76,6 +90,13 @@ def verify(folder):
         if common > 1e-4:
             conflicts.append((p.label, q.label, common))
     assert not conflicts, conflicts
+    named = {}
+    for obj in complete.children:
+        named.setdefault(obj.label, []).append(obj)
+    for (a, b), least in AIR.items():
+        gap = min(p.distance_to(q) for p in named[a] for q in named[b])
+        print(a, "/", b, round(gap, 2), "mm")
+        assert gap >= least, (a, b, gap)
     print(
         len(parts),
         "Komponenten,",

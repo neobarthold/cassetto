@@ -38,7 +38,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
 
   // ---------------------------------------------------------------- Teile
   const AKKU = !!data.usv;                         // sonst das Originalgehäuse
-  const {body, W, D, H, inward, cloth, glow, view, LEDS, ledSpot, eyes, halo} = window.cassettoTeile(data, shine);
+  const {body, W, D, H, inward, glow, view, LEDS, ledSpot, eyes, halo} = window.cassettoTeile(data, shine);
   const stand = new T.Group();
   scene.add(stand);
   stand.add(body);
@@ -55,7 +55,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
     deckelschraube: [[0, 0, -226], .3, .8, [0, 0, -128]], padboden: [[0, 0, -210], .3, .8, [0, 0, -112]], deckel: [[0, 0, -198], .3, .8, [0, 0, -104]], schalter: [[0, 0, -176], .3, .8, [0, 0, -86]],
     schlittenschraube: [[0, 150, -96], .32, .8], schlitten: [[0, 128, -96], .32, .8], pmma: [[0, 102, -96], .32, .8], zelle: [[0, 74, -96], .32, .8], ups: [[0, 40, -96], .32, .8], winkel: [[0, 40, -122], .3, .8],
     adapter: [along(172, -8), .36, .86], hat: [along(150, -8), .4, .88], pi: [along(126, -8), .44, .92], rahmenschraube: [along(114, -4), .48, .96], rahmen: [along(102, -4), .48, .96], auflage: [along(90, -2), .52, 1], glas: [along(80, -2), .52, 1],
-    tonlinks: [[-12, -56, -78], .4, .9], tonrechts: [[12, -56, -78], .4, .9],
+    ton: [[0, -62, -84], .4, .9], boxstreifen: [[0, -74, -84], .4, .9], boxhalter: [[0, -34, -84], .38, .88], tonschraube: [[0, -16, -84], .36, .86],
     sockel: [[0, 62, 0], .3, .8], led: [[0, 92, 0], .34, .84], scheibe: [[0, 118, 0], .38, .88], sockelschraube: [[0, 142, 0], .42, .92], pads: [[0, 156, 0], .42, .92],
     lage: [[-58, 0, -62], .36, .86], sensor: [[-82, 30, -78], .36, .86], schutz: [[66, -12, -76], .36, .86],
     riegelschraube: [[58, -24, 8], .44, .92], riegel: [[58, -12, -4], .44, .92], kontakt: [[58, 6, -22], .44, .92], fassung: [[58, 24, -40], .44, .92],
@@ -280,7 +280,7 @@ window.cassettoModell = (host, data, screens, openPart) => {
   const labels = $('.m3d-labels'), lines = labels.querySelector('svg');
   // Nummern am Rand, eine je Teil, mit Linie zum Teil. Im Vollbild stehen die Namen dabei.
   const nameOf = o => o.userData.tag || o.userData.number;
-  const TAGS = !AKKU ? ['05', '02', '01', '03', 'ton', '06'] : ['D01', 'D02', 'D11', '02', 'D03', '01', '03', '15', '28', '29', 'D04', 'D09', 'D10', 'D12', '09', '08', '23', '24', '30', 'D05', 'D06', '06', '27', 'D07', 'D08'];
+  const TAGS = !AKKU ? ['05', '02', '01', '03', 'ton', '06'] : ['D01', 'D02', 'D11', '02', 'D03', '01', '03', '15', '28', '29', 'D04', 'ton', 'D09', 'D10', 'D12', '09', '08', '23', '24', '30', 'D05', 'D06', '06', '27', 'D07', 'D08'];
   const tags = TAGS.map(number => {
     const o = items.find(i => nameOf(i) === number && i.userData.kind !== 'leitung'), a = document.createElement('a');
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -387,7 +387,6 @@ window.cassettoModell = (host, data, screens, openPart) => {
       o.visible = visible(u.kind, now.k);
       o.position.copy(moved(u.kind, now.k, u.rest.clone()));
     }
-    if (cloth) cloth.visible = now.k < .35;
     const dir = vec(Math.cos(now.pitch) * Math.sin(now.yaw), -Math.cos(now.pitch) * Math.cos(now.yaw), Math.sin(now.pitch));
     camera.position.copy(now.center).addScaledVector(dir, now.dist / zoom);
     camera.lookAt(now.center);

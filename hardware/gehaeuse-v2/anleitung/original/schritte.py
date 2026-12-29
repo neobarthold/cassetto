@@ -99,19 +99,6 @@ PLATZ = altbild(
      '<path d="M530 326L560 388" fill="none"/><circle cx="560" cy="388" r="19" fill="#111" /><text x="560" y="394"'),
 )
 
-_adern = lambda x: line(f"M{x} 172V240M{x + 34} 172V240", 4)
-MONO = (
-    box(70, 60, 200, 112, 8) + t(170, 124, "Audio-HAT", 22)
-    + t(120, 206, "LP", 18, "end") + t(196, 206, "LN", 18, "start") + _adern(136)
-    + '<g transform="translate(62 240) scale(1.25)"><rect width="174" height="73" rx="9" fill="white"/><circle cx="49" cy="36" r="28" fill="white"/>'
-    '<circle cx="49" cy="36" r="12" fill="url(#hatch)"/><circle cx="125" cy="36" r="28" fill="white"/><circle cx="125" cy="36" r="20" fill="white"/></g>'
-    + t(470, 88, "links", 24) + t(470, 200, "rechts", 24)
-    + line("M400 80H290", 3.8, True) + line("M400 192Q340 192 290 130", 3.8, True)
-    + t(470, 300, "Beide Kanäle", 22) + t(470, 328, "aus einer Box", 22)
-)
-MONO_BEFEHL = _befehl(
-    "sudo speaker-test -D plughw:wm8960soundcard -c 2 -t wav -l 1"
-)
 _licht = gemeinsam.LICHTAPP
 assert _licht.count("G=150") == 1
 LICHTAPP = _licht.replace("G=150", "G=50")
@@ -298,15 +285,7 @@ SEITEN = [
                 ("Lagesensor, Klimasensor und Uhr nutzt die App noch nicht.", "Ist die App beim Ausschalten nicht erreichbar, per SSH <code>sudo poweroff</code> eingeben und 30 s warten.")],
         dazu=["Ausschalten üben: am Handy „Gerät“ öffnen und ganz unten zweimal auf „Herunterfahren“ tippen. Warten, bis „Jetzt darf der Strom weg“ erscheint, dann hinten ausstecken. Zum Weitermachen wieder einstecken."],
     ),
-    neu(
-        "tonprobe", S, "Ton prüfen", "Pflicht", MONO, werkzeug=("Terminal", "Prüfen"), teile=("03",),
-        punkte=[
-            "Am Cassetto die Wiedergabe anhalten. Am Mac mit <code>ssh cassetto@cassetto.local</code> anmelden.",
-            "Den Block einfügen. Eine Stimme sagt „Front Left“, dann „Front Right“. Du musst beides hören.",
-        ],
-        hinweis="Die Box hängt nur an einem Kanal. Damit nichts fehlt, legt Cassetto ab Version 1.0.1 beide Kanäle von selbst zusammen. Fehlt eine der beiden Ansagen, in der Eltern-App unter „Gerät“ aktualisieren. Kommt „Device or resource busy“, zehn Sekunden warten und noch einmal versuchen.",
-        befehl=MONO_BEFEHL,
-    ),
+    gemeinsam.tonprobe(S),
     # ---------------------------------------------------------------- Prüfen
     alt(
         "leistung", P, titel="Stromverbrauch messen", bild=MESSGERAET, teile=("06", "07"), tausch=[LAST], werkzeug=("Prüfen", "Terminal"),
