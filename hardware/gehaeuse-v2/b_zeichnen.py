@@ -304,7 +304,7 @@ HINTEN = dict(eye=(-0.5, 0.95, -1.2), up=(0, 0, -1))  # kopfüber, Blick auf das
 SOCKET = (0, 1, -1)  # Achse des Magnetanschlusses nach außen
 NORMAL = (0, 0.2588, -0.9659)  # Displaynormale ins Gehäuse
 INNEN = ("schale", "glas", "rahmen", "pi", "ups", "zelle", "schlitten", "sensor", "schutz",
-         "tonlinks", "tonrechts", "sockel", "riegel", "kontakt", "fassung")
+         "ton", "sockel", "riegel", "kontakt", "fassung")
 
 
 BUCHSE = ("fassung", "kontakt", "riegel")  # sitzt ab der Seite „Magnetbuchse einsetzen“ in der Schale
@@ -375,7 +375,7 @@ def einsaetze(d):
 def ueberblick(d):
     # Gerät in Rückenlage, die Teile kommen nach rechts aus der Öffnung.
     s = Scene((-0.95, -0.5, -0.62), (0, -1, 0), (14, 20, 626, 366))
-    s.add(d.get("schale", "pads", "tonlinks", "tonrechts", *HINTERN))
+    s.add(d.get("schale", "pads", "ton", *HINTERN))
     s.add(d.get("glas"), True, (0, 0, -96))
     s.add(d.get("03-displayrahmen"), True, (0, 0, -128))
     s.add(d.get("pi"), True, (0, 0, -168))
@@ -393,12 +393,12 @@ def fuehler(d):
     window = ((-90, -5, -5), (-22, 162, 90))
     s.add(d.crop(d.get("schale", "deckel", "sockel"), *window), True)
     s.add(d.crop(d.get("glas", "pi", "ups", "04-akkuschlitten", "03-displayrahmen",
-                       "tonlinks", "pads", "padboden", "scheibe", "led"), *window))
+                       "ton", "pads", "padboden", "scheibe", "led"), *window))
     s.add(d.crop(d.get("zelle"), *window), True)
     s.number((-22, 125.2, 58.7), "1", (0, 0), False)
     s.number((-22, 125.2, 37.3), "2", (0, 0), False)
     s.number((-22, 112.4, 45), "3", (-62, 22))
-    s.number((-22, 120, 85.7), "4", (0, -28))
+    s.number((-22, 120, d.m.h), "4", (0, -28))
     return s
 
 
@@ -446,29 +446,48 @@ def displayrahmen(d):
 
 
 def display(d):
-    # Drehpunkt ist die Vorderkante unter den Keilen, wie im gerechneten Montageweg.
+    # Lage aus dem gerechneten Montageweg: Die hintere Kante ist drin, die am Gitter noch draußen.
     s = Scene((-0.62, 0.9, -0.95), (0, 0, -1))
-    s.add(d.get("schale", *BUCHSE))
-    unit_ = d.get("glas", "glasrahmen", "03-displayrahmen")
-    from build123d import Axis
-
-    axis = Axis((0, 7, 58), (1, 0, 0))
-    s.add([p.rotate(axis, -27).translate((0, 26, -62)) for p in unit_], True)
-    s.arrow((0, 66, -112), (0, 42, -40))
-    return s
+    s.add(d.get("schale", *BUCHSE)).add(auf_weg("Display im Rahmen", d.get(*EINHEIT), 3), True)
+    return s.arrow((0, 20, -92), (0, 44, -52))
 
 
 def front(d):
-    return d.crop(d.get("schale"), (-80, -1, -1), (80, 24, 56))
+    return d.crop(d.get("schale"), (-80, -1, -1), (80, 24, 58))
+
+
+def stützen(d, t):
+    """Die vier Gewindestützen des Pi im Displaymodell, t zählt ab der Glasrückseite nach innen."""
+    return [d.m.behind(x, v, t) for x in (-37.8, 20.2) for v in (24.5, -24.5)]
+
+
+def boxkabel(d, *points):
+    """Kabel der Lautsprecherbox ab der ausgeklinkten Ecke, frei verlegt."""
+    p = d.m.p
+    start = (-p.box_w / 2, d.m.box_front + 12.7, d.m.box_low + p.box_h - 4.6)
+    return [d.b.swept([start, *points], 5, 2.4)[0]]
+
+
+BOX = ("Lautsprecherbox", "Membran")
+
+
+def moosgummi(d, schale):
+    """Je vier Streifen: am Gitter und unter den Leisten der Schale, die anderen im Halter."""
+    return [q for q in d.get("Moosgummi Box") if (q.bounding_box().max.Y < 9) == schale]
+
+
+def tonteil(d):
+    """Halter mit Box, so wie er ins Gehäuse kommt"""
+    return d.get(*BOX, "09-boxhalter") + moosgummi(d, False)
 
 
 def lautsprecher(d):
     s = Scene((-0.55, 1, -0.55), (0, 0, -1), (20, 24, 620, 392))
-    s.add(front(d))
-    for group, x in (("tonlinks", -46), ("tonrechts", 46)):
-        s.add(d.get(group, only=("Korb", "Magnet")), True, (0, 26, 0))
-        s.add(d.get(group, only=("09-tonring", "09-tonring R")), True, (0, 62, 0))
-        s.arrow((x, 98, 27), (x, 66, 27), 3)
+    s.add(front(d)).add(moosgummi(d, True), True)
+    s.add(d.get(*BOX), True, (0, 34, 0))
+    s.add(d.get("09-boxhalter") + moosgummi(d, False), True, (0, 72, 0))
+    for x, q in d.m.box_posts:
+        s.arrow((x, 78, q), (x, 18, q), 3)
     return s
 
 
@@ -486,7 +505,7 @@ def lichtsockel(d):
 
 def pi(d):
     s = Scene(**HINTEN)
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "ton", "sockel"))
     s.add(d.get("pi"), True, far(NORMAL, 92))
     for x in (-37.8, 20.2):
         p = (x, 78, 60)
@@ -496,7 +515,7 @@ def pi(d):
 
 def platinen(d):
     s = Scene(**HINTEN)
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "ton", "sockel"))
     s.add(d.get("IIS2DULPX"), True, (0, 0, -44))
     s.add(d.get("SHT45", "DS3231"), True)
     s.add(d.get("schutz"), True, (0, 0, -44))
@@ -518,7 +537,7 @@ def schlitten(d):
 
 def akku(d):
     s = Scene(**VORN)
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "ton", "sockel"))
     s.add(d.get("ups", "zelle", "04-akkuschlitten", skip=("C-Winkel", "A-Winkel")), True, (0, 0, -96))
     s.arrow((-72, 120, -60), (-72, 120, -6))
     return s
@@ -533,9 +552,9 @@ def kabelplan(d):
     s.number((30, 97, 9), "2", (-14, -34))
     s.number((-25.7, 92, 9), "3", (-40, 10))
     s.number((-56, 63, 9), "4", (50, -20))
-    s.number((-26, 26, 9), "5", (64, 34))
-    s.number((26, 26, 9), "5", (-70, 34))
+    s.number((-58, 30, 36), "5", (54, 20))
     s.number((50, 87, 47), "6", (52, 34))
+    s.number((-45.5, 30.5, 36), "7", (-46, 30))
     return s
 
 
@@ -705,11 +724,10 @@ def druck_3(d):
     s.add([slab((-125, -125, -3), (125, 125, 0))])
     for name, x, y, turn, text, dy in (
         ("02-deckel", -44, 50, 0, "Deckel D02", 0), ("03-displayrahmen", -48, -74, 0, "Displayrahmen D03", 0),
-        ("04-akkuschlitten", 80, 70, 90, "Akkuschlitten D04", 0), ("09-tonring", 60, -8, 0, "D09", 0),
-        ("09-tonring", 60, -58, 0, "D09", 0), ("05-fassung", 48, -102, 0, "D05", 0),
-        ("06-riegel", 86, -102, 0, "D06", 0), ("07-steckring", 106, 0, 90, "D07", 0),
-        ("08-griff", 106, -40, 90, "D08", 0),
-        ("11-schalter", 113, -113, 0, "D11", 0),
+        ("04-akkuschlitten", 86, 73, 90, "Akkuschlitten D04", 0), ("09-boxhalter", 42, -51, 90, "D09", 0),
+        ("05-fassung", 84, -104, 0, "D05", 0), ("06-riegel", 84, -62, 0, "D06", 0),
+        ("07-steckring", 74, -4, 90, "D07", 0), ("08-griff", 104, -4, 90, "D08", 0),
+        ("11-schalter", 113, -62, 0, "D11", 0),
     ):
         part = d.m.prints[name][0].rotate(Axis.Z, turn)
         b = part.bounding_box()
@@ -755,8 +773,7 @@ def einsaetze_1(d):
 def einsaetze_2(d):
     s = Scene((-0.1, 0.42, -1), (0, 1, 0), (120, 14, 520, 396))
     s.add(d.get("schale"))
-    q = d.m.speaker_z + 4
-    for x in (-69.5, -22.5, 22.5, 69.5):
+    for x, q in d.m.box_posts:
         s.ring((x, 10.5, q), 8)
     for x in (-70.75, -54.25, 54.5, 69.5):
         s.ring((x, 35, 13), 8)
@@ -764,10 +781,10 @@ def einsaetze_2(d):
         s.ring((x, y, 77), 8)
     for x, y in d.m.slide_screws:
         s.ring((x, y, 9.3), 8)
-    s.name((-69.5, 10.5, q), "4 am Gitter", (34, 34))
+    s.name((-60, 10.5, q), "2 am Gitter", (60, 40))
     s.name((-70.75, 35, 13), "4 an den Armen", (30, 0))
-    s.name((-67.5, 99.2, 77), "2 am Display", (34, 0))
-    s.name((67.5, 99.2, 77), "am Display", (-66, 16))
+    s.name((-67.5, 100.2, 79), "2 am Display", (34, 0))
+    s.name((67.5, 100.2, 79), "am Display", (-66, 16))
     return s.name((-64.9, 140.6, 9.3), "2 Schienen", (34, -10))
 
 
@@ -930,8 +947,8 @@ def kabelbild(d, bold, marks, left):
         s.add(d.get(*rest))
     s.add(d.get(*bold), True)
     all_ = {"1": ((62, 84, 9), (-62, 0)), "2": ((30, 97, 9), (-14, -34)), "3": ((-25.7, 92, 9), (-40, 10)),
-            "4": ((-56, 63, 9), (50, -20)), "5": ((-26, 26, 9), (64, 34)), "5b": ((26, 26, 9), (-70, 34)),
-            "6": ((50, 87, 47), (52, 34))}
+            "4": ((-56, 63, 9), (50, -20)), "5": ((-58, 30, 36), (54, 20)),
+            "6": ((50, 87, 47), (52, 34)), "7": ((-45.5, 30.5, 36), (-46, 30))}
     for k in marks:
         s.number(all_[k][0], k[0], all_[k][1])
     return s
@@ -951,7 +968,7 @@ def kabel_2(d):
 
 
 def kabel_3(d):
-    s = kabelbild(d, ("I2C", "Tonleitung tonlinks", "Tonleitung tonrechts", "LED-Kabel"), ("4", "5", "5b", "6"), 54)
+    s = kabelbild(d, ("I2C", "Tonleitung", "LED-Kabel", "Displaystrom"), "4567", 54)
     return s.name((-62, 44, 11), "Lagesensor", (54, 26), "08")
 
 
@@ -976,11 +993,18 @@ def innenkabel_4(d):
 
 def sensor_2(d):
     s = Scene((0.75, 0.5, -1), (0, 0, -1), (20, 14, 580, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "tonlinks", "tonrechts"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "ton"))
     s.add(d.get("SHT45", "DS3231", "IIS2DULPX"), True)
     s.name((-62, 45, 11), "Lagesensor", (50, -70), "08")
     s.name((-72, 78, 14), "SHT45", (-20, -80), "23")
     return s.name((-72, 118, 14), "DS3231", (-70, -40), "24")
+
+
+def j1(d):
+    """Stecker J1 auf der Rückseite des Displays mit seinem Stromkabel"""
+    plug = d.b.box((9, 7, 5), (0, 0, 0)).rotate(d.b.Axis.X, 15).translate(d.m.behind(-21.5, 21, 11.4))
+    way = [d.m.behind(-21.5, *q) for q in ((24, 11.4), (31, 11.4), (31, 44))]
+    return [plug, d.b.swept(way, 3, 3.2)[0]]
 
 
 def dsi_1(d):
@@ -993,9 +1017,9 @@ def dsi_1(d):
 def dsi_3(d):
     s = Scene((-0.55, -0.85, -0.95), (0, 0, -1), (24, 24, 616, 380))
     s.add(d.get("glas"))
-    s.add([d.m.tilt((16, 0.6, 46), 12, x=-44, s=40), d.m.tilt((5, 1.6, 42), 12, x=36, s=40)], True)
-    s.name(add((-44, 38, 66), far(NORMAL, 44)), "Displayband", (-50, -16))
-    return s.name(add((36, 38, 66), far(NORMAL, 40)), "Stromkabel an J1", (50, -10))
+    s.add([d.m.tilt((16, 0.6, 46), 12, x=-44, s=40), *j1(d)], True)
+    s.name(add((-44, 38, 66), far(NORMAL, 44)), "Displayband", (50, -16))
+    return s.name(d.m.behind(-21.5, 31, 38), "Stromkabel an J1", (-60, -10))
 
 
 def rahmen_1(d):
@@ -1020,97 +1044,173 @@ def rahmen_2(d):
 def rahmen_3(d):
     s = Scene((-0.55, -0.85, -0.95), (0, 0, -1), (24, 24, 616, 380))
     s.add(d.get("glas"), False).add(d.get("glasrahmen", "03-displayrahmen"), True)
-    s.add([d.m.tilt((16, 0.6, 46), 12, x=-44, s=40), d.m.tilt((5, 1.6, 42), 12, x=36, s=40)], True)
-    s.name(add((-44, 38, 66), far(NORMAL, 44)), "Displayband", (-50, -16))
-    return s.name(add((36, 38, 66), far(NORMAL, 40)), "Stromkabel J1", (50, -10))
+    s.add([d.m.tilt((16, 0.6, 46), 12, x=-44, s=40), *j1(d)], True)
+    s.name(add((-44, 38, 66), far(NORMAL, 44)), "Displayband", (50, -16))
+    return s.name(d.m.behind(-21.5, 31, 38), "Stromkabel J1", (-60, -10))
 
 
 def display_1(d):
     s = Scene(HINTEN["eye"], HINTEN["up"], (40, 30, 600, 380))
-    s.add(d.get("schale", *BUCHSE), True).add([slab((-104, -22, 86), (104, 172, 90))])
+    s.add(d.get("schale", *BUCHSE), True).add([slab((-104, -22, d.m.h), (104, 172, d.m.h + 4))])
     s.name((-20, 60, 74), "Fenster staubfrei", (-20, -190))
     return s.name((-104, 120, 86), "weiche Unterlage", (-20, 34))
 
 
-def einheit(d, angle, move):
+def auf_weg(name, parts, w):
+    """Teile an einer Stelle des Wegs aus b_montage.py. w zählt die Stützpunkte von außen, 7.5 liegt mittig dazwischen."""
     from build123d import Axis
 
-    axis = Axis((0, 7, 58), (1, 0, 0))
-    return [p.rotate(axis, angle).translate(move) for p in d.get("glas", "glasrahmen", "03-displayrahmen")]
+    way = json.loads((ROOT / "B-druck/punkte.json").read_text())["wege"][name]
+    pts, i = way["punkte"], min(int(w), len(way["punkte"]) - 2)
+    u, v, angle = [p + (q - p) * (w - i) for p, q in zip(pts[i], pts[i + 1])]
+    move = [way["raster"] * (u * p + v * q) for p, q in zip(way["laengs"], way["quer"])]
+    axis = Axis(tuple(way["drehpunkt"]), (1, 0, 0))
+    return [p.rotate(axis, angle).translate(tuple(move)) for p in parts]
+
+
+EINHEIT = ("glas", "glasrahmen", "03-displayrahmen")
+
+
+def display_schnitt(d, w):
+    """Schnitt am Keil, Öffnung oben, Front mit dem Gitter rechts."""
+    s = Scene((1, 0, 0), (0, 0, -1), (30, 60, 560, 372))
+    s.add(d.crop(d.get("schale"), (-90, -1, -1), (-62, 148, 90)))
+    unit = d.crop(d.get(*EINHEIT), (-90, -1, 20), (-62, 160, 90))
+    return s.add(auf_weg("Display im Rahmen", unit, w), True)
 
 
 def display_2(d):
-    # Schnitt am Keil, Öffnung oben, Front mit dem Gitter rechts.
-    from build123d import Axis
-
-    s = Scene((1, 0, 0), (0, 0, -1), (30, 60, 560, 372))
-    s.add(d.crop(d.get("schale"), (-90, -1, -1), (-62, 148, 90)))
-    axis = Axis((0, 7, 58), (1, 0, 0))
-    unit_ = d.crop(d.get("glas", "glasrahmen", "03-displayrahmen"), (-90, -1, 20), (-62, 160, 90))
-    s.add([p.rotate(axis, -20).translate((0, 11, -5)) for p in unit_], True)
-    s.arrow((-70, 110, 27), (-70, 66, 31))
-    s.ring((-70, 6.5, 52.5), 20)
-    s.name((-70, 6.5, 52.5), "Keil am Gitter", (-46, -84))
-    return s.name((-70, 60, 47), "Display im Rahmen", (-30, 84), "D03")
+    s = display_schnitt(d, 4)
+    s.arrow((-70, 52, -34), (-70, 80, -10), 3)
+    s.name((-70, 104, 33), "hintere Kante zuerst", (20, 76))
+    return s.name((-70, 66, 8), "Display im Rahmen", (-130, -84), "D03")
 
 
 def display_3(d):
-    s = Scene((-0.62, 0.9, -0.95), (0, 0, -1), (20, 14, 580, 396))
-    s.add(d.get("schale", *BUCHSE)).add(einheit(d, -9, (0, 1, -1)), True)
-    s.arrow((-30, 98, -36), (-30, 98, 32))
-    return s.name((-30, 98, -30), "hinten absenken", (-40, -40))
+    s = display_schnitt(d, 10)
+    s.arrow((-70, 76, 38), (-70, 48, 30), 3)
+    s.ring((-70, 7.5, 54.8), 20)
+    return s.name((-70, 7.5, 54.8), "Keil am Gitter", (-70, -150))
 
 
 def display_4(d):
     # Senkrecht von unten, nur so sind beide Schrauben frei zu sehen.
     s = Scene((0, 0, -1), (0, 1, 0), (110, 12, 530, 398))
-    s.add(d.get("schale", *BUCHSE)).add(einheit(d, 0, (0, 0, 0)))
+    s.add(d.get("schale", *BUCHSE)).add(d.get(*EINHEIT))
     s.add(d.get("Kopf M2,5 Rahmen"), True)
     for x, y in d.m.frame_screws:
         s.ring((x, y, 74), 11)
-    s.name((-67.5, 99.2, 74), "M2,5 × 8", (40, -30), "35")
-    return s.name((67.5, 99.2, 74), "M2,5 × 8", (-44, -30), "35")
+    s.name((-67.5, 100.2, 76), "M2,5 × 8", (40, -30), "35")
+    return s.name((67.5, 100.2, 76), "M2,5 × 8", (-44, -30), "35")
+
+
+BOXBLICK = dict(eye=(-0.4, -1, -0.62), up=(0, 0, -1))  # kopfüber, Blick auf die Membranen
 
 
 def ton_1(d):
-    s = Scene((-0.55, 1, -0.55), (0, 0, -1), (50, 50, 590, 352))
-    for group, x in (("tonlinks", -46), ("tonrechts", 46)):
-        s.add(d.get(group, only=("Korb", "Magnet")), True)
-        for k in (-3, 3):
-            s.add([d.b.swept([(x + k, 22, 20), (x + k, 40, 20), (x + k * 2, 44, 44)], 5, 1.6)[0]], True)
-    s.label((-46, 20, 50), "links", (0, 66), 20)
-    return s.label((46, 20, 50), "rechts", (0, 66), 20)
+    s = Scene(BOXBLICK["eye"], BOXBLICK["up"], (40, 60, 600, 350))
+    s.add(d.get("Lautsprecherbox", "Membran"), True)
+    s.add(boxkabel(d, (-66, 17.2, 45), (-66, 17.2, 4), (-82, 17.2, 4)), True)
+    return s.name((-82, 17.2, 4), "5 mm blank", (30, -60), "03")
 
 
 def ton_2(d):
-    s = Scene((-0.55, 1, -0.55), (0, 0, -1), (20, 24, 620, 392))
-    s.add(front(d))
-    for group, x in (("tonlinks", -46), ("tonrechts", 46)):
-        s.add(d.get(group, only=("Korb", "Magnet")), True, (0, 40, 0))
-        s.arrow((x + 18, 42, 27), (x + 18, 16, 27), 3)
-    return s.name((-62, 44, 40), "Membran zum Gitter", (60, 52), "03")
+    s = Scene((-0.55, -1, 0.75), (0, 0, 1), (30, 50, 610, 380))
+    s.add(d.get("09-boxhalter"))
+    for strip in moosgummi(d, False):  # erst die zwei hinten, dann die zwei seitlichen
+        way = (0, -34, 0)
+        s.add([strip], True, way)
+        c = tuple(strip.center())
+        s.arrow(add(c, (0, -30, 0)), add(c, (0, -4, 0)), 2.4)
+    s.name((58, 12, 33), "Boxhalter D09", (-20, -70), "D09")
+    return s.name((51, -22, 10), "4 × Moosgummi, 2 mm", (-90, 70), "37")
 
 
 def ton_3(d):
-    s = Scene((-0.55, 1, -0.55), (0, 0, -1), (20, 24, 620, 392))
+    s = Scene((-0.3, 1, -0.95), (0, 0, -1), (24, 24, 616, 392))
     s.add(front(d))
-    q = d.m.speaker_z + 4
-    for group, x in (("tonlinks", -46), ("tonrechts", 46)):
-        s.add(d.get(group, only=("Korb", "Magnet")))
-        s.add(d.get(group, only=("09-tonring", "09-tonring R")), True, (0, 34, 0))
-        for k in (-23.5, 23.5):
-            s.add(screw((x + k, 62, q), (0, -1, 0)), True)
-    s.name((-69.5, 62, q), "je 2 × M2,5 × 8", (30, 44), "35")
-    return s.name((46, 44, 5), "Tonring D09", (-30, -30), "D09")
+    for strip in moosgummi(d, True):  # zwei ans Gitter, zwei unter die Leisten
+        c = tuple(strip.center())
+        way = (0, 26, 0) if c[2] < 48 else (0, 0, -30)
+        s.add([strip], True, way)
+        s.arrow(add(c, tuple(0.85 * v for v in way)), add(c, tuple(0.15 * v for v in way)), 2.4)
+    s.name((-44, 30, 24), "zwischen Reihe 3 und 4", (30, 96), "37")
+    return s.name((22, 6, 21), "unter die Leisten", (-60, -84), "37")
 
 
 def ton_4(d):
+    s = Scene(BOXBLICK["eye"], BOXBLICK["up"], (30, 40, 610, 380))
+    s.add(d.get(*BOX), True, (0, -30, 0)).add(d.get("09-boxhalter") + moosgummi(d, False))
+    s.add(boxkabel(d, (-62, 17.2, 45), (-62, 17.2, 62)), True, (0, -30, 0))
+    s.name((50, 20, 4), "Boxhalter D09", (-10, -40), "D09")
+    return s.name((-62, -12.8, 60), "Kabel weg vom Boden", (-40, 26), "03")
+
+
+def ton_5(d):
+    # Stromkabel des Displays liegt flach auf dessen Rücken bis neben die ausgeklinkte Ecke der Box
+    s = Scene((-0.35, 0.75, -1), (0, 0, -1), (24, 24, 616, 392))
+    s.add(d.crop(d.get("schale", "rahmen", "glas"), (-80, -1, -1), (80, 74, 90)))
+    way = [(-21.5, 24, 10.6), (-21.5, 30, 10.6), (-45.5, 30, 10.6), (-45.5, 30, 44)]
+    s.add([d.b.swept([d.m.behind(*q) for q in way], 4, 3.2)[0]], True)
+    s.add([d.b.box((9, 7, 5), (0, 0, 0)).rotate(d.b.Axis.X, 15).translate(d.m.behind(-21.5, 21, 8.6))], True)
+    s.name(d.m.behind(-21.5, 21, 11), "Stromkabel vom Display", (90, 74), "02")
+    return s.name(d.m.behind(-45.5, 30, 42), "Ecke der Box", (-60, -34), "02")
+
+
+def box_schnitt(d, w, *innen):
+    """Schnitt durch eine Leiste der Schale, Öffnung oben, Front mit dem Gitter rechts."""
+    s = Scene((1, 0, 0), (0, 0, -1), (60, 40, 540, 380))
+    lo, hi = (-60, -1, -1), (-22, 148, 90)
+    s.add(d.crop(d.get("schale", *innen), lo, hi)).add(d.crop(moosgummi(d, True), lo, hi))
+    return s.add(auf_weg("Lautsprecherbox", d.crop(tonteil(d), lo, hi), w), True)
+
+
+def ton_6(d):
+    s = box_schnitt(d, 3.6, "glas", "rahmen")
+    s.arrow((-22, 42, -34), (-22, 42, 14), 3).arrow((-22, 42, 18), (-22, 30, 30), 3)
+    return s.name((-22, 16, -22), "Box im Halter", (-190, -10), "D09")
+
+
+def boxtausch_1(d):
+    s = Scene(VORN["eye"], VORN["up"], (20, 14, 580, 396))
+    s.add(d.get(*INNEN, "leitung")).add(d.get("deckel", "schalter"), True, (0, 0, -70))
+    s.arrow((-73, 20, -12), (-73, 20, -58), 3)
+    return s.name((-60, 143, -70), "Deckel D02", (-20, -24), "D02")
+
+
+def boxtausch_4(d):
+    s = Scene((-0.12, 1, -0.8), (0, 0, -1), (24, 24, 616, 392))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "ton", "sensor", "schutz", skip=("Steckadapter", "SHT45", "DS3231")))
+    for x, q in d.m.box_posts:
+        s.ring((x, 14.85, q), 17)
+    x, q = d.m.box_posts[1]
+    return s.name((x, 14.85, q), "frei von Kabeln", (-30, -96))
+
+
+def boxtausch_5(d):
     s = Scene((-0.55, 1, -0.55), (0, 0, -1), (30, 40, 610, 392))
-    s.add(front(d)).add(d.get("tonlinks", "tonrechts"), True)
-    q = d.m.speaker_z + 4
-    for x in (-69.5, -22.5, 22.5, 69.5):
-        s.add([cyl((x, 13.3, q), (0, 1, 0), 2.3, 1.6)], True)
-    return s
+    s.add(front(d)).add(moosgummi(d, True)).add(tonteil(d))
+    for x, q in d.m.box_posts:
+        s.add(screw((x, 44, q), (0, -1, 0)), True)
+        s.arrow((x, 17, q), (x, 34, q), 2.4)
+    x, q = d.m.box_posts[0]
+    return s.name((x, 45, q), "2 × M2,5 × 8", (20, 62), "35")
+
+
+def boxtausch_6(d):
+    s = box_schnitt(d, 3.6, "glas", "rahmen", "Pi 3B", "WM8960", "ups", "schlitten", "zelle")
+    s.arrow((-22, 30, 14), (-22, 40, 2), 3).arrow((-22, 42, -2), (-22, 42, -40), 3)
+    return s.name((-22, 16, -22), "Box im Halter", (-190, -10), "D09")
+
+
+def ton_7(d):
+    s = Scene((-0.55, 1, -0.55), (0, 0, -1), (30, 40, 610, 392))
+    s.add(front(d)).add(moosgummi(d, True)).add(tonteil(d), True)
+    for x, q in d.m.box_posts:
+        s.add(screw((x, 44, q), (0, -1, 0)), True)
+        s.arrow((x, 34, q), (x, 17, q), 2.4)
+    x, q = d.m.box_posts[0]
+    return s.name((x, 45, q), "2 × M2,5 × 8", (20, 62), "35")
 
 
 def lichteinbau_1(d):
@@ -1149,7 +1249,7 @@ PLATINE = ("Pi 3B", "USB und RJ45", "GPIO")
 
 def pi_1(d):
     s = Scene(HINTEN["eye"], HINTEN["up"], (20, 14, 580, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "ton", "sockel"))
     s.add(d.get(*PLATINE), True, far(NORMAL, 96))
     for x in (-37.8, 20.2):
         p = (x, 78, 62)
@@ -1159,16 +1259,15 @@ def pi_1(d):
 
 def pi_2(d):
     s = Scene(HINTEN["eye"], HINTEN["up"], (20, 14, 580, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "tonlinks", "tonrechts", "sockel")).add(d.get(*PLATINE), True)
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "ton", "sockel")).add(d.get(*PLATINE), True)
     down = tuple(-c for c in unit(NORMAL))
-    for x in (-37.8, 20.2):
-        for y, z in ((30.1, 51.95), (77.4, 64.65)):
-            seat = add((x, y, z), far(NORMAL, 4.3))
-            s.add(screw(add(seat, far(NORMAL, 76)), down, 6), True)
-            s.arrow(add(seat, far(NORMAL, 68)), add(seat, far(NORMAL, 2)), 2.2)
-            order = {(-1, 1): "1", (1, -1): "2", (1, 1): "3", (-1, -1): "4"}[(1 if x > 0 else -1, 1 if y > 50 else -1)]
-            s.label(add(seat, far(NORMAL, 76)), order, (-16, 4), 20)
-    return s.name(add((20.2, 30.1, 52), far(NORMAL, 80)), "4 × M2,5 über Kreuz", (-50, -20))
+    for seat in stützen(d, 16.5):
+        x, y, _ = seat
+        s.add(screw(add(seat, far(NORMAL, 76)), down, 6), True)
+        s.arrow(add(seat, far(NORMAL, 68)), add(seat, far(NORMAL, 2)), 2.2)
+        order = {(-1, 1): "1", (1, -1): "2", (1, 1): "3", (-1, -1): "4"}[(1 if x > 0 else -1, 1 if y > 50 else -1)]
+        s.label(add(seat, far(NORMAL, 76)), order, (-16, 4), 20)
+    return s.name(add(stützen(d, 16.5)[0], far(NORMAL, 76)), "4 × M2,5 über Kreuz", (-40, -64))
 
 
 def pi_3(d):
@@ -1181,7 +1280,7 @@ def pi_3(d):
 
 def im_geraet(d, *extra):
     s = Scene(HINTEN["eye"], HINTEN["up"], (20, 14, 580, 396))
-    return s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "tonlinks", "tonrechts", "sockel", *extra))
+    return s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "ton", "sockel", *extra))
 
 
 def hat_3(d):
@@ -1212,7 +1311,7 @@ def platinen_2(d):
 
 def platinen_3(d):
     s = Scene((0.75, 0.5, -1), (0, 0, -1), (20, 14, 580, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "tonlinks", "tonrechts", "sockel", "sensor", skip=("SHT45", "DS3231")))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "ton", "sockel", "sensor", skip=("SHT45", "DS3231")))
     s.add(d.get("SHT45", "DS3231"), True, (30, 0, -46))
     for y in (78, 118):
         s.arrow((-44, y, -22), (-70, y, 12), 2.8)
@@ -1248,7 +1347,7 @@ def schlitten_4(d):
 
 def akku_1(d):
     s = Scene(VORN["eye"], VORN["up"], (20, 14, 560, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "ton", "sockel"))
     s.add(d.get("ups", "zelle", "04-akkuschlitten", skip=("C-Winkel", "A-Winkel")), True, (0, 0, -96))
     s.arrow((-72, 120, -60), (-72, 120, -6))
     s.name((34, 141, -60), "Akkuschlitten D04", (46, -8), "D04")
@@ -1258,7 +1357,7 @@ def akku_1(d):
 
 def akku_2(d):
     s = Scene(VORN["eye"], VORN["up"], (20, 14, 560, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "ton", "sockel"))
     s.add(d.get("ups", "zelle", "04-akkuschlitten", skip=("C-Winkel", "A-Winkel")))
     for x, y in d.m.slide_screws:
         s.add(screw((x, y, -36), AB, 10), True).arrow((x, y, -24), (x, y, 1), 3)
@@ -1315,15 +1414,6 @@ def laden_1(d):
     s.add(whole(d)).add(d.get("stecker", "kabel"), True, far(AUS, 34))
     c = tuple(d.m.socket.origin)
     return s.arrow(add(c, far(AUS, 30)), add(c, far(AUS, 10)))
-
-
-def laden_3(d):
-    s = Scene((0.95, 0.8, -0.35), (0, 0, 1), (30, 14, 560, 396))
-    s.add(whole(d)).add(d.get("stecker", "kabel"), True, far(AUS, 34))
-    c = add(tuple(d.m.socket.origin), (0, 12, 12))
-    s.arrow(add(c, far(AUS, 34)), add(c, far(AUS, 12)), 3)
-    c = add(c, (0, -24, -24))
-    return s.arrow(add(c, far(AUS, 10)), add(c, far(AUS, 32)), 3)
 
 
 def rueck_3(d):
@@ -1405,14 +1495,16 @@ def schieber_5(d):
 
 
 def deckel_1(d):
-    s = Scene(VORN["eye"], VORN["up"], (20, 14, 580, 396))
-    s.add(d.get(*INNEN, "leitung"))
-    # Lücken an den harten Auflagen: vorn bei X ±26 bis 34, seitlich bei Y 46 bis 54
-    s.add([slab((a, 3.2, 2.4), (b, 5.4, 3.4)) for a, b in ((-60, -35), (-25, 25), (35, 60))], True)
-    s.add([slab((x, a, 2.4), (x + 2.2, b, 3.4)) for x, a, b in ((-76.5, 16, 45), (-76.5, 55, 128), (74.3, 16, 45), (74.3, 55, 78))], True)
-    s.name((-75.4, 80, 2.4), "Moosgummi", (-20, -90), "37")
-    s.name((-75.4, 50, 3), "harte Auflage frei", (60, 60))
-    return s.name((-71.6, 8.1, 3), "Dom bleibt frei", (-14, 84))
+    s = Scene((-0.35, -0.9, 1.05), (0, 0, 1), (20, 14, 580, 396))
+    s.add(d.get("deckel"))
+    # Moosgummi am Rand des Deckels. Lücken an den harten Auflagen der Schale: vorn bei X ±26 bis 34, seitlich bei
+    # Y 46 bis 54 und neben der Magnetnische. Vorn links bleibt die Kerbe frei.
+    s.add([slab((a, 3.3, 3), (b, 5.3, 4)) for a, b in ((-53, -35), (-25, 25), (35, 60))], True)
+    s.add([slab((x, a, 3), (x + 2, b, 4)) for x, a, b in ((-76.4, 16, 45), (-76.4, 55, 128), (74.4, 16, 45), (74.4, 55, 78))], True)
+    s.name((-75.4, 90, 4), "Moosgummi", (-20, -70), "37")
+    s.name((30, 4.3, 3), "hier frei", (20, 60))
+    s.name((-61, 4, 1), "Kerbe frei", (-6, 70))
+    return s.name((-75.4, 50, 3), "hier frei", (-30, 96))
 
 
 def deckel_2(d):
@@ -1495,7 +1587,7 @@ def temperatur_4(d):
 
 
 UEBERBLICK = (
-    (("schale", "pads", "tonlinks", "tonrechts", *HINTERN), (), 0, "A", (0, 6, -20), "Schale D01", "D01"),
+    (("schale", "pads", "ton", *HINTERN), (), 0, "A", (0, 6, -20), "Schale D01", "D01"),
     (("glas",), (), -96, "B", (0, 6, -80), "", ""),
     (("03-displayrahmen",), (), -128, "B", (0, 6, -80), "", ""),
     (("pi",), (), -168, "C", (0, 40, -140), "", ""),
@@ -1536,7 +1628,7 @@ def ueberblick_5(d):
 
 def sicherheit_2(d):
     s = Scene(VORN["eye"], VORN["up"], (20, 14, 560, 396))
-    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "tonlinks", "tonrechts", "sockel"))
+    s.add(d.get("schale", *BUCHSE, "glas", "rahmen", "pi", "sensor", "schutz", "ton", "sockel"))
     s.add(d.get("ups", "04-akkuschlitten", skip=("C-Winkel", "A-Winkel")), True, (0, 0, -84))
     s.add(d.get("zelle"), True, (0, 0, -84))
     s.arrow((-72, 120, -6), (-72, 120, -60))
@@ -1559,7 +1651,7 @@ TEILE = {
     "06-riegel": (-0.5, -1, 1),
     "07-steckring": (-0.5, -1, 1),
     "08-griff": (-0.6, -1, 0.8),
-    "09-tonring": (-0.5, -1, 1),
+    "09-boxhalter": (-0.5, -1, 1),
     "10-sockel": (-0.5, -1, 1.1),
     "11-schalter": (-0.6, -1, 0.75),
     "12-streuscheibe": (-0.5, -1, 1.1),

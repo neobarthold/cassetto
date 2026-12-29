@@ -113,17 +113,20 @@ window.cassettoFilm = (data, box) => {
   }
   const kind = (k, number, title) => model.body.children.filter(o => o.userData.kind === k && (!number || o.userData.number === number) && (!title || o.userData.title === title));
   const size = (m, ...want) => { const q = m.geometry.parameters; return q && ['width', 'height', 'depth'].every((k, i) => Math.abs(q[k] - want[i]) < .01); };
+  const boxseite = o => { const c = new T.Box3().setFromObject(o).getCenter(vec()), [, y, z] = data.ton; return c.z > z + 20 ? 4 : c.y < y - 10 ? 0 : c.y > y + 9 ? 1 : c.x < 0 ? 2 : 3; };
   const lever = m => size(m, 3, 6.6, 2.4), card = m => size(m, 15, 11, .8);
   for (const [name, objects, options, only] of AKKU ? [
     ['schale', kind('schale'), {cap: '#8f8f8a'}], ['deckel', kind('deckel'), {cap: '#a4a49e'}], ['schalter', kind('schalter')],
     ['rahmen', kind('rahmen')], ['auflage', kind('auflage'), {tone: 2, color: '#c9c9c5'}], ['display', kind('glas'), {tone: 1}], 
     ['pi', kind('pi'), {tone: 1}, m => !card(m)], ['karte', kind('pi'), {}, card], ['hat', kind('hat')], ['adapter', kind('adapter'), {tone: 1}],
-    ['ringlinks', kind('tonlinks', 'D09')], ['ringrechts', kind('tonrechts', 'D09')], ['tonlinks', kind('tonlinks', '', 'Lautsprecher Ø 40 mm'), {tone: 1}], ['tonrechts', kind('tonrechts', '', 'Lautsprecher Ø 40 mm'), {tone: 1}],
+    ['boxhalter', kind('boxhalter')], ['ton', kind('ton'), {tone: 3}], ['boxstreifen', kind('boxstreifen'), {tone: 2, color: '#c9c9c5'}],
+    // dieselben acht Streifen einzeln: 0 am Gitter und 4 unter den Leisten in der Schale, 1 hinten, 2 links, 3 rechts im Halter
+    ...['streifen0', 'streifen1', 'streifen2', 'streifen3', 'streifen4'].map((n, i) => [n, kind('boxstreifen').filter(o => boxseite(o) === i), {tone: 2, color: '#c9c9c5'}]),
     ['lage', kind('lage')], ['klima', kind('sensor', '23')], ['uhr', kind('sensor', '24'), {}, m => !(m.geometry.parameters && Math.abs(m.geometry.parameters.radiusTop - 6.25) < .01)], ['schutz', kind('schutz')],
     ['ups', kind('ups'), {tone: 1}, m => !lever(m)], ['hebel', kind('ups'), {}, lever], ['zelle', kind('zelle'), {tone: 3}], ['platte', kind('pmma'), {glass: true, color: '#cfe0e6'}],
     ['schlitten', kind('schlitten', 'D04')], ['sockel', kind('sockel'), {cap: '#a4a49e'}], ['scheibe', kind('scheibe'), {tone: 1}], ['led', kind('led'), {tone: 1}],
     ['padsboden', kind('padboden')], ['padshinten', kind('pads')], ['fassung', kind('fassung')], ['riegel', kind('riegel')], ['buchse', kind('kontakt'), {tone: 1}], ['griff', kind('griff')], ['griffschrauben', kind('griffschraube')],
-    ['usbc', kind('winkel', '31')], ['usba', kind('winkel', '32')], ['tuch', kind('tuch')],
+    ['usbc', kind('winkel', '31')], ['usba', kind('winkel', '32')],
     ['kabel', kind('leitung').filter(o => o.userData.number !== '02' && !/Ton|LED|H1/.test(o.userData.title))], ['h1', kind('leitung').filter(o => /H1/.test(o.userData.title))],
     ['tonkabel', kind('leitung').filter(o => /Ton/.test(o.userData.title)), {thin: true}], ['ledkabel', kind('leitung').filter(o => /LED/.test(o.userData.title)), {thin: true}],
   ] : [
@@ -162,7 +165,7 @@ window.cassettoFilm = (data, box) => {
   const pin = side => add(P.buchse, [side * 1.4, 0, 0], mul(EIN, 6.4));
   if (AKKU) {
   screwset('deckelschrauben', [0, 3, 1, 2].map(i => P.eckdome[i]).map(([x, y]) => [x, y, .2]), plus, 8, {r: 1.5, head: 2.9, flat: true});
-  screwset('rahmenschrauben', P.rahmen.map(([x, y]) => [x, y, 74.95]), plus, 8);
+  screwset('rahmenschrauben', P.rahmen.map(([x, y, z]) => [x, y, z - 2.65]), plus, 8);
   screwset('laschenschrauben', P.laschen.map(([x, y]) => [x, y, 6.2]), plus, 10);
   screwset('armlinks', P.arme.slice(0, 2).map(([x, y]) => [x, y, 11]), plus, 6);
   screwset('armrechts', P.arme.slice(2).map(([x, y]) => [x, y, 10.9]), plus, 6);
@@ -183,9 +186,9 @@ window.cassettoFilm = (data, box) => {
   }
   }
   // Unterlagen
-  shape('matte', plain(slab([-104, -22, 86], [104, 172, 90])), {color: '#dcdcd7'});
+  shape('matte', plain(slab([-104, -22, AKKU ? data.size[2] : 86], [104, 172, 90 + (AKKU ? 2 : 0)])), {color: '#dcdcd7'});
   const slope = (x, s, q) => [x, s * C15 + q * S15, data.front + s * S15 - q * C15];
-  shape('mattedisplay', [[new T.BoxGeometry(190, 132, 4).rotateX(15 * rad).translate(...slope(0, data.mid || 51.75, data.glass - 2.2 - .7)), 1]], {color: '#dcdcd7'});
+  shape('mattedisplay', [[new T.BoxGeometry(190, 132, 4).rotateX(15 * rad).translate(...slope(0, data.mid, data.glass - 2.2 - .7)), 1]], {color: '#dcdcd7'});
   // Displayband und Stromkabel, bevor der Pi sitzt. Lokale Lage wie im Displaymodell.
   const lcd = kind('glas').find(o => o.children.length).matrixWorld, on = (x, y, z) => vec(x, y, z).applyMatrix4(lcd).toArray();
   {
@@ -203,29 +206,31 @@ window.cassettoFilm = (data, box) => {
       g.computeVertexNormals();
       shape('band' + n, plain(g), {tone: 2, color: '#d5d5d0', thin: true});
     }
-    if (AKKU) shape('strom', plain(...[-1.6, 1.6].map(d => wire([on(-21.5 + d, 24, 8.4), on(-21.5 + d, 30, 9.6), on(-20 + d, 33.4, 16), on(-17 + d, 33.6, 30), on(-13 + d, 32, 43)], .95))), {tone: 2, color: '#d5d5d0', thin: true});
+    // Stromkabel des Displays: flach zur Seite und durch die ausgeklinkte Ecke der Box, vor dem Pi ist kein Platz
+    if (AKKU) shape('strom', plain(...[-1.6, 1.6].map(d => wire([on(-21.5 + d, 24, 8.4), on(-21.5 + d, 27.5 + d * .6, 8.4), on(-25 + d * .5, 29.6 + d * .6, 8.4), on(-41 + d * .2, 29.6 + d * .6, 8.6), on(-45 - d * .4, 30 + d * .6, 11), on(-45.5, 30 + d * .6, 17), on(-45.5, 27 + d * .6, 26), on(-46, 25 + d * .6, 44)], .8))), {tone: 2, color: '#d5d5d0', thin: true});
   }
   shape('knopfzelle', plain(rod([0, 0, 0], plus, 10, 3.2)), {color: '#d9d9d5'});
   shape('lappen', plain(new T.BoxGeometry(34, 26, 7).translate(0, 0, 0)), {tone: 1});
-  function rimmed(r, hole, h) {
-    const s = new T.Shape().absarc(0, 0, r, 0, Math.PI * 2);
-    s.holes.push(new T.Path().absarc(0, 0, hole, 0, Math.PI * 2, true));
-    return new T.ExtrudeGeometry(s, {depth: h, bevelEnabled: false, curveSegments: 40});
-  }
   if (AKKU) {
-  // Lautsprecher: zwei Adern je Kapsel und der weiche Rand
-  for (const [name, x] of [['links', -46], ['rechts', 46]]) {
-    const z = data.front - 31.5, pad = data.front - 14.1;
-    shape('tonadern' + name, plain(...[-2.6, 2.6].map(k => wire([[x + k, 10.8, pad], [x + k, 17, pad + .6], [x + k * 1.2, 27, pad - 3.4], [x + k * 1.6, 38, pad - 13], [x + k * 2, 43, pad - 26]], 1))), {tone: 2, color: '#d5d5d0', thin: true});
-    shape('rand' + name, [[rimmed(20, 17, .8).translate(0, 0, 0).rotateX(-Math.PI / 2).translate(x, 6.1, z), 1]], {tone: 2, color: '#c9c9c5'});
+  // Lautsprecherbox: Kabel auf dem Tisch mit weißem Stecker, gekürzt und abisoliert, später aus der Öffnung heraus
+  {
+    const [, oy, oz] = data.ton, ab = [-50, oy + 1.3, oz + 17.9], look = {tone: 2, color: '#d5d5d0', thin: true};
+    const adern = list => plain(...[-1.1, 1.1].map(d => wire(list.map(([x, y, z]) => [x, y, z + d]), .9)));
+    const tisch = [ab, [-58, oy, oz + 17], [-72, oy - 5, oz + 10], [-86, oy - 7, oz + 4]];
+    shape('boxganz', adern([...tisch, [-98, oy - 7, oz + 2], [-110, oy - 7, oz + 2]]), look);
+    shape('boxkurz', adern(tisch), look);
+    shape('boxblank', plain(...[-1.1, 1.1].map(d => wire([[-86, oy - 7, oz + 4 + d], [-91, oy - 7, oz + 3 + d * 1.6]], .5))), {...look, tone: 0});
+    shape('boxrest', adern([[-96, oy - 7, oz + 2], [-110, oy - 7, oz + 2]]), look);
+    shape('boxstecker', plain(slab([-118, oy - 9.5, oz - 3], [-109, oy - 4.5, oz + 7])), {color: '#ffffff'});
+    shape('boxfrei', adern([ab, [-51.5, 22, 46.5], [-48, 30, 43], [-48.5, 32, 33], [-48.5, 33.5, 20], [-48.5, 37, 6], [-47.5, 48, -8]]), look);
   }
   // Lichtsockel: Klebeband in der Rinne, Adern durch das Loch in der Rückwand, Klebepunkte
   shape('klebeband', plain(slab([-56.4, 148.2, 66.6], [56.4, 148.32, 79.6]), slab([56.5, 148.2, 50.8], [69.2, 148.32, 79.6]), slab([-69.2, 148.2, 50.8], [-56.5, 148.32, 79.6])), {color: '#ffffff'});
   { const [x, y, z] = P.lichtloch; shape('lichtadern', plain(...[[-.8, -.8], [.8, -.8], [-.8, .8], [.8, .8]].map(([a, b]) => wire([[x + a * 2.4, 148.7, z + 5], [x + a, 148.4, z + 1.4 + b], [x + a, 144, z + b], [x + a, y - 34, z + b]], .75))), {tone: 2, color: '#d5d5d0', thin: true}); }
   shape('kleber', plain(...[[-68, 48], [68, 48], [-68, 78.4], [68, 78.4]].map(([x, z]) => rod([x, 153.1, z], [0, 1, 0], 1.9, .5))), {tone: 2, color: '#bdbdb8'});
-  // Moosgummi mit Lücken an den harten Auflagen, siehe deckel_1 in b_zeichnen.py
-  shape('moos', plain(...[[-60, -35], [-25, 25], [35, 60]].map(([a, b]) => slab([a, 3.2, 2.4], [b, 5.4, 3.4])),
-    ...[[-76.5, 16, 45], [-76.5, 55, 128], [74.3, 16, 45], [74.3, 55, 78]].map(([x, a, b]) => slab([x, a, 2.4], [x + 2.2, b, 3.4]))), {color: '#a9a9a4'});
+  // Moosgummi am Rand des Deckels, mit Lücken an den harten Auflagen, siehe deckel_1 in b_zeichnen.py
+  shape('moos', plain(...[[-53, -35], [-25, 25], [35, 60]].map(([a, b]) => slab([a, 3.3, 3], [b, 5.3, 4])),
+    ...[[-76.4, 16, 45], [-76.4, 55, 128], [74.4, 16, 45], [74.4, 55, 78]].map(([x, a, b]) => slab([x, a, 3], [x + 2, b, 4]))), {color: '#a9a9a4'});
   }
   // Werkzeug: Spitze im Ursprung, Griff in Richtung +Z
   const o = [0, 0, 0], z = n => [0, 0, n];
@@ -233,8 +238,13 @@ window.cassettoFilm = (data, box) => {
   shape('kurz', plain(rod(o, plus, 1.5, 32), rod(z(30), plus, 5, 5, 8), rod(z(35), plus, 8, 34, 9)), {color: '#77776f'});
   shape('kolben', plain(rod(o, plus, .7, 9, 2.6), rod(z(9), plus, 2.6, 16), rod(z(25), plus, 4.8, 30, 5.4)), {color: '#77776f'});
   shape('bohrer', plain(rod(o, plus, 1.02, 26), rod(z(26), plus, 4.4, 8, 5.2), rod(z(34), plus, 5.2, 30)), {color: '#77776f'});
-  shape('gewinde', plain(rod(o, plus, 1.25, 12), rod(z(12), plus, 1.8, 22), rod(z(34), plus, 4.4, 8), rod([-20, 0, 38], [1, 0, 0], 1.7, 40)), {color: '#77776f'});
+  shape('gewinde', plain(rod(o, plus, 1.25, 12), rod(z(12), plus, 1.8, 22), rod(z(34), plus, 4.4, 8, 5), rod(z(42), plus, 5, 26)), {color: '#77776f'});
   shape('stift', plain(rod(o, plus, .35, 6, 1.7), rod(z(6), plus, 1.7, 42)), {color: '#77776f'});
+  // Seitenschneider, Griffe nach +Z
+  shape('zange', plain(...[-1, 1].flatMap(s => [
+    new T.BoxGeometry(3, 4, 16).translate(0, 0, 8).rotateY(s * .16).translate(s * 1.4, 0, 0),
+    new T.CylinderGeometry(3, 3.4, 60, 16).rotateX(Math.PI / 2).translate(0, 0, 30).rotateY(s * .2).translate(s * 1, 0, 16)]),
+    rod([0, -4, 15], [0, 1, 0], 4, 8)), {color: '#77776f'});
   // Ringe um Löcher und Stellen
   const rings = Array.from({length: 16}, (_, i) => shape('kreis' + i, plain(new T.TorusGeometry(1, .24, 10, 40)), {thin: true}));
 
@@ -275,7 +285,7 @@ window.cassettoFilm = (data, box) => {
     // Ecken zwischen den Stützpunkten runden, zum Ende hin genau
     let u = [0, 0, 0], sum = 0;
     for (let i = -8; i <= 8; i++) {
-      const g = Math.exp(-i * i / 16), p = at(w + i / 8 * .018 * Math.min(1, (1 - clamp(w)) * 12));
+      const g = Math.exp(-i * i / 16), p = at(w + i / 8 * q.rund * Math.min(1, (1 - clamp(w)) * 12));
       sum += g;
       u = u.map((x, k) => x + p[k] * g);
     }
@@ -311,17 +321,22 @@ window.cassettoFilm = (data, box) => {
       it.group.visible = true;
       dye(it, orange);
     },
-    // Schrauben nacheinander eindrehen, mit raus=true herausdrehen
-    schrauben(name, x, {ab = 0, bis = 1, weg = 45, tool = 'dreher', raus = false} = {}) {
+    // Schrauben nacheinander eindrehen, mit raus=true herausdrehen. wege: geprüfter Weg je Schraube, sie klebt am Werkzeug.
+    schrauben(name, x, {ab = 0, bis = 1, weg = 45, tool = 'dreher', raus = false, wege} = {}) {
       const all = screws[name], span = (bis - ab) / all.length;
       all.forEach((s, i) => {
         let f = part(x, ab + i * span, ab + (i + .96) * span);
         const busy = f > 0 && f < 1;
         if (raus) f = 1 - f;
-        const come = ease(f / .4), turn = clamp((f - .4) / .6), up = mul(s.axis, -(weg * (1 - come) + 8 * (1 - turn)));
-        s.p.group.visible = raus ? f > 0 : f > 0;
-        s.p.group.matrix.copy(shift(up).multiply(about(s.seat, s.axis, turn * 14)));
-        if (busy && tool) this.halte(tool, add(s.top, up), mul(s.axis, -1), -turn * 14);
+        const frei = wege ? .55 : .4, come = ease(f / frei), turn = clamp((f - frei) / (1 - frei));
+        const up = mul(s.axis, -(wege ? P.zurueck * (1 - turn) : weg * (1 - come) + 8 * (1 - turn)));
+        const lean = wege ? travel(wege[i], 1.3 * come - .3, 60) : M4();
+        s.p.group.visible = f > 0;
+        s.p.group.matrix.copy(lean).multiply(shift(up)).multiply(about(s.seat, s.axis, turn * 14));
+        if (busy && tool) {
+          this.halte(tool, add(s.top, up), mul(s.axis, -1), -turn * 14);
+          parts[tool].group.matrix.premultiply(lean);
+        }
       });
     },
     // Werkzeug von Loch zu Loch, fertige Löcher bekommen einen Ring
@@ -542,7 +557,7 @@ window.cassettoFilm = (data, box) => {
   const matrix = o => (...p) => vec(...p).applyMatrix4(o.matrixWorld).toArray();
   const filme = window.cassettoFilme(P, {add, mul, ease, part, AUS, EIN, QUER, INNEN, slope, pin, pi: matrix(kind('pi')[0]), hat: matrix(kind('hat')[0]), lcd: on, mitte: name => parts[name].center.toArray(), ecke: name => parts[name].bounds,
     griffloch: AKKU && [-12.7, 12.7].map(x => { const c = parts.griffschrauben.bounds; return [55.25 + x, (c.min.y + c.max.y) / 2, (c.min.z + c.max.z) / 2]; }),
-    glas: data.glass, tonstift: data.front - 14.1, luft: [[-18, 88.6, 43.4], [-18, 110, 43.4]],
+    glas: data.glass, luft: [[-18, 88.6, 43.4], [-18, 110, 43.4]],
     stufe: (name, n) => paths[name].len[n] / paths[name].all});
   return {
     canvas, parts, filme,

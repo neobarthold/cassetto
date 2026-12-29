@@ -156,7 +156,7 @@ window.cassettoTeile = (data, shine) => {
   const basis = (o, x, y, z) => new T.Matrix4().makeBasis(vec(...x), vec(...y), vec(...z)).setPosition(...o);
   const C = Math.cos(15 * rad), S = Math.sin(15 * rad);
   const AKKU = !!data.usv;                      // sonst das Originalgehäuse von Emiel Janson
-  const MID = data.mid || 51.75, F = data.front;             // Glasmitte auf der Schräge, Vorderkante
+  const MID = data.mid, F = data.front;             // Glasmitte auf der Schräge, Vorderkante
   const slope = (x, s, q) => vec(x, s * C + q * S, F + s * S - q * C); // q zählt ab der Schräge nach innen
   const inward = vec(0, S, -C);
 
@@ -165,7 +165,7 @@ window.cassettoTeile = (data, shine) => {
     'schale': ['05', 'Originalgehäuse'],
     '01-schale': ['D01', 'Schale'], '02-deckel': ['D02', 'Deckel'], '03-displayrahmen': ['D03', 'Displayrahmen'], '04-akkuschlitten': ['D04', 'Akkuschlitten'],
     '05-fassung': ['D05', 'Fassung'], '06-riegel': ['D06', 'Riegel'], '07-steckring': ['D07', 'Steckring'], '08-griff': ['D08', 'Griff'],
-    '09-tonring': ['D09', 'Tonring'], '09-tonring R': ['D09', 'Tonring'], '10-sockel': ['D10', 'Lichtsockel'], '12-streuscheibe': ['D12', 'Streuscheibe'], '11-schalter': ['D11', 'Schaltschieber'],
+    '09-boxhalter': ['D09', 'Boxhalter'], 'Moosgummi Box': ['37', 'Moosgummi'], '10-sockel': ['D10', 'Lichtsockel'], '12-streuscheibe': ['D12', 'Streuscheibe'], '11-schalter': ['D11', 'Schaltschieber'],
     'EDAC MPF': ['06', 'Magnetbuchse'], 'Kontakt 5V': ['06', 'Magnetbuchse'], 'Kontakt GND': ['06', 'Magnetbuchse'], 'EDAC MPM': ['27', 'Magnetstecker'],
     'Glas': ['02', 'Touch Display 2'], 'Streifen': ['09', 'LED-Streifen SK9822'],
     'C-Winkel': ['31', 'USB-C-Winkelstecker'], 'A-Winkel': ['32', 'USB-A-Winkelstecker'], 'Silikonauflage': ['37', 'Silikonauflage'],
@@ -173,7 +173,7 @@ window.cassettoTeile = (data, shine) => {
   };
   const FINISH = {glas: [.08, .1], kabel: [.7, 0], kabel2: [.7, 0], leitung: [.6, 0], padboden: [.85, 0], pads: [.85, 0]};
   // Diese Teile zeichnet die Datei unten genauer.
-  const REPLACED = new Set(['Pi 3B', 'USB und RJ45', 'GPIO', 'WM8960', 'Steckadapter', 'Touch Display 2', 'Pi-Gewindestuetze', 'Korb', 'Magnet', 'UPS HAT D', 'PMMA',
+  const REPLACED = new Set(['Pi 3B', 'USB und RJ45', 'GPIO', 'WM8960', 'Steckadapter', 'Touch Display 2', 'Pi-Gewindestuetze', 'Lautsprecherbox', 'Membran', 'UPS HAT D', 'PMMA',
     'M2.5 USV', 'M2.5 oben', '21700-1', '21700-2', 'Zellhalter', 'Pogo', 'USB-C IN', 'H1 OUT', 'OFF ON', 'Schalterhebel', 'BOOT', 'IIS2DULPX', 'SHT45', 'DS3231',
     'Sperrplatine', 'TPS25947 Reserve', 'SK9822']);
   const bytes = (str, Type) => new Type(Uint8Array.from(atob(str), ch => ch.charCodeAt(0)).buffer);
@@ -196,10 +196,12 @@ window.cassettoTeile = (data, shine) => {
     if (name === 'Kopf M2') kind = 'griffschraube';
     if (name === 'C-Winkel' || name === 'A-Winkel') kind = 'winkel';
     if (cad === 'glasrahmen') kind = 'auflage';
+    if (name === '09-boxhalter') kind = 'boxhalter';
+    if (name === 'Moosgummi Box') kind = 'boxstreifen';
     const [number, title] = PARTS[name] || (screw ? ['35', 'Schraube'] : name.startsWith('Pad') ? ['36', 'Gummifuß'] : cad === 'leitung' ? ['', name.split(' ')[0]] : cad === 'stecker' ? ['27', 'Magnetstecker'] : cad === 'kontakt' ? ['06', 'Magnetbuchse'] : ['', name]);
     mesh.userData = {kind, number, title};
     // Im CAD-Modell gibt es nur die Schraubenköpfe, Schäfte ergänzen.
-    const axis = {'Kopf M3 Deckel': vec(0, 0, 1), 'Kopf M2,5 Schlitten': vec(0, 0, 1), 'Kopf M2,5 Rahmen': vec(0, 0, 1), 'Kopf M2,5 D': vec(0, -1, 0), 'Kopf M2,5 Sockel': vec(0, -1, 0)}[name];
+    const axis = {'Kopf M3 Deckel': vec(0, 0, 1), 'Kopf M2,5 Schlitten': vec(0, 0, 1), 'Kopf M2,5 Rahmen': vec(0, 0, 1), 'Kopf M2,5 D': vec(0, -1, 0), 'Kopf M2,5 Sockel': vec(0, -1, 0), 'Kopf M2,5 Box': vec(0, -1, 0)}[name];
     if (axis) {
       geo.computeBoundingBox();
       const length = {'Kopf M2,5 Schlitten': 10, 'Kopf M2,5 Sockel': 12}[name] || 8, r = name === 'Kopf M3 Deckel' ? 1.5 : 1.25;
@@ -210,10 +212,6 @@ window.cassettoTeile = (data, shine) => {
       mesh.add(shaft);
     }
   }
-  // Akustikvlies hinter dem Gitter
-  const cloth = AKKU && add(body, new T.PlaneGeometry(136, 39).rotateX(Math.PI / 2), paint('2a2833', .95), 0, 3.04, F - 32.1);
-  if (AKKU) cloth.userData = {kind: 'tuch', number: '', title: 'Akustikvlies'};
-
   // ---------------------------------------------------------------- Display (Touch Display 2, Maßbild S. 4)
   const GLASS = data.glass + .7;                 // Rückseite der Scheibe unter der Schräge
   const lcd = part('glas', '02', 'Touch Display 2', basis(slope(0, MID, GLASS).toArray(), [1, 0, 0], [0, -C, -S], [0, S, -C]));
@@ -325,8 +323,8 @@ window.cassettoTeile = (data, shine) => {
     hat.add(h);
     board(h, 65, 30, 1.6, 3, '1b3f7d', [[3.5, 3.5, 1.35], [61.5, 3.5, 1.35], [3.5, 26.5, 1.35], [61.5, 26.5, 1.35]], (q, text) => {
       text('WM8960 Audio HAT', 41, 21.6, 1.9);
-      text('LP LN RN RP', 14.5, 8.6, 1.3);
-      text('LP LN RN RP', 32.2, 9.7, 1.3);
+      text('RP RN LN LP', 14.5, 8.6, 1.3);
+      text('RP RN LN LP', 32.2, 9.7, 1.3);
       text('EARPHONE', 49.4, 6, 1.3, 90);
       text('BUTTON', 16.5, 21.2, 1.3);
     });
@@ -361,12 +359,23 @@ window.cassettoTeile = (data, shine) => {
 
   if (!AKKU) return original();
 
+  // Letztes Stück des Boxkabels: von der Kante des Stapels am vorderen Rand des HAT entlang zu LP (außen) und LN
+  {
+    hat.updateMatrix();
+    const ader = part('leitung', '', 'Tonleitung zu den Klemmen'), an = (x, y, z) => vec(x, y, z).applyMatrix4(hat.matrix);
+    for (const [pole, d] of [[37.45, .7], [33.95, -.7]]) {
+      const weg = [vec(-50, 40, 37.5 + d), vec(-46.5, 39.6, 37.5 + d), an(4, 22.2 + d, 5), an(pole - 9, 21.6 + d, 4), an(pole, 23.4, 3), an(pole, 27.4, 3)];
+      add(ader, new T.TubeGeometry(new T.CatmullRomCurve3(weg, false, 'catmullrom', .4), 80, .7, 10), paint('2c2c33', .6));
+    }
+  }
+
   // ---------------------------------------------------------------- Adapter auf Lochraster (70 × 30 mm)
-  const adapter = part('adapter', '15', 'Adapter auf Lochraster', basis(slope(-44, MID + 2, PI0 + 27.9).toArray(), [1, 0, 0], [0, -C, -S], [0, S, -C]));
-  // Lokal: 70 mm entlang x, 30 mm Richtung Vorderkante, die Leiste sitzt über dem GPIO bei y = 26,5
+  const adapter = part('adapter', '15', 'Adapter auf Lochraster', basis(slope(-44, MID + 2, PI0 + 27.5).toArray(), [1, 0, 0], [0, -C, -S], [0, S, -C]));
+  // Lokal: 70 mm entlang x, 30 mm Richtung Vorderkante, die Leiste sitzt über dem GPIO bei y = 26,5. Raster 2,54 ab Pin 2
+  // bei (11,07 / 27,77). Dieselben Plätze zeichnet _lochraster() in schritte.py. Unter der Buchse bleiben 2,2 mm für die Klemmen.
   {
     const holes = [];
-    for (let i = 0; i < 24; i++) for (let j = 0; j < 10; j++) holes.push([5.8 + i * 2.54, 3.6 + j * 2.54]);
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 10; j++) holes.push([5.99 + i * 2.54, 4.91 + j * 2.54]);
     board(adapter, 70, 30, 1.6, 1, 'b98a4a', [[2.6, 2.6, 1.1], [67.4, 2.6, 1.1], [2.6, 27.4, 1.1], [67.4, 27.4, 1.1]], q => {
       q.fillStyle = '#b98a4a';
       q.fillRect(0, 0, 70, 30);
@@ -381,42 +390,52 @@ window.cassettoTeile = (data, shine) => {
         q.fill();
       }
     }, 1.6);
-    box(adapter, [51, 5.1, 8.5], BLACK, 35.2, 26.5, -10.1);
-    chip(adapter, 29, 12.5, 19, 6.4, 3.6, 'ns');
-    tube(adapter, 4, 10.6, paint('2b3b63', .5), 51, 9);
-    tube(adapter, 3.4, .1, paint('c4c8ce', .4, .6), 51, 9, 10.6);
-    box(adapter, [22, 6, 4.4], paint('2f3136', .7), 14, 19.8);
-    tube(adapter, 2.4, 19, paint('dfe7ea', .15, .1), 14, 19.8, 4.8, 'x');
-    for (const x of [5.6, 22.4]) tube(adapter, 2.7, 4, STEEL, x, 19.8, 4.8, 'x');
-    for (const [x, y, tone] of [[41, 4.6, 'd9c29a'], [41, 8, 'd9c29a'], [41, 11.4, '9ec5dc'], [41, 14.8, '9ec5dc']]) {
-      tube(adapter, 1.05, 6, paint(tone, .6), x, y, 1.2, 'x');
-      tube(adapter, .3, 11, STEEL, x, y, 1.2, 'x', .3, 8);
+    box(adapter, [50.8, 5.08, 8.5], BLACK, 35.2, 26.5, -10.1);
+    chip(adapter, 18.69, 16.34, 19, 6.4, 3.6);
+    // DIP-14: zwei Reihen mit je sieben Beinen im Raster 2,54
+    many(adapter, new T.BoxGeometry(.5, .3, 2.2), TIN, [12.53, 20.15].flatMap(y => [...Array(7)].map((_, i) => [11.07 + 2.54 * i, y, 1.1])));
+    // Elko 470 µF, 10 × 16 mm: liegt, stehend wäre er zu hoch
+    tube(adapter, 5, 16, paint('2b3b63', .5), 54.5, 16.34, 5, 'x');
+    tube(adapter, 4.3, 16.1, paint('c4c8ce', .4, .6), 54.5, 16.34, 5, 'x');
+    // Zwei Sicherungen mit Halter: 2 A träge für den ganzen Abzweig, 500 mA flink für das Licht
+    for (const x of [26.5, 54]) {
+      box(adapter, [22, 6, 4.4], paint('2f3136', .7), x, 5.6);
+      tube(adapter, 2.4, 19, paint('dfe7ea', .15, .1), x, 5.6, 4.8, 'x');
+      for (const u of [-8.4, 8.4]) tube(adapter, 2.7, 4, STEEL, x + u, 5.6, 4.8, 'x');
     }
-    box(adapter, [3.6, 2, 4], paint('d58a35', .6), 17, 12.5);
-    for (const x of [8.4, 11]) box(adapter, [2.5, 2.5, 2.5], BLACK, x, 6);
-    pins(adapter, 2, 1, 9.7, 6, 0, 8.4);
-    for (const [x, tone] of [[58.5, 'c23b32'], [61.5, '1f2024']]) {
+    for (const [x, y, tone] of [[36.47, 12.53, 'd9c29a'], [36.47, 15.07, 'd9c29a'], [36.47, 17.61, '9ec5dc'], [36.47, 20.15, '9ec5dc']]) {
+      tube(adapter, 1.05, 6, paint(tone, .6), x, y, 1.2, 'x');
+      tube(adapter, .3, 10.16, STEEL, x, y, 1.2, 'x', .3, 8);
+    }
+    box(adapter, [2, 3.6, 4], paint('d58a35', .6), 29.6, 16.34);
+    // Displaystrom: drei Plätze, der mittlere Stift fehlt
+    for (const x of [5.99, 8.53, 11.07]) box(adapter, [2.5, 2.5, 2.5], BLACK, x, 4.91);
+    pins(adapter, 2, 1, 8.53, 4.91, 0, 8.4, 5.08);
+    for (const [x, tone] of [[67.5, 'c23b32'], [69, '1f2024']]) {
       const wire = new T.CatmullRomCurve3([vec(x, 22, 0), vec(x, 21, 3.4), vec(x - 1, 15, 4.6), vec(x - 2, 7, 3), vec(x - 2, 3.4, 0)]);
       add(adapter, new T.TubeGeometry(wire, 20, .8, 10), paint(tone, .5));
     }
   }
 
-  // ---------------------------------------------------------------- Lautsprecher
-  for (const side of [-1, 1]) {
-    const g = part(side < 0 ? 'tonlinks' : 'tonrechts', '', 'Lautsprecher Ø 40 mm', basis([side * 46, 3, F - 31.5], [1, 0, 0], [0, 0, -1], [0, 1, 0]));
-    const lathe = (profile, m) => add(g, new T.LatheGeometry(profile.map(p => new T.Vector2(...p)), 48).rotateX(Math.PI / 2), m);
-    const both = {side: 2};
-    lathe([[19.9, 0], [20, .4], [20, 1.6], [18.4, 1.9], [17, 6.6], [14, 7]], paint('2b2c31', .5, .3, both));
-    lathe([[17.8, .5], [16.9, -.2], [15.8, .5]], paint('17181b', .85, 0, both));
-    lathe([[15.8, .5], [6.4, 4.6]], paint('3a3c42', .9, 0, both));
-    lathe([[6.4, 4.6], [5, 3.1], [2.6, 2.2], [0, 2]], paint('4a4d54', .5, 0, both));
-    lathe([[17.8, .5], [19.9, 0]], paint('2b2c31', .5, .3, both));
-    tube(g, 14, 2, paint('8f959c', .35, .8), 0, 0, 7);
-    tube(g, 13, 8, paint('4c4f56', .45, .5), 0, 0, 9);
-    tube(g, 14, 2.6, paint('8f959c', .35, .8), 0, 0, 17);
-    box(g, [9, 3, 1], paint('8a6d3e', .7), 0, -16.4, 6.4);
-    for (const x of [-2.6, 2.6]) box(g, [1.8, 4, .5], GOLD, x, -17.4, 7.4);
+  // ---------------------------------------------------------------- Lautsprecherbox aus dem HAT-Set
+  // 100 × 45 × 21 mm. Lokal: x quer, y nach oben, z nach hinten. Ebene z = 0 ist die Vorderseite der vier Ohren.
+  function lautsprecherbox(px, py, pz) {
+    const g = part('ton', '03', 'Lautsprecherbox aus dem HAT-Set', basis([0, py, pz], [-1, 0, 0], [0, 0, 1], [0, 1, 0]));
+    g.userData.tag = 'ton';                      // der HAT hat dieselbe Teilenummer
+    const BOX = paint('232428', .6), cross = new T.Shape(), a = 50, b = 22.5, n = 9;
+    [[-a + n, -b], [a - n, -b], [a - n, -b + n], [a, -b + n], [a, b - n], [a - n, b - n], [a - n, b], [-a + n, b], [-a + n, b - n], [-a, b - n], [-a, -b + n], [-a + n, -b + n]]
+      .forEach(([x, y], i) => i ? cross.lineTo(x, y) : cross.moveTo(x, y));
+    const body8 = (depth, z) => add(g, new T.ExtrudeGeometry(cross, {depth, bevelEnabled: false}), BOX, 0, 0, z);
+    body8(11.4, -11.4);
+    plate(g, 100, 45, 2.6, 4, BOX, 0, 0, 0, [-px, px].flatMap(x => [-18.5, 18.5].map(y => [x, y, 2])));
+    body8(7, 2.6);
+    for (const [x, tone] of [[-21, '3a3c42'], [21, '8b9097']]) {
+      tube(g, 17.6, .1, paint('101114', .9), x, 0, -11.5);
+      add(g, new T.TorusGeometry(14.4, 2, 12, 48).scale(1, 1, AKKU ? .4 : 1), paint('17181b', .85), x, 0, -11.4);
+      tube(g, 11.6, .5, paint(tone, .35, .3), x, 0, -11.9);
+    }
   }
+  if (AKKU) lautsprecherbox(...data.ton);
 
   // ---------------------------------------------------------------- Lichtsockel: 22 LEDs, jede einzeln ansteuerbar
   const LEDS = data.leds.length, ledSpot = data.leds.map(v => vec(...v));
@@ -456,7 +475,7 @@ window.cassettoTeile = (data, shine) => {
   {
     const b = place(tilt, 'IIS2DULPX');
     tilt.position.set(b.min.x, b.max.y, b.min.z);
-    board(tilt, 22, 22, 1.6, 1.4, '5b2f7d', [[2.75, 19.25, 1.6], [19.25, 19.25, 1.6]], (q, text) => { text('IIS2DULPX', 11, 15.4, 1.9); text('soldered', 11, 3, 1.7); }, 2.3);
+    board(tilt, 22, 22, 1.6, 2.5, '5b2f7d', [[3, 19, 1.6], [19, 19, 1.6]], (q, text) => { text('IIS2DULPX', 11, 15.4, 1.9); text('soldered', 11, 3, 1.7); }, 2.3);
     chip(tilt, 11, 10.6, 2.6, 2.6, .9);
     for (const x of [3, 19]) box(tilt, [4.4, 6, 2.9], WHITE, x, 9);
     passives(tilt, [[8, 7], [8, 9], [14, 7], [14, 9], [14, 12]]);
@@ -565,26 +584,13 @@ window.cassettoTeile = (data, shine) => {
     tube(studs, 1.2, .1, BLACK, x, y, 9);
   }
 
-  return {body, W, D, H, inward, cloth, glow, view, LEDS, ledSpot, eyes, halo};
+  return {body, W, D, H, inward, glow, view, LEDS, ledSpot, eyes, halo};
 
-  // ---------------------------------------------------------------- Originalgehäuse: Lautsprecherbox, Buchse und Kabel
+  // ---------------------------------------------------------------- Originalgehäuse: Buchse und Kabel
   function original() {
-    // Box aus dem HAT-Set, 100 × 45 × 21 mm, die vier Ohren (92 × 37 mm) liegen auf den Haltepunkten der Schale.
-    const [px, py, pz] = data.ton, box8 = part('ton', '03', 'Lautsprecherbox aus dem HAT-Set', basis([0, py, pz], [-1, 0, 0], [0, 0, 1], [0, 1, 0]));
-    box8.userData.tag = 'ton';                   // der HAT hat dieselbe Teilenummer
-    // Lokal: x quer, y nach oben, z nach hinten. Ebene z = 0 liegt auf den Haltepunkten.
-    const BOX = paint('232428', .6), cross = new T.Shape(), a = 50, b = 22.5, n = 9;
-    [[-a + n, -b], [a - n, -b], [a - n, -b + n], [a, -b + n], [a, b - n], [a - n, b - n], [a - n, b], [-a + n, b], [-a + n, b - n], [-a, b - n], [-a, -b + n], [-a + n, -b + n]]
-      .forEach(([x, y], i) => i ? cross.lineTo(x, y) : cross.moveTo(x, y));
-    const body8 = (depth, z) => add(box8, new T.ExtrudeGeometry(cross, {depth, bevelEnabled: false}), BOX, 0, 0, z);
-    body8(11.4, -11.4);
-    plate(box8, 100, 45, 2.6, 4, BOX, 0, 0, 0, [-px, px].flatMap(x => [-18.5, 18.5].map(y => [x, y, 2])));
-    body8(7, 2.6);
-    for (const [x, tone] of [[-21, '3a3c42'], [21, '8b9097']]) {
-      tube(box8, 17.6, .1, paint('101114', .9), x, 0, -11.5);
-      add(box8, new T.TorusGeometry(14.4, 2, 12, 48), paint('17181b', .85), x, 0, -11.4);
-      tube(box8, 11.6, .5, paint(tone, .35, .3), x, 0, -11.9);
-    }
+    // Die vier Ohren (92 × 37 mm) liegen auf den Haltepunkten der Schale.
+    const [px, py, pz] = data.ton;
+    lautsprecherbox(px, py, pz);
     // Einbaubuchse USB-C mit Bund außen
     const [bx, by, bz] = data.buchse, jack = part('kontakt', '06', 'USB-C-Buchse', basis([bx, by, bz], [-1, 0, 0], [0, 0, 1], [0, 1, 0]));
     tube(jack, 7, 2, BLACK, 0, 0, 0);
@@ -605,7 +611,7 @@ window.cassettoTeile = (data, shine) => {
         out.strom.push([wire([[bx + d, by - 22, bz], [bx + d, by - 28, bz - 2], [36, 78 + d, 6 + up * 4], k], 1), tone]);
         out.strom.push([wire([k, [4, 72 + d, 8 + up * 28], at(hat.matrix, 24, 62 + d, 18, weg), at(hat.matrix, pin, reihe, 20, weg), at(hat.matrix, pin, reihe, 11, weg)], .9), tone]);
         out.strom.push([wire([k, [-2, 76 + d, 10 + up * 28], at(lcd.matrix, -6 + d, 36, 34, weg), at(lcd.matrix, -18 + d, 32, 18, weg), at(lcd.matrix, -21.5 + d, 30, 9.6, weg), at(lcd.matrix, -21.5 + d, 25, 8.2, weg)], .9), tone]);
-        const pole = 32.2 + (side < 0 ? -1.5 : -.5) * 3.5;
+        const pole = 32.2 + (side < 0 ? 1.5 : .5) * 3.5;    // LP außen, LN daneben
         out.ton.push([wire([[-44 + d, py + 4, pz + 16], [-46 + d, py + 9, pz + 10 + up * 14], [-40 + d, py + 26, 8 + up * 18], at(hat.matrix, 26 + d, 14, 14, weg), at(hat.matrix, pole, 20, 7, weg), at(hat.matrix, pole, 27.4, 3, weg)], .8), tone]);
       }
       return out;
@@ -620,6 +626,6 @@ window.cassettoTeile = (data, shine) => {
     // Stecker am Display (J1) und dreipoliger Stecker auf den Stiften 2, 4 und 6
     const plug = part('leitung', '02', 'Stecker auf Stift 2, 4 und 6', hat.matrix);
     box(plug, [7.8, 2.6, 9.6], BLACK, (PIN.plus + PIN.minus) / 2, reihe, 1.8);
-    return {body, W, D, H, inward, cloth, glow, view, LEDS: 0, ledSpot: [], kabel, slope};
+    return {body, W, D, H, inward, glow, view, LEDS: 0, ledSpot: [], kabel, slope};
   }
 };

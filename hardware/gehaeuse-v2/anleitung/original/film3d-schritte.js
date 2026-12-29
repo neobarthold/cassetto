@@ -36,12 +36,6 @@ window.cassettoKoerper = ({T, vec, add, mul, shape, plain, rod, slab, wire, on, 
     shape('loet' + name, plain(rod([x, 0, 2], Y, 1.5, 12, 1.5)), {color: '#c9ccd0'});
     shape('schlauch' + name, plain(rod([x, -2, 2], Y, 2.3, 17)), {color: s > 0 ? '#e58a7a' : '#6b6b6e'});
   }
-  // Seitenschneider, Spitze im Ursprung, Griffe nach +Z
-  shape('zange', plain(...[-1, 1].flatMap(s => [
-    new T.BoxGeometry(3, 4, 16).translate(0, 0, 8).rotateY(s * .16).translate(s * 1.4, 0, 0),
-    new T.CylinderGeometry(3, 3.4, 60, 16).rotateX(Math.PI / 2).translate(0, 0, 30).rotateY(s * .2).translate(s * 1, 0, 16)]),
-    rod([0, -4, 15], Y, 4, 8)), {color: '#77776f'});
-
   shape('stift2', plain(rod([0, 0, 0], Z, .35, 6, 1.7), rod([0, 0, 6], Z, 1.7, 42)), {color: '#77776f'});   // zweite Messspitze
 
   // Kabel, das von außen durch die Bohrung gefädelt wird. weg: so weit steckt die Buchse noch draußen.
@@ -83,7 +77,7 @@ window.cassettoKoerper = ({T, vec, add, mul, shape, plain, rod, slab, wire, on, 
   shape('steckerj', plain(lokal(lcd, 6.4, 7, 3.2, -21.5, 28, 8.4)), {});
   shape('steckerg', plain(lokal(hat, 7.8, 2.6, 13.5, 10.91, 53.77, 8.6)), {});
   for (const [name, color, s] of ader) {
-    const pin = s > 0 ? 8.37 : 13.45, pol = 32.2 + (s > 0 ? -1.5 : -.5) * 3.5;
+    const pin = s > 0 ? 8.37 : 13.45, pol = 32.2 + (s > 0 ? 1.5 : .5) * 3.5;   // LP außen, LN daneben
     shape('jweg' + name, plain(wire([on(-21.5 + s * 1.3, 31, 8.4), on(-21.5 + s * 1.3, 42, 9), on(-18 + s * 1.3, 62, 4), on(-10 + s * 1.3, 96, 2)], .95)), {color, ...cut});
     shape('gweg' + name, plain(wire([auf(pin, 53.77, 15), auf(pin, 54.5, 22), auf(pin + 1, 66, 25), auf(pin + 5, 82, 10), auf(pin + 12, 112, -14)], .95)), {color, ...cut});
     shape('tweg' + name, plain(wire([auf(pol, 27.6, 3), auf(pol, 22, 4), auf(pol + 3, 10, 6), auf(pol + 18, -6, 0), auf(pol + 52, -20, -16)], .9)), {color, ...cut});
@@ -222,14 +216,14 @@ window.cassettoFilme = (P, g) => {
       marken: [{t: '2 · Rot', an: pinne(8.37, 8), zu: [-.17, .2], ab: .06}, {t: '4 · leer', an: pinne(10.91, 8), zu: [.02, .3], ab: .13, bis: .7}, {t: '6 · Schwarz', an: pinne(13.45, 8), zu: [.22, .24], ab: .2}, {t: 'äußere Reihe am Rand', an: pinne(40, 6), zu: [.02, -.3], ab: .3}]},
     {s: 9, da: 'mattedisplay ' + stapel + ' steckerj steckerg ' + paar('jweg', 'gweg'), blick: {von: [.05, .75, -1], oben: RAUF, mit: g.hat(33, 32, 6), r: 32},
       dazu(x, f) {
-        const lp = 32.2 - 5.25, w = f.mul(g.hat(0, -1, 0).map((v, i) => v - g.hat(0, 0, 0)[i]), 16 * (1 - ease(part(x, .04, .34))));
+        const lp = 32.2 + 5.25, w = f.mul(g.hat(0, -1, 0).map((v, i) => v - g.hat(0, 0, 0)[i]), 16 * (1 - ease(part(x, .04, .34))));
         f.setze(paar('tweg'), w); f.neu(paar('tweg'), false);
-        [0, 3.5].forEach((d, i) => { const q = part(x, .38 + i * .28, .64 + i * .28); if (q > 0 && q < 1) f.halte('dreher', add(g.hat(lp + d, 30.6, 8.6), mul(INNEN, 18 * (1 - Math.min(1, 3 * Math.sin(q * Math.PI))))), INNEN, -q * 14); });
+        [0, 3.5].forEach((d, i) => { const q = part(x, .38 + i * .28, .64 + i * .28); if (q > 0 && q < 1) f.halte('dreher', add(g.hat(lp - d, 30.6, 8.6), mul(INNEN, 18 * (1 - Math.min(1, 3 * Math.sin(q * Math.PI))))), INNEN, -q * 14); });
       },
-      marken: [{t: 'LP · Rot', an: g.hat(26.95, 27, 5), zu: [-.22, .1], ab: .3}, {t: 'LN · Schwarz', an: g.hat(30.45, 27, 5), zu: [-.12, .24], ab: .34}, {t: 'RN und RP leer', an: g.hat(37.4, 27, 5), zu: [.2, .22], ab: .5}]},
+      marken: [{t: 'LP · Rot', an: g.hat(37.45, 27, 5), zu: [.22, .1], ab: .3}, {t: 'LN · Schwarz', an: g.hat(33.95, 27, 5), zu: [.12, .24], ab: .34}, {t: 'RN und RP leer', an: g.hat(28.7, 27, 5), zu: [-.2, .22], ab: .5}]},
     {s: 7, da: 'mattedisplay ' + stapel + ' steckerj steckerg ' + paar('jweg', 'gweg', 'tweg'), blick: kopf({von: [-.3, -.5, -1.1], mit: g.hat(30, 42, 4), r: 62, schwenk: 30}),
-      dazu(x, f) { [[g.hat(10.9, 53.8, 16), 7], [g.lcd(-21.5, 28, 11), 6], [g.hat(28.7, 30.4, 9.4), 5]].forEach(([p, r], i) => { if (x > .1 + i * .2) f.kreis(p, INNEN, r); }); },
-      marken: [{t: 'Stift 2, 4, 6', an: g.hat(10.9, 53.8, 16), zu: [-.2, -.02], ab: .1}, {t: 'J1 am Display', an: g.lcd(-21.5, 28, 11), zu: [-.16, .22], ab: .3}, {t: 'LP und LN', an: g.hat(28.7, 30.4, 9.4), zu: [.12, -.26], ab: .5}]},
+      dazu(x, f) { [[g.hat(10.9, 53.8, 16), 7], [g.lcd(-21.5, 28, 11), 6], [g.hat(35.7, 30.4, 9.4), 5]].forEach(([p, r], i) => { if (x > .1 + i * .2) f.kreis(p, INNEN, r); }); },
+      marken: [{t: 'Stift 2, 4, 6', an: g.hat(10.9, 53.8, 16), zu: [-.2, -.02], ab: .1}, {t: 'J1 am Display', an: g.lcd(-21.5, 28, 11), zu: [-.16, .22], ab: .3}, {t: 'LP und LN', an: g.hat(35.7, 30.4, 9.4), zu: [.12, -.26], ab: .5}]},
   ],
   schliessen: [
     {s: 6, da: 'schale buchse ton', blick: {von: [-.7, -1, .55], oben: Z, mit: [0, 44, 66], r: 124}, dazu(x, f) { heben(12 - 2 * ease(part(x, .1, .8)), f); f.neu(satz); },

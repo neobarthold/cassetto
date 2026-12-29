@@ -378,7 +378,7 @@ def bundle():
     data = json.loads(body.rstrip().rstrip(";"))
     if AKKU:
         points = json.loads((here / "B-druck" / "punkte.json").read_text(encoding="utf-8"))
-        data = {k: data[k] for k in ("size", "front", "glass", "usv", "base", "leds")} | {"punkte": points, "meshes": [m for m in data["meshes"] if m[2] != "schnitt"]}
+        data = {k: data[k] for k in ("size", "front", "glass", "mid", "usv", "base", "ton", "leds")} | {"punkte": points, "meshes": [m for m in data["meshes"] if m[2] != "schnitt"]}
     shots = [
         {"id": k, "bild": "" if k == "aus" else "data:image/webp;base64," + base64.b64encode((here / "anleitung/bildschirme" / f"{k}.webp").read_bytes()).decode()}
         for k, _ in SCHIRME

@@ -62,6 +62,7 @@ PATTERN = "PETG · 0.4 mm nozzle · 0.20 mm layers · 5 walls · 6 top/bottom ·
 @dataclass(frozen=True)
 class Parameters:
     depth: float = 147
+    height: float = 88
     fit: float = 0.25  # Spiel je Seite
     pilot: float = 2.0  # Kernloch M2,5 vor dem Gewindeschnitt
     pad: float = 1.9
@@ -78,9 +79,17 @@ class Parameters:
     lever_play: float = 0.5  # Luft je Seite zwischen Gabel und Schalterhebel
     insert_d: float = 4.0  # Loch für M3-Einpressmutter, z. B. 5,7 mm lang
     vents: bool = False
-    driver_diameter: float = 40
-    driver_rim: float = 7
-    sensor_pitch: float = 16.5
+    # Lautsprecherbox aus dem Set des Audio-HAT, Händlermaße. Sie klemmt ohne Kleber im Halter.
+    box_w: float = 100
+    box_h: float = 45
+    box_t: float = 21
+    box_foam: float = 1.5  # 2 mm Moosgummi vorn, hinten und seitlich, verpresst
+    box_dip: float = 1  # Mulde vor den Membranen in der 3 mm dicken Front
+    box_cone: float = 1  # so weit dürfen die Membranen vorstehen
+    box_deep: float = 22.5  # größte Tiefe samt Membranen, damit die Box am Rand der Öffnung vorbeikommt
+    box_more: tuple = (1, 1.5, 1)  # so viel größer darf die Box in Breite, Höhe und Tiefe sein
+    box_less: tuple = (0.5, 1, 0.5)  # und so viel kleiner
+    sensor_pitch: float = 16.0  # Soldered 333363: Löcher Ø 3,2, je 3 mm vom Rand
     cable_d: float = 5
     cable_exit: float = 12.5
     glass: float = 0.7
@@ -125,9 +134,14 @@ def vol(sh):
 
 class PrintB(m.Model):
     def __init__(self, p):
+        # Dach und Display sitzen 1 mm weiter hinten und höher als bei Mello, das gibt der Box Luft.
+        self.back = 1.0
+        self.mid = m.GLASS_CENTRE + self.back / C
         super().__init__(m.VARIANTS["B"], round((p.depth - m.D0) * 10))
         self.p = p
-        self.speaker_z -= 0.6
+        self.up = p.height - self.h
+        self.h, self.cap = p.height, self.cap + self.back
+        self.front = self.h - self.cap * TAN
         # D steht kopf: USB-C, USB-A und Schalter liegen direkt an der Deckelöffnung.
         self.frame = Plane(
             (p.d_x, self.d - 35, p.d_top), x_dir=(-1, 0, 0), z_dir=(0, -1, 0)
@@ -142,11 +156,11 @@ class PrintB(m.Model):
         self.contacts = set()
         self.bezel = 1.6
         self.recess = self.bezel + p.glass + p.gasket
-        self.catch = 8.8  # Keilspitze, Abstand zur Gehäusefront
+        self.catch = 8.8 + self.back  # Keilspitze, Abstand zur Gehäusefront
         self.ring_end = 10.6  # Tiefe des Displayrahmens unter der Schräge
         # M3 in den vier Ecken des Deckels. Rechts hinten liegt die Magnetnische.
         self.lid_screws = [(-71.6, 8.1), (71.6, 8.1), (-71.6, self.d - 8.1), (71.6, 88)]
-        self.frame_screws = [(-67.5, 99.2), (67.5, 99.2)]
+        self.frame_screws = [(x, 99.2 + self.back) for x in (-67.5, 67.5)]
         self.slide_screws = [(-64.9, self.d - 6.4), (32.8, self.d - 6.4)]
         self.centre = self.dp(-49.56, 56.14, 1.17)
         # Schalterhebel der D laut Hersteller-STEP: 3 × 2,4 mm, 6,6 lang, 3 mm Weg.
@@ -166,6 +180,26 @@ class PrintB(m.Model):
         # M2,5 × 12 von außen in die beiden Schienen des Akkuschlittens
         self.base_screws = [(-66.1, 26), (-66.1, 41), (33.6, 26), (33.6, 58)]
         self.light_hole = (62.6, 48.9)
+        # Der Boxhalter endet 0,8 mm über dem Deckel. Sein Boden ist 1,2 mm dick, die Box liegt lose darauf.
+        self.box_floor = p.lid + 0.8
+        self.box_front = p.wall + p.box_foam
+        self.box_low = self.box_floor + 1.2
+        self.speaker_z = self.box_low + p.box_h / 2
+        self.box_stop = self.box_low + p.box_h + 0.5 + 2  # Leisten über der Box, 2 mm Moosgummi und 0,5 mm Luft
+        # Zwischen vier Gitterlöchern, der gerade Weg nach hinten führt über die Platinenarme hinweg.
+        self.box_posts = [(side * 60, self.speaker_z + 4) for side in (-1, 1)]
+        # Die Box ist fest eingeklemmt. Zu festen Nachbarn reicht deshalb weniger als 3 mm, gemessen am Größtmaß, nur das Displaykabel am Nennmaß.
+        self.close = {}
+        self.close_limits = {
+            "Box / Pi": 1.5,
+            "Box / LCD": 0.8,  # die Prüfhülle ragt 0,8 mm über das Displaygehäuse hinaus
+            "Box / 01-schale": 0.45,
+            "Box / 02-deckel": 1.5,
+            "Box / 03-displayrahmen": 0.8,
+            "Pi / 09-boxhalter": 2.5,
+            "09-boxhalter / 02-deckel": 0.7,
+            "Displaystrom / Lautsprecherbox": 1.0,
+        }
 
     def put(self, name, part, col, group, grams=0, guard=False):
         assert part.is_valid and vol(part) > 0, name
@@ -187,6 +221,14 @@ class PrintB(m.Model):
     def mate(self, a, *others):
         for b in others:
             self.contacts.add(frozenset((a, b)))
+
+    def tilt(self, size, normal, radius=0, x=0, s=None):
+        return super().tilt(size, normal, radius, x, self.mid if s is None else s)
+
+    def behind(self, x, v, t):
+        """Punkt hinter dem Display, v von seiner Mitte nach vorn, t ab Glasrückseite nach innen."""
+        q = Vector(x, self.mid - v, -self.bezel - self.p.glass - t).rotate(Axis.X, 15)
+        return (q.X, q.Y, q.Z + self.front)
 
     def lead(self, name, path, r, d, group, colour, *connected):
         shape, length = swept(path, r, d)
@@ -243,10 +285,18 @@ class PrintB(m.Model):
         solid.append(span((left - 3, left + 1), (strip, d - 14), (p.lid, p.lid + 3)))
 
         # Umlaufende Auflage, 45° angeschrägt. Hinten frei für den Akkuschlitten.
+        # Vor der Box ist sie schmaler, 0,5 mm neben der unteren Boxkante.
         a, b = p.lid + p.foam, 2.5
-        solid.append(
-            prism([(2, a), (3 + b, a), (3 + b, a + 0.8), (2, a + 1.8 + b)], 2 * i - 8)
-        )
+        near = self.box_front - p.box_more[2] / 2 + self.box_low - 0.5 * math.sqrt(2)
+        lip = near - a - 0.4
+        reach, end = (p.box_w + p.box_more[0]) / 2 + 1, i - 4
+        solid.append(prism([(2, a), (lip, a), (lip, a + 0.4), (2, near - 2)], 2 * reach))
+        for side in (-1, 1):
+            solid.append(
+                prism(
+                    [(2, a), (3 + b, a), (3 + b, a + 0.8), (2, a + 1.8 + b)], end - reach + 0.1
+                ).translate((side * (end + reach - 0.1) / 2, 0, 0))
+            )
         for side in (-1, 1):
             edge = [
                 (side * (i + 1), a),
@@ -255,7 +305,7 @@ class PrintB(m.Model):
                 (side * (i + 1), a + 1.8 + b),
             ]
             solid.append(prismy(edge, 6, d - 8 if side < 0 else strip + 1))
-            solid.append(span((side * 26, side * 34), (2.5, 3 + b), (p.lid, a + 0.5)))
+            solid.append(span((side * 26, side * 34), (2.5, lip), (p.lid, a + 0.4)))
             solid.append(
                 span((side * (i - b), side * (i + 1)), (46, 54), (p.lid, a + 0.5))
             )
@@ -276,8 +326,9 @@ class PrintB(m.Model):
         for x, width in ((0, 22), (-70, 8), (70, 8)):
             solid.append(prism(self.wedge(), width).translate((x, 0, 0)))
         for x, y in self.frame_screws:
-            solid.append(cyl(3.3, 6, (x, y, 80.6)))
-            drills.append(cyl(p.pilot / 2, 7, (x, y, 79.8)))
+            # Vorn abgeflacht: dort schwenkt beim Einbau die hintere Glaskante vorbei.
+            solid.append(cyl(3.3, 6, (x, y, 80.6 + self.up)).cut(span((x - 5, x + 5), (y - 5, y - 2.3), (70, 100))))
+            drills.append(cyl(p.pilot / 2, 7, (x, y, 79.8 + self.up)))
             drills.append(cyl(3.2, 5, (x, y, 5.4)))  # Platz für den Schraubendreher
 
         # Führungsschienen des Akkuschlittens an der Rückwand, unten verschraubt.
@@ -296,6 +347,8 @@ class PrintB(m.Model):
             solid.append(span((tip, side * (i + 1)), (p.arm_y - 3, p.arm_y + 3), (13, 18)))
             solid.append(self.gusset(tip, p.arm_y, 6, 18))
             drills += [cyl(p.pilot / 2, 7, (x, p.arm_y, 16)) for x in holes]
+        for x, q in self.box_posts:  # Platz für einen schmalen Handhalter mit Bohrer oder Gewindebohrer
+            drills.append(cyl(6, 8, (x, p.arm_y, q), "y"))
 
         # Ösen für Kabelbinder an den Seitenwänden
         for side, y, q in ((-1, 95, 40), (1, 101, 34), (1, 52, 30)):
@@ -307,15 +360,18 @@ class PrintB(m.Model):
                 rib.cut(span((side * (i - 2.9), side * (i - 1.2)), (y - 1.7, y + 1.7), (q - 1, q + 14)))
             )
 
-        # Lautsprecher, Dome mit 45°-Fuß zur Druckfläche hin.
-        for x in [s * 46 + dx for s in (-1, 1) for dx in (-23.5, 23.5)]:
-            solid.append(cyl(3.4, 8.5, (x, 6.25, z + 4), "y"))
+        # Boxhalter, zwei Dome neben der Box mit 45°-Fuß zur Druckfläche hin.
+        for x, q in self.box_posts:
+            solid.append(cyl(3.4, 8.5, (x, 6.25, q), "y"))
             solid.append(
-                prism(
-                    [(2, z + 4), (10.5, z + 4), (10.5, z + 5), (2, z + 13.5)], 4
-                ).translate((x, 0, 0))
+                prism([(2, q), (10.5, q), (10.5, q + 1), (2, q + 9.5)], 4).translate((x, 0, 0))
             )
-            drills.append(cyl(p.pilot / 2, 8.4, (x, 7, z + 4), "y"))
+            drills.append(cyl(p.pilot / 2, 8.4, (x, 7, q), "y"))
+
+        # Anschlag über der Box: zwei Leisten mit Moosgummi darunter, zur Druckfläche hin unter 45°
+        q = self.box_stop
+        for side in (-1, 1):
+            solid.append(prism([(2, q), (8, q), (8, q + 1.5), (2, q + 7.5)], 20).translate((side * 22, 0, 0)))
 
         # Lichtsockel: vier Schrauben von hinten in die Schienen, ein Loch für seine Leitung
         for x, q in self.base_screws:
@@ -341,6 +397,9 @@ class PrintB(m.Model):
         for x in range(-8, 9):
             for q in range(-2, 3):
                 drills.append(cyl(2, 5, (8 * x, 1, z + 8 * q), "y"))
+        # Mulde hinter dem Gitter, damit die Membranen frei schwingen
+        q, k = 18.5, p.wall - p.box_dip
+        drills.append(prism([(k, z - q + 1), (p.wall, z - q), (4, z - q), (4, z + q), (p.wall, z + q), (k, z + q - 1)], 79))
         part = part.cut(*drills, *(self.socket * q for q in self.mount_cuts()))
         self.printpart("01-schale", part, blue, "schale", 165)
         self.body = part
@@ -353,9 +412,10 @@ class PrintB(m.Model):
 
     def wedge(self, gap=0):
         g = gap * math.sqrt(2)
-        y, z = (13, 48 + g) if gap else (self.catch, 61 - self.catch)  # Fläche liegt auf y + z = 61
+        line = 61 + self.back + self.up  # Fläche liegt auf y + z = line
+        y, z = (13, line - 13 + g) if gap else (self.catch, line - self.catch)
         low = 40 if gap else z - 1.5
-        return [(2, 59 + g), (y, z), (y, low), (2, low)]
+        return [(2, line - 2 + g), (y, z), (y, low), (2, low)]
 
     def gusset(self, tip, y, width, z0):
         """45°-Auslauf von der freien Kante zur Seitenwand, druckt ohne Stütze."""
@@ -377,8 +437,10 @@ class PrintB(m.Model):
         strip = d - p.bevel - 5.2 * math.sqrt(2)
         lid = lid.cut(span((left - a, i + 2), (strip - a, d), (-1, 9)))
         # Versteifung und eine Leiste, die den hinteren Spalt abdeckt
-        ribs = [span((x - 0.9, x + 0.9), (27, 96), (2, 5.2)) for x in (-42, -14, 14, 42)]
-        ribs += [span((-42, 42), (y - 0.9, y + 0.9), (2, 5.2)) for y in (28, 59, 90)]
+        # Die Rippen beginnen hinter dem Boxhalter.
+        front = self.box_front + p.box_t + p.box_foam + 2 + 2
+        ribs = [span((x - 0.9, x + 0.9), (front, 96), (2, 5.2)) for x in (-42, -14, 14, 42)]
+        ribs += [span((-42, 42), (y - 0.9, y + 0.9), (2, 5.2)) for y in (front + 1, 59, 90)]
         ribs.append(span((-52, 22), (d - 5.2, d - 3.6), (2, 5)))
         lid = lid.fuse(*ribs)
         for x, y in self.lid_screws:
@@ -389,8 +451,8 @@ class PrintB(m.Model):
             head = Solid.make_cone(3.0, 1.5, 1.5, Plane((x, y, 0.15)))
             cross = [box(q, (x, y, 0.5)) for q in ((2.6, 0.6, 1), (0.6, 2.6, 1))]
             self.put("Kopf M3 Deckel", head.cut(*cross), "dfe5ea", "deckelschraube", 0.9)
-        # Kerbe zum Anheben, dahinter liegt die Auflage der Schale
-        lid = lid.cut(span((-8, 8), (0, 5.4), (-1, 9)))
+        # Kerbe zum Anheben neben der Box, dahinter liegt die Auflage der Schale
+        lid = lid.cut(span((-66.5, -55), (0, 5.4), (-1, 9)))
         if p.vents:
             for x0 in (-28, 0, 28):
                 for q in range(5):
@@ -482,16 +544,17 @@ class PrintB(m.Model):
         ring = self.tilt((143.2, 91.3, t1 - t0), t0, 4.8)
         # Ohren in Höhe der Rahmenunterseite, damit alles flach auf dem Bett liegt
         depth = self.tilt((160, 140, t1), 0)
+        seat = 77.45 + self.up
         for x, y in self.frame_screws:
-            ring = ring.fuse(span((x - 3.8, x + 3.8), (91, y + 3.6), (70, 77.45)) & depth)
+            ring = ring.fuse(span((x - 3.8, x + 3.8), (91 + self.back, y + 3.6), (seat - 7.45, seat)) & depth)
         # Vorne schmaler, damit der Steg zwischen Keil und Displaygehäuse durchpasst
-        ring = ring.cut(self.tilt((129.4, 79.2, 30), -5, 3, s=m.GLASS_CENTRE - 0.9))
+        ring = ring.cut(self.tilt((129.4, 79.2, 30), -5, 3, s=self.mid - 0.9))
         cut = [prism(self.wedge(0.25), 160)]
         for x, y in self.frame_screws:
-            cut.append(cyl(3.7, 12, (x, y, 77.45 + 6)))
-            cut.append(cyl(1.5, 20, (x, y, 76)))
-            cut.append(cyl(2.9, 6, (x, y, 74.95 - 3)))
-            self.put("Kopf M2,5 Rahmen", cyl(2.3, 1.7, (x, y, 74.1)), metal, "rahmen", 0.6)
+            cut.append(cyl(3.7, 12, (x, y, seat + 6)))
+            cut.append(cyl(1.5, 20, (x, y, seat)))
+            cut.append(cyl(2.9, 6, (x, y, seat - 2.5 - 3)))
+            self.put("Kopf M2,5 Rahmen", cyl(2.3, 1.7, (x, y, seat - 3.35)), metal, "rahmen", 0.6)
         self.printpart("03-displayrahmen", ring.cut(*cut), "e8c37a", "rahmen", -15)
 
     def slider(self):
@@ -755,8 +818,75 @@ class PrintB(m.Model):
         )
         self.printpart("00-probe", sample, blue, "probe", test=True)
 
+    def speaker(self):
+        """Lautsprecherbox quer hinter dem Gitter. Moosgummi klemmt sie in den Halter und gegen das Gitter.
+
+        Das Moosgummi klebt an den Druckteilen, die Box bleibt ohne Kleber."""
+        p, foam = self.p, self.p.box_foam
+        w, y0, z0 = p.box_w / 2, self.box_front, self.box_low
+        y1, z1 = y0 + p.box_t, z0 + p.box_h
+        zc = (z0 + z1) / 2
+        # Größte Box, die noch passt. Das Moosgummi vorn und hinten teilt sich die Mehrtiefe.
+        dx, dz, dy = p.box_more[0] / 2, p.box_more[1], p.box_more[2] / 2
+        self.guards["Box"] = span((-w - dx, w + dx), (y0 - dy, y1 + dy), (z0, z1 + dz))
+        for i in (0, 2):  # Moosgummi 2 mm: beim Kleinstmaß noch gedrückt, beim Größtmaß höchstens auf die Hälfte
+            assert foam + p.box_less[i] / 2 <= 1.75 and foam - p.box_more[i] / 2 >= 1, (i, foam)
+        # Auch vor weit vorstehenden Membranen der tiefsten Box bleibt 1 mm bis zum Grund der Mulde.
+        for deep in (p.box_t + p.box_more[2], p.box_deep - p.box_cone):
+            tip = p.wall + (p.box_t + 2 * foam - deep) / 2 - (p.box_deep - deep)
+            assert tip - (p.wall - p.box_dip) >= 1, (deep, tip)
+        assert self.box_stop - 1 >= z1 + dz  # die höchste Box drückt das obere Moosgummi höchstens auf die Hälfte
+        # Form nach Produktfotos: Ecken 9 mm ausgeklinkt, in Bauteilmitte vier Ohren.
+        n, ear = 9, y0 + 11.4
+        body = span((-w, w), (y0, y1), (z0 + n, z1 - n)).fuse(
+            span((n - w, w - n), (y0, y1), (z0, z1)), span((-w, w), (ear, ear + 2.6), (z0, z1))
+        )
+        for x in (-21, 21):
+            body = body.cut(cyl(17.6, 1.2, (x, y0, zc), "y"))
+        for x in (-46, 46):
+            for q in (-18.5, 18.5):
+                body = body.cut(cyl(2, 5, (x, ear + 1.3, zc + q), "y"))
+        self.put("Lautsprecherbox", body, night, "ton", 60)
+        for x in (-21, 21):
+            self.put("Membran", cyl(16, 0.4, (x, y0 + 0.4, zc), "y"), metal, "ton")
+        # Acht gleiche Streifen Moosgummi, 5 × 2 mm und 20 mm lang: zwei am Gitter zwischen den Löchern, zwei unter
+        # den Leisten der Schale, vier im Halter.
+        low, high = z0 + 9.5, z0 + 29.5
+        for side in (-1, 1):
+            grid, edge, mid = (side * 41.5, side * 46.5), (side * 42.5, side * 47.5), y0 + p.box_t / 2
+            for strip in (
+                span(grid, (p.wall, y0), (low, high)),
+                span(edge, (y1, y1 + foam), (low, high)),
+                span((side * w, side * (w + foam)), (mid - 2.5, mid + 2.5), (low, high)),
+                span((side * 12, side * 32), (p.wall, 8), (self.box_stop - 2, self.box_stop)),
+            ):
+                self.put("Moosgummi Box", strip, night, "ton")
+        # Boxhalter: Boden, Rückwand und Wangen, die Arme laufen unter 45° zu den Schrauben.
+        seat, rear = 10.5, y1 + foam
+        back = rear + 2
+        (_, q), inner, outer = self.box_posts[1], w + foam, w + foam + 3
+        top, tip, low = q + 3.6, self.box_posts[1][0] + 3.6, self.box_floor
+        tub = span((-outer, outer), (seat, back), (low, z0)).fuse(
+            span((-outer, outer), (rear, back), (low, top))
+        )
+        for side in (-1, 1):
+            arm = [(side * a, b) for a, b in ((inner, top), (tip, top), (tip, q), (inner, q - tip + inner))]
+            tub = tub.fuse(
+                span((side * inner, side * outer), (seat, back), (low, top)), prismy(arm, seat, seat + 2.8)
+            )
+            # Einführschräge, damit sich das Moosgummi an den Seiten nicht abschält
+            lead = Polygon((side * (inner - 1), seat - 1), (side * (inner + 1.2), seat - 1), (side * (inner + 1.2), seat), (side * (inner - 1), seat + 2.2), align=None)
+            tub = tub.cut(extrude(Plane.XY.offset(z0) * lead, amount=top, dir=(0, 0, 1)))
+        for x, q in self.box_posts:
+            tub = tub.cut(cyl(1.55, 9, (x, seat, q), "y"))
+            self.put("Kopf M2,5 Box", cyl(2.35, 1.55, (x, seat + 2.8 + 0.775, q), "y"), metal, "tonschraube", 0.7)
+        halves = [(tub & span((0, side * 200), (-200, 200), (-200, 200))).volume for side in (-1, 1)]
+        assert abs(halves[0] - halves[1]) < 0.01, ("Boxhalter nicht spiegelgleich", halves)
+        # Druckt auf dem Boden stehend, wie eingebaut.
+        self.printpart("09-boxhalter", tub, blue, "ton")
+
     def modules(self):
-        p, z = self.p, self.speaker_z
+        p = self.p
         # Der Displayträger hält das Glas mechanisch zwischen Blende und Dichtstreifen.
         g = self.bezel
         self.put("Glas", self.tilt((143.4, 91.46, p.glass), g, 5), "172139", "glas", 30)
@@ -779,7 +909,7 @@ class PrintB(m.Model):
 
                 def onpi(r, t, q, x=x, y=y):
                     return (
-                        cyl(r, t, (x, m.GLASS_CENTRE + y, -q))
+                        cyl(r, t, (x, self.mid + y, -q))
                         .rotate(Axis.X, 15)
                         .translate((0, 0, self.front))
                     )
@@ -800,7 +930,7 @@ class PrintB(m.Model):
         # Bestückte Seite zeigt vom Glas weg, USB nach rechts: GPIO liegt an der unteren Kante.
         self.put(
             "GPIO",
-            self.tilt((51, 6, 12), pi_start + 1.6, x=-8.8, s=m.GLASS_CENTRE - 24),
+            self.tilt((51, 6, 12), pi_start + 1.6, x=-8.8, s=self.mid - 24),
             night,
             "pi",
             3,
@@ -814,49 +944,21 @@ class PrintB(m.Model):
         )
         self.put(
             "Steckadapter",
-            self.tilt((70, 30, 17), pi_start + 15.6, 1, x=-9, s=m.GLASS_CENTRE - 10),
+            self.tilt((70, 30, 17), pi_start + 15.6, 1, x=-9, s=self.mid - 10),
             "446473",
             "pi",
             25,
         )
         self.stack = self.tilt((96, 56, 55.5 - pi_start), pi_start)
+        self.over_hat = lambda t: self.tilt((65, 56, t), pi_start + 15.6, 1.8, x=-8.8)
         self.guards.update(Pi=self.stack, LCD=self.panel)
         self.mate("Pi", "LCD")
-        # Lautsprecher, Rückhaltering mit umlaufender Zentrierlippe und zwei Schrauben
-        for x in (-46, 46):
-            group = "tonlinks" if x < 0 else "tonrechts"
-            radius = p.driver_diameter / 2
-
-            def cone(r, t, y, x=x):
-                return cyl(r, t, (x, y, z), "y")
-
-            self.put(
-                "Korb",
-                cone(radius, p.driver_rim, 3 + p.driver_rim / 2),
-                night,
-                group,
-                12,
-            )
-            self.put("Magnet", cone(14, 13, 9.5 + p.driver_rim), metal, group, 24)
-            self.guards[group] = cone(radius, 20, 13)
-            ring = cone(radius + 2.25, 2.8, 11.9).cut(cone(15.6, 4, 12))
-            lip = cone(radius + 2.25, 5, 8.5).cut(cone(radius + p.fit, 7, 8.5))
-            ring = ring.fuse(lip)
-            for dx in [-23.5, 23.5]:
-                lug = cyl(3.6, 2.8, (x + dx, 11.9, z + 4), "y")
-                ring = ring.fuse(lug).cut(cyl(1.55, 5, (x + dx, 12, z + 4), "y"))
-            ring = ring.cut(
-                *(cyl(3.65, 7, (x + dx, 7, z + 4), "y") for dx in [-23.5, 23.5])
-            )
-            if x < 0:
-                self.printpart("09-tonring", ring, blue, group, -90, quantity=2)
-            else:
-                self.put("09-tonring R", ring, blue, group, vol(ring) * 0.00127 * 0.85)
-        board = box((22, 22, 1.6), (-62.5, p.arm_y + 8.25, 12.15), 1.4)
+        self.speaker()
+        board = box((22, 22, 1.6), (-62.5, p.arm_y + 8, 12.15), 2.5)
         for dx in (-p.sensor_pitch / 2, p.sensor_pitch / 2):
-            board = board.cut(cyl(1.8, 4, (-62.5 + dx, p.arm_y, 12)))
+            board = board.cut(cyl(1.6, 4, (-62.5 + dx, p.arm_y, 12)))
         self.put("IIS2DULPX", board, "864487", "sensor", 4)
-        self.guards["Lage"] = box((22, 22, 7), (-62.5, p.arm_y + 8.25, 9.5))
+        self.guards["Lage"] = box((22, 22, 7), (-62.5, p.arm_y + 8, 9.5))
         # Beide Zusatzplatinen kleben mit 1 mm Isolierpad an der linken Wand.
         self.put(
             "SHT45",
@@ -992,21 +1094,38 @@ class PrintB(m.Model):
             "diameter": 4.8,
         }
         self.mate("H1-Kabel", "Pi", "A-Winkel")
-        # Leitungshüllen bis zum Eintritt in den Pi-Bauraum (innen inkl. DSI).
-        for sign, group in [(-1, "tonlinks"), (1, "tonrechts")]:
-            x = sign * 26
-            z = self.speaker_z
-            y = (m.GLASS_CENTRE - 28 - S * (z - self.front)) / C
-            self.lead(
-                "Tonleitung " + group,
-                [(sign * 32, 19.5, z), (x, 19.5, z), (x, y, z)],
-                4,
-                2.4,
-                "leitung",
-                night,
-                group,
-                "Pi",
-            )
+        # Kabel der Box: oben links aus der ausgeklinkten Ecke, neben dem Pi vorbei zum Audio-HAT.
+        # Es liegt höher als die Schrauben des Boxhalters, damit der Schraubendreher auch später hinkommt.
+        x, y, z = -self.p.box_w / 2, self.box_front + 12.7, self.box_low + self.p.box_h - 4.6
+        q = self.box_posts[0][1] + 6
+        self.lead(
+            "Tonleitung",
+            [(x, y, z), (x - 8, y, z), (x - 8, 40, q), (self.stack.bounding_box().min.X, 40, q)],
+            4,
+            2.4,
+            "leitung",
+            night,
+            "Box",
+            "Pi",
+        )
+        # Stromkabel des Displays, zwei Adern Ø 1,6. Zwischen Box und Pi bleiben nur 3 mm. Deshalb liegt es
+        # am Rücken des Displays bis x = -45,5 und geht dann durch die ausgeklinkte Ecke der Box am Pi vorbei.
+        self.lead(
+            "Displaystrom",
+            [self.behind(-45.5, 31, 10.5), self.behind(-45.5, 31, 16), self.behind(-45.5, 28, 20)],
+            3,
+            3.2,
+            "leitung",
+            night,
+            "Box",
+            "Pi",
+            "LCD",
+        )
+        part = {n: q for n, q, *_ in self.parts}
+        self.close["Displaystrom / Lautsprecherbox"] = round(
+            self.guards["Displaystrom"].distance_to(part["Lautsprecherbox"]), 5
+        )
+        self.close["09-boxhalter / 02-deckel"] = round(part["09-boxhalter"].distance_to(part["02-deckel"]), 5)
         # Vier Adern vom Lichtsockel durch die Rückwand, an der rechten Wand nach vorn zum Adapter
         x, q = self.light_hole
         base = Vector(x, 92, q)
@@ -1038,14 +1157,15 @@ class PrintB(m.Model):
         for (a, u), (b, v) in combinations(self.guards.items(), 2):
             if frozenset((a, b)) in self.contacts:
                 continue
-            independent[a + " / " + b] = round(u.distance_to(v), 5)
+            pair = next((k for k in (a + " / " + b, b + " / " + a) if k in self.close_limits), None)
+            table = self.close if pair else independent
+            table[pair or a + " / " + b] = round(u.distance_to(v), 5)
         mounts = {
             "02": {"Schaltschieber"},
             "01": {
                 "LED",
                 "LED-Kabel",
-                "tonlinks",
-                "tonrechts",
+                "Box",
                 "D",
                 "Lage",
                 "SHT45",
@@ -1059,7 +1179,7 @@ class PrintB(m.Model):
             "06": {"Fassung", "Ladeeingang"},
             "07": {"Fassung"},
             "08": {"Fassung"},
-            "09": {"tonlinks", "tonrechts"},
+            "09": {"Box"},
             "10": {"LED", "LED-Kabel"},
             "12": {"LED", "LED-Kabel"},
             "11": {"D", "Schaltschieber"},
@@ -1071,6 +1191,8 @@ class PrintB(m.Model):
                     continue
                 dist = round(obj.distance_to(p), 5)
                 table = mating if name in mounts.get(n[:2], set()) else independent
+                if name + " / " + n in self.close_limits:
+                    table = self.close
                 table[name + " / " + n] = dist
         for pose, line in self.external.items():
             for i, (name, obj, _, group) in enumerate(self.parts):
@@ -1082,6 +1204,9 @@ class PrintB(m.Model):
         gaps = dict(sorted(independent.items(), key=lambda item: item[1]))
         print("Kleinste Abstände:", list(gaps.items())[:12], flush=True)
         assert min(gaps.values()) >= 3, {k: v for k, v in gaps.items() if v < 3}
+        print("Box, Abstand und Grenze:", {k: (v, self.close_limits[k]) for k, v in self.close.items()}, flush=True)
+        assert self.close.keys() == self.close_limits.keys()
+        assert all(v >= self.close_limits[k] for k, v in self.close.items()), self.close
         mass = sum(g for _, g, _ in self.mass)
         cg = sum((pt * g for _, g, pt in self.mass), Vector()) / mass
         stability = {}
@@ -1141,6 +1266,7 @@ class PrintB(m.Model):
                 (n, round(g, 2), [round(a, 2) for a in c]) for n, g, c in self.mass
             ],
             "independent": gaps,
+            "close": {k: {"mm": v, "min": self.close_limits[k]} for k, v in self.close.items()},
             "mounts": mating,
             "interfaces": [
                 sorted(c) for c in sorted(self.contacts, key=lambda c: sorted(c))
@@ -1214,9 +1340,11 @@ class PrintB(m.Model):
         output.update(
             section=[origin, [1, 0, 0]],
             front=self.front,
+            mid=round(self.mid, 3),
             glass=self.bezel,
             socket=list(self.socket.origin),
             base=self.p.base,
+            ton=[46, round(self.box_front + 11.4, 2), round(self.box_low + self.p.box_h / 2, 2)],
             leds=[[round(v, 2) for v in at] for at in self.leds],
             usv=list(self.frame.origin),
             meshes=meshes,

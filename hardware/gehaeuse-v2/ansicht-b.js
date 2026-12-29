@@ -96,7 +96,7 @@
         const xyz=geo.attributes.position, colors=[];
         for(let i=0;i<xyz.count;i++) {
           const x=Math.abs(xyz.getX(i)), y=xyz.getY(i), z=xyz.getZ(i);
-          const grille=x<=66.1 && Math.abs(z-data.front+32.1)<18.1 && y<3.7;
+          const grille=x<=66.1 && Math.abs(z-data.ton[2])<18.1 && y<3.7;
           const inner=grille?y:0;
           const f=inner>.3 ? .11 : 1;
           colors.push(f,f,f);
@@ -109,11 +109,8 @@
       mesh.userData={kind,name};body.add(mesh);
     }
     const display=new T.Mesh(new T.PlaneGeometry(110.4,62.1),new T.MeshBasicMaterial({map:sky[0]}));
-    display.position.set(0,51.75*Math.cos(15*rad)+(data.glass-.05)*Math.sin(15*rad),data.front+51.75*Math.sin(15*rad)-(data.glass-.05)*Math.cos(15*rad));
+    display.position.set(0,data.mid*Math.cos(15*rad)+(data.glass-.05)*Math.sin(15*rad),data.front+data.mid*Math.sin(15*rad)-(data.glass-.05)*Math.cos(15*rad));
     display.rotation.x=15*rad;display.userData.kind='glas';body.add(display);
-    // Dunkles Akustikvlies und die Spielgrafik sind reine Darstellungshilfen.
-    const cloth=new T.Mesh(new T.PlaneGeometry(136,39),new T.MeshBasicMaterial({color:0x302d38}));
-    cloth.rotation.x=Math.PI/2;cloth.position.set(0,3.04,data.front-32.1);cloth.userData.kind='tuch';body.add(cloth);
     const ground=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shadow,transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide}));
     scene.add(ground);
     scene.add(new T.HemisphereLight(0xfffcfa,0xd4cddf,1.34));
@@ -129,7 +126,7 @@
       glas:[0,14,-92],rahmen:[0,22,-122],pi:[0,36,-164],
       schlitten:[0,128,-96],ups:[0,100,-96],zelle:[0,100,-96],
       deckel:[0,10,-214],schalter:[0,10,-196],deckelschraube:[0,10,-230],padboden:[0,10,-214],
-      tonlinks:[-6,-52,-84],tonrechts:[6,-52,-84],
+      ton:[-40,-64,-88],tonschraube:[-40,-30,-88],
       sockel:[0,66,0],led:[0,96,0],scheibe:[0,120,0],sockelschraube:[0,146,0],
       sensor:[-78,-6,-60],schutz:[92,-10,-86],leitung:[0,0,0],
       riegel:[74,-16,-28],kontakt:[74,8,-52],fassung:[74,30,-74],stecker:[74,60,-104],pads:[0,160,0]
